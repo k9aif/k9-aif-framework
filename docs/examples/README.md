@@ -2,6 +2,10 @@
 
 This section contains example applications built using the **K9-AIF Framework**.
 
+The full catalog, with what each example teaches, its agent framework and a search box, is at
+[k9x.ai/examples](https://k9x.ai/examples). DAS ([k9aif/dow-k9x](https://github.com/k9aif/dow-k9x))
+is the flagship application.
+
 These examples demonstrate how K9-AIF can be used to implement practical, domain-oriented AI applications while preserving architectural structure, modularity, and governance.
 
 The examples illustrate:
@@ -16,7 +20,7 @@ The examples illustrate:
 ## Available Examples
 
 ### K9X Enterprise Insurance Operations Center (EOC)
-The canonical example: three processes (app, Kafka router, orchestrator), per-domain
+An earlier end-to-end reference: three processes (app, Kafka router, orchestrator), per-domain
 orchestrators, squads of validation-loop agents, HIL escalation and a custom model router.
 
 ### ACME Support Center
