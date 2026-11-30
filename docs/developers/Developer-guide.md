@@ -5,8 +5,8 @@
 
 **Author:** Ravi Natarajan  
 **Project:** K9-AIF Framework, K9X Ecosystem  
-**Last Updated:** 2026-10-26 (framework 1.20.0)  
-**New here?** Start with the [Quick Start Guide](Quick-Start-Guide.pdf) — zero to a running agent in 15 minutes using K9X Studio  
+**Last Updated:** 2026-11-29 (framework 1.36.0)  
+**New here?** Start with [Start here](https://k9x.ai/start-here/), then [For developers](https://k9x.ai/start-here/k9-aif-for-developers.html): install, run, and build your first application  
 **Learn and get certified:** [K9X Courses & Certification](https://certification.k9x.ai): the Foundation course, hands-on labs and the K9X Certified Developer (Foundation) exam  
 **Videos:** [K9X on YouTube](https://www.youtube.com/@k9-aif); start with [K9-AIF: the framework in 3 minutes](https://www.youtube.com/watch?v=uxd72aOCa9U)  
 **Website:** [https://k9x.ai](https://k9x.ai)  
@@ -183,7 +183,7 @@ pip install "k9-aif[all]"
 
 **Step 4 — Explore the examples**
 
-The `examples/` directory contains working reference implementations. Start with the EOC (Enterprise Operations Center) — it demonstrates the full stack: Router → Orchestrators → Squads → Agents → Kafka → PostgreSQL → governance → telemetry, with a working web UI.
+The `examples/` directory contains working reference implementations, listed with what each one teaches at [k9x.ai/examples.html](https://k9x.ai/examples.html). Start small with Weather Assist or ACME Support Center. For the full stack (Router → Orchestrators → Squads → Agents, governance, human gates, telemetry) read DAS, the flagship application ([k9aif/dow-k9x](https://github.com/k9aif/dow-k9x)); the older Enterprise Insurance Operations Center in `examples/` shows the same stack on Kafka and PostgreSQL.
 
 ```bash
 git clone https://github.com/k9aif/k9-aif-framework
@@ -205,7 +205,7 @@ See Chapter 2 for repository orientation and Chapter 5 onward for the developmen
 ```
 k9-aif-framework/
 ├── k9_aif_abb/          # The framework package — ABBs and OOB implementations
-├── examples/            # Reference SBB implementations (EOC is canonical)
+├── examples/            # Reference SBB implementations (see k9x.ai/examples.html)
 ├── k9_projects/         # Generated SBB stubs (from K9X Studio)
 ├── docs/                # Documentation
 ├── tests/               # Integration and smoke tests
@@ -309,7 +309,7 @@ k9_aif_abb/
 
 **Read SKILLS.md:** This file contains step-by-step recipes for the most common tasks. Use it before writing any new agent, squad, orchestrator, or router.
 
-**Use the EOC example:** `examples/K9X_Enterprise_Insurance_OperationsCenter/` is the canonical reference implementation. When in doubt, read how EOC does it.
+**Use the examples:** [k9x.ai/examples.html](https://k9x.ai/examples.html) lists each one with what it teaches. DAS ([k9aif/dow-k9x](https://github.com/k9aif/dow-k9x)) is the flagship, complete application. Older examples can predate a rule in this guide (the EOC registered agents inside an orchestrator before 1.18.1, for example); where they differ, this guide and `CLAUDE.md` win.
 
 ---
 
@@ -569,6 +569,12 @@ K9X Studio scaffolds set `synthesis: auto` on every squad with two or more agent
 
 Implementation: `k9_squad/base_squad.py` (`synthesis_config`, `_apply_synthesis`), `k9_agents/synthesis/context_synthesizer_agent.py`. Tests: `tests/test_squad_synthesis.py`.
 
+### 3.5.2 Async Agents and Structured Conditions
+
+**Agents may be sync or async (1.31.0).** `BaseSquad` runs an `async def execute()` to completion, in or outside a running event loop, and hands the next step its real result. Code that calls an agent directly must `await` it; from sync code use `k9_aif_abb.k9_utils.async_bridge.run_sync(agent.execute(payload))`, the framework's one sync-over-async bridge (never `asyncio.run()`, which fails inside a running loop). An async orchestrator keeps its event loop free with `await asyncio.to_thread(squad.execute, payload)`. K9X Inspector rule K9-ASY-001 flags an async agent called without either. Test: `tests/test_async_agents_in_squads.py`.
+
+**Conditions on structured output (1.35.0).** A step's `when:` or a rule can test a field of an earlier step's structured (JSON) output, such as `churn.output.is_churn_risk` (`k9_utils/step_outputs.py`). `SquadLoader` passes each agent only the `agent_kwargs` its constructor accepts. Test: `tests/test_structured_output_conditions.py`.
+
 ### 3.6 Configuration-Driven Loading
 
 K9-AIF uses YAML-driven assembly for agents, squads, and orchestrators. This means the structure of the system — which agents form a squad, what prompts they use, which model they invoke — is expressed in configuration rather than hardcoded.
@@ -682,7 +688,7 @@ SBBs realize ABB contracts for a specific solution. They belong in `examples/<Ap
 
 ### 4.3 What Belongs in Examples
 
-The `examples/` directory contains complete, runnable reference implementations. The canonical example is `examples/K9X_Enterprise_Insurance_OperationsCenter/` (EOC). Examples demonstrate:
+The `examples/` directory contains complete, runnable reference implementations (catalog: [k9x.ai/examples.html](https://k9x.ai/examples.html)); DAS, in its own repository, is the flagship application. Examples demonstrate:
 
 - How to wire agents into squads
 - How to wire squads into orchestrators
@@ -2566,7 +2572,7 @@ security:
 
 Both gates raise `PermissionError` on `BLOCK` — the same exception `BaseAgent.enforce_governance()` already expects, so no new exception-handling path is needed in agent code.
 
-### 14.5 The 13 OOB Checks
+### 14.5 The 15 OOB Checks
 
 | Check | Threat Class (OWASP LLM Top 10 2025) |
 |---|---|
@@ -2583,8 +2589,10 @@ Both gates raise `PermissionError` on `BLOCK` — the same exception `BaseAgent.
 | `SystemPromptLeakageCheck` | System Prompt Leakage (LLM07) — verbatim fragments of the agent's own role/goal text in output |
 | `OutputSanitizationCheck` | Improper Output Handling (LLM05) — markup/script injection safe in JSON but dangerous once rendered downstream |
 | `RequestFrequencyCheck` | Unbounded Consumption (LLM10) — per-session request budget within a rolling window |
+| `OutboundLinkCheck` | Improper Output Handling (LLM05) — phishing links in agent output: lookalike domains, brand-in-subdomain, `user@host`, IP literals, punycode (block); shorteners and non-allowlisted hosts (flag). Egress, opt-in (1.14) |
+| `PaymentDiversionCheck` | Prompt Injection (LLM01) — documents that steer a payment: redirection, review bypass and concealment; any two of the three block. Ingress (1.16.1) |
 
-This table reflects the framework as of this writing. Treat **[k9x.ai/k9x-security](https://k9x.ai/k9x-security)** as authoritative for the current count and any check added since.
+This table reflects the framework as of this writing. Treat **[k9x.ai/k9x-security.html](https://k9x.ai/k9x-security.html)** and `k9_security/capabilities.yaml` as authoritative for the current count and any check added since.
 
 ### 14.6 Adding a New Check
 
@@ -2617,6 +2625,37 @@ Several of the framework's current OOB checks — `ToolAuthorizationCheck`, `Mem
 Every check in this chapter is deterministic pattern-matching — fast, free, and explainable, but structurally limited to what it already knows to look for. A paraphrased injection or a disguised goal-hijack worded just differently enough will not trip a literal pattern.
 
 Semantic screening — an LLM call (e.g. IBM Granite Guardian) wrapping an agent's pre/post hooks — is the complementary layer for exactly this gap: it catches what pattern matching structurally cannot, at the cost of an LLM call. The two layers are additive, never substitutes for each other — k9x_Shield's deterministic checks stay in place regardless (cheap, catching the obvious cases before any semantic call is even made), and a semantic layer is opt-in on top. This mirrors the Provider Adapter Pattern's own additive principle from Chapter 23: a new capability is added, existing behavior is never replaced by it.
+
+
+**Guardian reads the whole text (1.34.0).** `GuardianGovernance` screens every string in the payload, all of it, in 2,000-character chunks; any unsafe chunk blocks, and text over `max_chars` is refused under `fail_closed`. `required: true` in the configuration file refuses start-up with Guardian off outside development and test, and `points` limits where the model check is spent (Shield still runs everywhere).
+
+### 14.9 The Tool Gate (1.25, opt-in)
+
+**Property:** a prompt can't change an agent's code, but it can change the values the model returns, so no tool call made inside a governed agent call runs on a model-supplied value without being checked against facts the model didn't write.
+
+Enable with `security.tool_gate.enabled: true`. `BaseConnector` wraps every `call_tool()`; inside a governed agent call it goes to that agent's `BaseToolDispatcher` (`k9_core/tools/`), which runs, in order: Shield on the call, the `ToolRegistry` (an undeclared tool counts as irreversible; a `verify:` argument names a record field), a record lookup through K9X Origin, then the solution's own rules (`security.tool_gate.rules`, any `BaseRulesAdapter`). The outcome is allow, deny (`ToolCallDenied`) or hold for a person (`ToolCallPendingReview`, a `RequiresHIL`). Rules can only make a call stricter: an irreversible call runs automatically only when a named rule allows it.
+
+The dispatcher never publishes: it stores the exact call in the audit log and raises, and the orchestrator sends it to K9X HIL. On approval, the first line of the orchestrator's `execute_flow()` resumes it:
+
+```python
+resumed = self.resume_tool_call(payload)
+if resumed is not None:
+    return resumed
+```
+
+It runs the stored call, never a re-proposal, at most once, and only on a valid approval. Test: `tests/test_tool_gate_1_25.py`.
+
+### 14.10 K9X Filters (1.32, opt-in)
+
+**Governance decides, filters transform.** A filter changes what flows through an agent (removes, labels, normalises, attaches) and never blocks; governance never changes a passing payload and always screens the final form.
+
+Enable with `filters.enabled: true` and `filters.chain: [...]` (run order). The `BaseAgent` wrapper runs: filters in → governance pre → `execute()` → filters out → governance post. OOB filters: `text_normalize` (in: NFKC, invisible and tag characters), `attention` (in: quarantine, score, de-duplicate, prune to a budget, label trust), `json_output` (out: validated JSON or a failure), `provenance` (in and out: `sources` from K9X Origin answers). An agent narrows the chain in its YAML with one reserved key, `agent_filters:` (`use: [...]`, `[]` for none). Contract `BaseFilter` (`k9_core/filters/`), built by `FilterFactory`. Example: an injection hidden with a zero-width character passes Shield alone and is blocked with `text_normalize` on (`tests/test_filters_1_32.py`).
+
+### 14.11 Acting for the Caller (1.36, opt-in)
+
+**Property:** a connector that acts for the caller reaches its server only with a token addressed to that server that names the verified caller, never with a shared key.
+
+Configure `security.identity.mode: signed` and `security.on_behalf_of` (`enabled`, `broker: token_exchange`, `token_endpoint`, `client_id`, `client_secret_env`, `token_store`). A connector that acts for the caller declares `on_behalf_of: {audience: <server's client id>}`. `BaseRouter.admit()` stores the caller's bearer token server side and signs a reference into the identity stamp; when the connector calls out, `TokenExchangeCredentialBroker` exchanges it (OAuth token exchange, RFC 8693) for a token for that server. It fails closed: no verified caller, no bearer token, an expired token or a refused exchange raises `CredentialUnavailableError`. Test: `tests/test_on_behalf_of_1_36.py`.
 
 ## 15. Messaging, Events, and Telemetry
 
@@ -3401,7 +3440,7 @@ The generator creates:
 - Config YAML
 - Test stubs
 
-After generation, flesh out the stubs using the EOC example as reference.
+After generation, flesh out the stubs using the examples ([k9x.ai/examples.html](https://k9x.ai/examples.html)) as reference.
 
 ### 19.4 Development Checklist
 
@@ -3608,6 +3647,15 @@ pip install k9x-hil
 - **PII awareness** — incoming message declares sensitive fields
 - **Kafka-native** — works with any system that writes JSON to Kafka
 
+
+### 22.6 The HIL Task Contract (1.30)
+
+Every HIL request `BaseHILOrchestrator` publishes conforms to K9X HIL's task contract, `k9x.hil.task/v1` (JSON Schema served by HIL at `GET /api/contract/task`; HIL dead-letters a message that names the contract and doesn't conform). `RequiresHIL` carries the contract's fields: `title`, `task_type`, `artifacts` (any number of `HILArtifact(uri, title, media_type, role, pii)`, as `s3://bucket/key` that HIL fetches itself or `https://` links), `required_role`, `decision_authority`, `require_comment`, `ttl_hours`/`ttl_action`, and `pii`/`pii_fields`. Values HIL would refuse raise `ValueError` where `RequiresHIL` is raised. Builder: `k9_core/orchestration/hil_task.py`. Test: `tests/test_hil_task_contract.py`.
+
+### 22.7 Agent Frameworks' Own Approval Pauses (1.29)
+
+`BaseHILAdapter` maps an agent framework's own pause to `RequiresHIL` and K9X HIL's reply back to the framework. The first is `OpenAIHILAdapter`: an OpenAI Agents SDK tool with `needs_approval` pauses the run, the paused run waits in `PausedRunStore` (PostgreSQL schema or SQLite), and only its key travels with the HIL task. When the person decides, `BaseSquad` resumes at the paused step instead of rerunning the flow. An orchestrator that catches such a pause fills in the task fields with `exc.set_task_fields(...)` before `handle_requires_hil()`. Test: `tests/test_openai_agent_hil.py`.
+
 ---
 
 ## 23. Provider Adapter Pattern
@@ -3680,6 +3728,22 @@ secrets:
 - Optional packages: lazy import, raise `RuntimeError` with install hint
 - Factory `create(config)` always has a zero-config default
 - All adapter code is purely additive — no modification to existing classes
+
+
+### 23.5 Agent Framework Adapters
+
+K9-AIF alone is enough to build a complete application; never add another agent framework by default. When an application already uses one, an orchestrator adapter runs it under K9-AIF governance:
+
+| Framework | Adapter | How it runs |
+|---|---|---|
+| CrewAI | `CrewAIOrchestratorAdapter` | The crew runs unchanged, wrapped as an orchestrator; governance at its boundary |
+| LangGraph | `LangGraphOrchestratorAdapter` | The compiled graph runs unchanged, wrapped as an orchestrator |
+| Claude Agent SDK | `ClaudeAgentSDKOrchestratorAdapter` | Wraps the SDK session; it can call only the listed `capabilities`, and every tool result is screened before Claude reads it |
+| OpenAI Agents SDK | `OpenAIAgentsOrchestratorAdapter`, `K9OpenAIAgent` | Agents from agent YAML; the K9 Model Router is the SDK's model provider; every tool call, tool result and model reply is checked; Zero Trust per agent turn (1.27.0) |
+
+Every adapter calls `assert_governed()` at the top of `execute_flow()` and runs governance pre and post at its boundary.
+
+**Several OpenAI agents: the squad decides, not the model (1.28.0).** `K9OpenAIAgent` makes each OpenAI agent a governed squad step (one small subclass per agent), run in the squad's `flow:` order with `synthesis:`. Use the adapter's handoffs only where letting the model pick the specialist is the point; `agent_tools:` (1.33.0) gives OpenAI's Manager pattern, a manager agent calling specialists as tools, each delegation carrying the same tool guardrails. **1.35.0:** the developer's own SDK guardrails (`input_guardrails:` / `output_guardrails:` in agent YAML) run beside K9's checks; a tripwire becomes `PermissionError` (block) or `RequiresHIL` (`on_trip: hil`). Coverage of every SDK feature: `k9_adapters/openai_agents/CLAUDE.md`. Tests: `tests/test_openai_agents_adapter.py`, `tests/test_openai_agent_squad.py`.
 
 ---
 

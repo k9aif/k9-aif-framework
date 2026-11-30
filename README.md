@@ -669,13 +669,14 @@ supporting framework components used to construct K9-AIF applications.
 
 ## Developer Guide
 
-A comprehensive developer guide for contributors and solution developers building on K9-AIF is available in the `docs/developers/` folder.
+A comprehensive developer guide for contributors and solution developers building on K9-AIF. Its source is in the `docs/developers/` folder; it is published on k9x.ai as a web page and a PDF.
 
 
 | Format   | Location                                                                   |
 | ---------- | ---------------------------------------------------------------------------- |
 | Markdown | [docs/developers/Developer-guide.md](https://github.com/k9aif/k9-aif-framework/blob/main/docs/developers/Developer-guide.md)   |
-| PDF      | [docs/developers/Developer-guide.pdf](https://github.com/k9aif/k9-aif-framework/blob/main/docs/developers/Developer-guide.pdf) |
+| Web page | [k9x.ai/developer_guide.html](https://k9x.ai/developer_guide.html) |
+| PDF      | [k9x.ai/assets/Developer-guide.pdf](https://k9x.ai/assets/Developer-guide.pdf) |
 
 The guide covers all 31 chapters — from core architecture and ABB/SBB development model through agent, orchestrator, and router development; the Validation Loop and Critic-Actor iterative reasoning patterns; model routing, governance, testing standards, and developer workflow. It includes accurate class signatures, config examples, and code drawn directly from the `k9_aif_abb` source.
 
