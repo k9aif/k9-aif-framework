@@ -771,7 +771,7 @@ Shield alone and is blocked with `text_normalize` on (`tests/test_filters_1_32.p
   it wrong or incomplete for a reader: a release (the "What's new in <version>" heading and bullets must
   name the version in `pyproject.toml`; README is the PyPI page), a new opt-in feature or config key a user
   would look for, or a count or claim it states (inspection rules, Shield checks). An internal fix,
-  refactor or test changes nothing there; leave it alone. 1.32 to 1.36 shipped with "What's new in 1.31".
+  refactor or test changes nothing there; leave it alone. 1.32 to 1.36 shipped with "What's new in 1.31"; `tests/test_readme_whats_new.py` now fails when the heading and `pyproject.toml` disagree.
 - After any `k9_aif_abb/` change: `./generate_pdoc.sh` (the `./` matters —
   without it, pdoc silently documents whatever `k9-aif` is pip-installed in
   `.venv` instead of the local tree) and commit `docs/pydocs/` in the same
