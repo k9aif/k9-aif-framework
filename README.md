@@ -9,6 +9,9 @@ The framework separates Architecture Building Blocks (ABB) from
 Solution Building Blocks (SBB), enabling extensible and composable
 agentic applications.
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22074053.svg)](https://doi.org/10.5281/zenodo.22074053)
+[![PyPI](https://img.shields.io/pypi/v/k9-aif)](https://pypi.org/project/k9-aif/)
+
 [![K9-AIF Architecture](https://raw.githubusercontent.com/k9aif/k9-aif-framework/main/docs/diagrams/k9-aif-architecture.png)](https://github.com/k9aif/k9-aif-framework/blob/main/docs/diagrams/k9-aif-architecture.png)
 
 *K9-AIF layered architecture — click the image to view full resolution.*
@@ -30,19 +33,26 @@ The goal is to enable **composable, scalable, and governed agentic AI applicatio
 
 ---
 
-## What's new in 1.31
+## What's new in 1.36
 
-**Thanks to [K9X Inspector](https://inspector.k9x.ai)**, which spotted and recommended these changes while inspecting
-the ACME Health Insurance example:
+- **Agents act for the person who asked** (1.36.0, opt-in: `security.on_behalf_of`). Before, every MCP call went out
+  with the connector's one shared key, so an AP clerk and a controller reached the server with the same rights. Now a
+  connector with `on_behalf_of: {audience: ...}` gets a short-lived token for that server naming the verified caller
+  (OAuth 2.0 token exchange, RFC 8693, new ABB `BaseCredentialBroker`). The caller's own token stays server side,
+  never in a payload or a Kafka event. Fail closed: no verified caller, no call.
 
-- **Squads run async agents.** An agent with `async def execute()` works in any squad flow; `BaseSquad` runs it to
-  completion and hands the next step its real result.
-- **One sync-over-async bridge** (`k9_aif_abb.k9_utils.async_bridge`) replaces eleven private copies across the
-  framework.
-- **New inspection rules:** K9-ASY-001 (async agents are awaited) and K9-CFG-005 (no duplicate keys in YAML); 34 rules
-  in all. K9-LLM-002 now recognises an orchestrator that records a failure, as the framework requires.
-- **ACME Health Insurance** is a reference squad application again: orchestrators know only squads, failures
-  propagate, and it inspects as COMPLIANT.
+Since 1.31 (1.33.0 and 1.34.0 shipped on PyPI inside 1.35.0):
+
+- **1.35.0: your own OpenAI Agents SDK guardrails under K9-AIF.** `input_guardrails:` / `output_guardrails:` in agent
+  YAML run beside K9's checks; a tripwire becomes a block or a K9X HIL review. Squad `when:` conditions and rules
+  now read fields inside structured output (`churn.output.is_churn_risk`), and a rules step resumes with the person's
+  decision instead of asking again.
+- **1.34.0: Granite Guardian screens everything.** Every string in the payload, all of it, in overlapping chunks;
+  before, only the first 4000 characters of one key. k9x Shield reads every nesting depth.
+- **1.33.0: OpenAI's Manager pattern.** `agent_tools:` lets a manager agent call specialists as tools, each
+  delegation governed like any tool call.
+- **1.32.0: K9X Filters** (opt-in: `filters.enabled`). Governance decides, filters transform: Unicode normalisation,
+  attention budgeting of retrieved context, validated JSON output, provenance of k9x Origin answers.
 
 Full history: [CHANGELOG](https://github.com/k9aif/k9-aif-framework/blob/main/CHANGELOG.md).
 
@@ -856,7 +866,7 @@ Claude Code understands:
 - Governance by construction (`security.shield` in config)
 - The full inference pipeline through `llm_invoke`
 
-To check a solution, run `k9aif inspect <folder>`: the framework's `k9_inspect` checks it statically against 28 conformance rules (ABB contracts, three-layer decoupling, `llm_invoke`, Kafka ownership, governance by construction, secrets, private IPs, squad/agent YAML). Add `--fail-on violation` in CI to fail the build on a violation; [K9X Inspector](https://github.com/k9aif/k9x-inspector) runs the same rules on every push.
+To check a solution, run `k9aif inspect <folder>`: the framework's `k9_inspect` checks it statically against 34 conformance rules (ABB contracts, three-layer decoupling, `llm_invoke`, Kafka ownership, governance by construction, secrets, private IPs, squad/agent YAML). Add `--fail-on violation` in CI to fail the build on a violation; [K9X Inspector](https://github.com/k9aif/k9x-inspector) runs the same rules on every push.
 
 ---
 

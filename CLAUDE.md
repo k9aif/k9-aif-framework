@@ -766,6 +766,12 @@ Shield alone and is blocked with `text_normalize` on (`tests/test_filters_1_32.p
 - A new or removed `Base*` ABB, or a new OOB implementation, has its row in
   `CAPABILITIES.md` in the same commit (`test_capability_index.py` fails on a
   missing ABB or a class name that doesn't exist)
+- **README impact.** After a framework change, check whether `README.md` is affected and say so in the
+  commit or the summary ("README: updated X" or "README: no impact"). Change it only where the change makes
+  it wrong or incomplete for a reader: a release (the "What's new in <version>" heading and bullets must
+  name the version in `pyproject.toml`; README is the PyPI page), a new opt-in feature or config key a user
+  would look for, or a count or claim it states (inspection rules, Shield checks). An internal fix,
+  refactor or test changes nothing there; leave it alone. 1.32 to 1.36 shipped with "What's new in 1.31".
 - After any `k9_aif_abb/` change: `./generate_pdoc.sh` (the `./` matters —
   without it, pdoc silently documents whatever `k9-aif` is pip-installed in
   `.venv` instead of the local tree) and commit `docs/pydocs/` in the same
