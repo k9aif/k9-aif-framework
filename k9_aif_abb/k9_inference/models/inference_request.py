@@ -20,13 +20,31 @@ Agents populate both from their YAML config::
     )
 """
 
-from pydantic import BaseModel
+import re
+
+from pydantic import BaseModel, field_validator
 from typing import Optional, Dict, Any, List
+
+# One image: a data URL (``data:image/png;base64,...``) or an http(s) URL.
+_IMAGE = re.compile(r"^(data:image/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=\s]+|https?://\S+)$", re.IGNORECASE)
+
+# Added to a request's required capabilities when it carries images (1.37.0).
+VISION = "vision"
 
 
 class InferenceRequest(BaseModel):
     prompt: str
     system_prompt: Optional[str] = None
+
+    # Page images or pictures for a vision model (1.37.0): data URLs
+    # (``data:image/png;base64,...``) or http(s) URLs. A request with images
+    # needs a model whose catalog ``capabilities`` include "vision" (added to
+    # the required capabilities automatically), and an LLM backend that
+    # accepts images (``BaseLLM.supports_images``); otherwise the call fails,
+    # never dropping the images silently. Governance screens the text parts
+    # only: text inside an image is not seen by Shield or Guardian before the
+    # model reads it, so screen the model's output.
+    images: Optional[List[str]] = None
     task_type: Optional[str] = None
 
     max_tokens: Optional[int] = None
@@ -54,3 +72,14 @@ class InferenceRequest(BaseModel):
     user_id: Optional[str] = None
 
     metadata: Optional[Dict[str, Any]] = None
+
+    @field_validator("images")
+    @classmethod
+    def _valid_images(cls, images):
+        if images is None:
+            return None
+        for i, image in enumerate(images):
+            if not isinstance(image, str) or not _IMAGE.match(image.strip()):
+                raise ValueError(
+                    f"images[{i}] must be a data URL (data:image/<type>;base64,...) or an http(s) URL")
+        return [image.strip() for image in images] or None

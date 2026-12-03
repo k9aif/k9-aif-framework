@@ -21,7 +21,7 @@
 #            Most controls are opt-in per solution (see root CLAUDE.md).
 
 catalog_version: 1
-framework_version: "1.36.0"
+framework_version: "1.37.0"
 
 taxonomies:
   owasp_llm_2025:
@@ -498,6 +498,9 @@ known_gaps:
   - id: gap.shield_unicode_normalization
     covers: [LLM01]
     summary: Shield's own checks match raw text, so injection hidden with zero-width, fullwidth or tag characters passes them unless the text_normalize filter (opt-in, agent input only) runs first.
+  - id: gap.image_text_unscreened
+    covers: [LLM01]
+    summary: Images on InferenceRequest (1.37.0) are not screened; text written inside an image reaches the vision model unseen by Shield and Guardian, so only the model's output is screened.
   - id: gap.output_factuality
     covers: [LLM09]
     summary: No grounding/factuality check on agent output beyond validation-loop confidence.

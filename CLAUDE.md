@@ -475,6 +475,13 @@ plus `confidential` for a confidential request; none eligible →
 `NoEligibleModelError` (fail closed, not retried). Before 1.13 confidential
 was only +2; 1.13–1.20 fell back to every model when none was cleared.
 
+**Images (1.37.0).** `InferenceRequest.images` (data URLs or http(s) URLs) adds `vision` to the required
+capabilities, so only a catalog model marked `vision` is eligible; its backend must set `BaseLLM.supports_images`
+(`OpenAILLM`, `OllamaLLM`, `MockLLM`) or the call is refused (`ImageInputUnsupportedError`, not retried), never
+sent without its images. Governance screens text only: text inside an image is unscreened until the model's output
+(`gap.image_text_unscreened`). `DoclingParser` takes `pipeline: vlm` and pass-through `options`.
+Test: `tests/test_vision_inputs_1_37.py`.
+
 ## Everything is provisioned through factories
 
 Never instantiate directly in application code: `LLMFactory`,

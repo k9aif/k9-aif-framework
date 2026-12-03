@@ -21,10 +21,11 @@ It gives every request one path (Router → Orchestrator → Squad → Agent) an
 - **Bring existing agents.** CrewAI crews, LangGraph graphs, Claude Agent SDK and OpenAI Agents SDK agents run under
   K9-AIF governance through orchestrator adapters.
 
-## What's new in 1.36
+## What's new in 1.37
 
-**Agents act for the person who asked** (opt-in: `security.on_behalf_of`). A connector reaches its MCP server with a
-short-lived token naming the verified caller (OAuth 2.0 token exchange, RFC 8693), not one shared key.
+**Page images for vision models.** `InferenceRequest.images` carries page images to a model the catalog marks
+`vision` (OpenAI-compatible servers such as vLLM, and Ollama); `DoclingParser` gains Docling Serve's VLM pipeline
+(`pipeline: vlm`). A request with images never reaches a model or backend that can't read them.
 Full history: [CHANGELOG](https://github.com/k9aif/k9-aif-framework/blob/main/CHANGELOG.md).
 
 ## Install

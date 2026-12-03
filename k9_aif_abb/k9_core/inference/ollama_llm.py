@@ -22,6 +22,7 @@ class OllamaLLM(BaseLLM):
     """
 
     layer = "Inference SBB"
+    supports_images = True   # 1.37.0: Ollama's "images" field (base64), for vision models such as granite3.2-vision
 
     def __init__(
         self,
@@ -71,13 +72,25 @@ class OllamaLLM(BaseLLM):
         self._pin.verify(tags)
 
     # ----------------------------------------------------------
-    async def generate(self, prompt: str, system_prompt: str = None) -> str:
+    @staticmethod
+    def _ollama_images(images) -> list:
+        """Ollama takes bare base64 strings: strip the data-URL prefix. An http(s) URL can't be sent (1.37.0)."""
+        out = []
+        for image in images:
+            if not image.startswith("data:"):
+                raise ValueError("OllamaLLM takes images as data URLs (data:image/<type>;base64,...), not links")
+            out.append(image.split(",", 1)[1])
+        return out
+
+    async def generate(self, prompt: str, system_prompt: str = None, images=None) -> str:
         await self._verify_model()
         await self.log(f"Sending inference request to Ollama ({self.model})", "DEBUG")
         url = f"{self.host}/api/generate"
         payload = {"model": self.model, "prompt": prompt, "stream": False}
         if system_prompt:
             payload["system"] = system_prompt
+        if images:
+            payload["images"] = self._ollama_images(images)   # raises before the request: a caller error
         options = self._build_options()
         if options:
             payload["options"] = options

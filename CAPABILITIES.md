@@ -21,7 +21,7 @@ Detail on each concern: `CLAUDE.md` (rules, gotchas) and `SKILLS.md` (recipes).
 | `BaseHILOrchestrator` | used by `handle_requires_hil()`; 1.30.0: every request follows K9X HIL's task contract `k9x.hil.task/v1` (`build_hil_task_message`, `HILArtifact`) | publishes `hil.requests.<queue>`; see CLAUDE.md HIL |
 | `BaseHILAdapter` | `OpenAIHILAdapter` (1.29.0: the OpenAI Agents SDK's `needs_approval` pause, routed through K9X HIL and resumed after the decision) | `k9_core/orchestration/base_hil_adapter.py`; paused runs in `PausedRunStore` (PostgreSQL schema or SQLite) |
 | `BaseSquad` | `IntentSquad`; any squad YAML runs on `BaseSquad` | `SquadLoader.from_agents()` |
-| `BaseAgent` | `K9ContextSynthesizerAgent`, `EnrichmentAgent`, `K9RetrievalAgent`, `K9EmbeddingAgent`, `K9DocPreprocessor`, `DoclingParser`, `AsyncAgent`, `ChatAgentABB`, `EncryptionAgent`, `AuthAgent`, `SecretManagerAgent`, `MessageAgent`, `ProcessorAgent`, `K9OpenAIAgent` (1.28.0: one OpenAI agent as a squad step; the squad sets the order) | `AgentLoader` (`class:` + `module:` in agent YAML), `AgentRegistry` |
+| `BaseAgent` | `K9ContextSynthesizerAgent`, `EnrichmentAgent`, `K9RetrievalAgent`, `K9EmbeddingAgent`, `K9DocPreprocessor`, `DoclingParser` (1.37.0: `pipeline: vlm`), `AsyncAgent`, `ChatAgentABB`, `EncryptionAgent`, `AuthAgent`, `SecretManagerAgent`, `MessageAgent`, `ProcessorAgent`, `K9OpenAIAgent` (1.28.0: one OpenAI agent as a squad step; the squad sets the order) | `AgentLoader` (`class:` + `module:` in agent YAML), `AgentRegistry` |
 | `BaseValidationLoopAgent` | `K9ValidationLoopAgent`, `K9PlanningLoopAgent` | SKILLS.md Skill 10 |
 | `BaseCriticActorAgent` | `K9CriticActorAgent` | |
 | `BaseIntentAgent` | `K9IntentAgent` | unknown `event_type` → `intent.in` |
@@ -38,9 +38,9 @@ Detail on each concern: `CLAUDE.md` (rules, gotchas) and `SKILLS.md` (recipes).
 
 | ABB | OOB | Built by / where |
 |---|---|---|
-| `BaseLLM` | `OllamaLLM`, `OpenAILLM`, `AzureOpenAILLM`, `WatsonxLLM`, `K9XLiteLLMBridgeAdapter`, `MockLLM` | `LLMFactory`; agents call only `llm_invoke()` |
+| `BaseLLM` | `OllamaLLM`, `OpenAILLM`, `AzureOpenAILLM`, `WatsonxLLM`, `K9XLiteLLMBridgeAdapter`, `MockLLM` (1.37.0: `supports_images`; OpenAI, Ollama and Mock take page images) | `LLMFactory`; agents call only `llm_invoke()` |
 | `BaseProviderAdapter` | Ollama, OpenAI, Azure OpenAI, watsonx, Mock | `ProviderAdapterRegistry` |
-| `BaseModelRouter` | `K9ModelRouter` (learned routing, eligibility first), `DefaultModelRouter` | `ModelRouterFactory` |
+| `BaseModelRouter` | `K9ModelRouter` (learned routing, eligibility first; 1.37.0: a request with images needs a `vision` model), `DefaultModelRouter` | `ModelRouterFactory` |
 | `BaseEmbeddingService` | `OllamaEmbeddingService` | `EmbeddingServiceFactory` |
 | `BasePromptEvaluator` | `K9PromptEvaluator` | `EvaluationFactory` |
 

@@ -4,6 +4,26 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
+## [1.37.0] — unreleased
+
+### Added
+- **Page images for vision models.** Before 1.37.0 `InferenceRequest` had only text, so a vision model (Granite
+  Vision 5.0 on vLLM, granite3.2-vision on Ollama) could not be given the page it was meant to read.
+  - `InferenceRequest.images`: data URLs (`data:image/png;base64,...`) or http(s) URLs; anything else is refused
+    when the request is built.
+  - `K9ModelRouter` adds `vision` to a request's required capabilities when it carries images: only a model the
+    catalog marks `vision` is eligible, otherwise `NoEligibleModelError` (fail closed, as for `confidential`).
+  - `BaseLLM.supports_images` (default `False`). `OpenAILLM` (OpenAI, vLLM, any compatible server: image parts in
+    the user message), `OllamaLLM` (the `images` field, data URLs only) and `MockLLM` set it. A backend that doesn't
+    is refused with `ImageInputUnsupportedError` (a `NoEligibleModelError`, not retried); the prompt is never sent
+    without its images. With images, streaming returns the whole answer once.
+  - Governance still screens the text only: text inside an image is not seen by Shield or Guardian before the model
+    reads it (`gap.image_text_unscreened` in `capabilities.yaml`). Screen the model's output.
+- **`DoclingParser` VLM pipeline.** `pipeline: standard | vlm` (argument, or `retrieval.docling.pipeline`) and
+  `options` (any other Docling Serve form field, passed through, e.g. `vlm_pipeline_preset`). From Docling Serve
+  v1.41.0 the default VLM preset is Granite Docling V2. The standard pipeline sends the same request as before.
+- Tests: `tests/test_vision_inputs_1_37.py`.
+
 ## [1.36.0] — 2026-11-25
 
 ### Added

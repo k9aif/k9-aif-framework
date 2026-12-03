@@ -15,6 +15,7 @@ from k9_aif_abb.k9_core.agent.base_agent import BaseAgent
 from k9_aif_abb.k9_utils.config_loader import _expand
 
 DEFAULT_URL = "http://localhost:5001/v1/convert/file"
+PIPELINES = {"standard", "vlm"}   # Docling Serve's document pipelines this parser supports (1.37.0)
 
 _MIME = {
     ".pdf": "application/pdf",
@@ -70,6 +71,15 @@ class DoclingParser(BaseAgent):
     model reads it (Shield / Guardian ``pre_process``). It is returned under
     ``markdown``, not ``output``, so the caller decides how to screen it.
     ``parse(path)`` is the async form.
+
+    Pipeline (1.37.0): ``pipeline="standard"`` (the default: layout analysis and
+    OCR) or ``"vlm"``, where a vision-language model reads each page (Docling
+    Serve's default VLM preset; from Docling Serve v1.41.0 that is Granite
+    Docling V2). ``options`` adds any other Docling Serve form field as given
+    (e.g. ``{"vlm_pipeline_preset": "granite_docling"}``); the parser passes
+    them through without interpreting them. Both can come from config:
+    ``retrieval.docling.pipeline`` and ``retrieval.docling.options``; an
+    argument wins.
     """
 
     layer = "Retrieval ABB"
@@ -82,14 +92,25 @@ class DoclingParser(BaseAgent):
         timeout: float = 300.0,
         do_ocr: bool = True,
         transport: Optional[httpx.BaseTransport] = None,
+        pipeline: Optional[str] = None,
+        options: Optional[Dict[str, Any]] = None,
         **kwargs,
     ):
         super().__init__(config or {}, monitor=monitor, **kwargs)
         self.url = url or self._configured_url(self.config)
         self.timeout = timeout
         self.do_ocr = do_ocr
+        conf = (self.config.get("retrieval") or {}).get("docling") or {}
+        self.pipeline = (pipeline or conf.get("pipeline") or "standard").strip().lower()
+        if self.pipeline not in PIPELINES:
+            raise ValueError(f"DoclingParser pipeline must be one of {sorted(PIPELINES)}, not {self.pipeline!r}")
+        self.options = dict(conf.get("options") or {})
+        self.options.update(options or {})
+        reserved = {"to_formats", "do_ocr", "pipeline"} & set(self.options)
+        if reserved:
+            raise ValueError(f"DoclingParser options may not set {sorted(reserved)}; use the arguments instead")
         self._transport = transport   # tests pass an httpx.MockTransport
-        self.logger.info(f"[DoclingParser] Initialized - endpoint: {self.url}")
+        self.logger.info(f"[DoclingParser] Initialized - endpoint: {self.url}, pipeline: {self.pipeline}")
 
     @staticmethod
     def _configured_url(config: Dict[str, Any]) -> str:
@@ -102,8 +123,13 @@ class DoclingParser(BaseAgent):
             return host + _expand(conf.get("endpoint", "/v1/convert/file"))
         return DEFAULT_URL
 
-    def _form(self) -> Dict[str, str]:
-        return {"to_formats": "md", "do_ocr": "true" if self.do_ocr else "false"}
+    def _form(self) -> Dict[str, Any]:
+        form: Dict[str, Any] = {"to_formats": "md", "do_ocr": "true" if self.do_ocr else "false"}
+        if self.pipeline != "standard":
+            form["pipeline"] = self.pipeline     # the standard pipeline sends nothing new: same request as before 1.37.0
+        for key, value in self.options.items():
+            form[key] = ("true" if value else "false") if isinstance(value, bool) else value
+        return form
 
     def _result(self, resp: httpx.Response, filename: str, started: float) -> Dict[str, Any]:
         if resp.status_code != 200:

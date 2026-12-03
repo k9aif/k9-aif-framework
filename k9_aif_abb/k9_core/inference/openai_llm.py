@@ -4,7 +4,7 @@
 # File: k9_aif_abb/k9_core/inference/openai_llm.py
 
 import logging
-from typing import Any, Optional
+from typing import Any, Dict, List, Optional
 from k9_aif_abb.k9_core.inference.base_llm import BaseLLM
 
 
@@ -22,6 +22,7 @@ class OpenAILLM(BaseLLM):
     """
 
     layer = "Inference SBB"
+    supports_images = True   # 1.37.0: chat-completions image parts (OpenAI, vLLM and other compatible servers)
 
     def __init__(
         self,
@@ -53,12 +54,19 @@ class OpenAILLM(BaseLLM):
         self._client = AsyncOpenAI(**client_kwargs)
         self.logger = logging.getLogger("OpenAILLM")
 
-    async def generate(self, prompt: str, system_prompt: Optional[str] = None) -> str:
+    async def generate(self, prompt: str, system_prompt: Optional[str] = None,
+                       images: Optional[List[str]] = None) -> str:
         await self.log(f"Sending inference request to OpenAI ({self.model})", "DEBUG")
         messages = []
         if system_prompt:
             messages.append({"role": "system", "content": system_prompt})
-        messages.append({"role": "user", "content": prompt})
+        if images:
+            # 1.37.0: the page images first, then the text, as one user message.
+            content: List[Dict[str, Any]] = [{"type": "image_url", "image_url": {"url": url}} for url in images]
+            content.append({"type": "text", "text": prompt})
+            messages.append({"role": "user", "content": content})
+        else:
+            messages.append({"role": "user", "content": prompt})
         try:
             response = await self._client.chat.completions.create(
                 model=self.model,

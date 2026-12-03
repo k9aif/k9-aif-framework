@@ -14,7 +14,7 @@ import time
 import uuid
 from typing import Any, Coroutine, Dict, List, Optional
 
-from ..models.inference_request import InferenceRequest
+from ..models.inference_request import VISION, InferenceRequest
 from ..models.inference_response import InferenceResponse
 from ..models.route_decision import RouteDecision
 from ..catalog.model_catalog import ModelCatalog
@@ -36,11 +36,36 @@ class NoEligibleModelError(PermissionError):
     does not retry it, and the router never substitutes an ineligible model."""
 
 
+class ImageInputUnsupportedError(NoEligibleModelError):
+    """A request carries images and the LLM backend serving the chosen model can't take them (1.37.0).
+
+    The catalog marks the model ``vision`` but its backend class doesn't set
+    ``BaseLLM.supports_images``. A refusal like NoEligibleModelError: the call
+    fails instead of sending the prompt without its images, and is not retried."""
+
+
 def _required_capabilities(request: InferenceRequest) -> set:
     required = {c for c in (getattr(request, "required_capabilities", None) or []) if c}
     if getattr(request, "sensitivity", None) == "confidential":
         required.add("confidential")
+    if getattr(request, "images", None):
+        required.add(VISION)     # 1.37.0: images go only to a model the catalog marks "vision"
     return required
+
+
+def _image_kwargs(llm: Any, request: InferenceRequest, alias: str) -> Dict[str, Any]:
+    """``{"images": [...]}`` for a request with images, ``{}`` otherwise (1.37.0).
+
+    Raises ImageInputUnsupportedError when the backend can't take images, so
+    they are never dropped silently."""
+    images = getattr(request, "images", None)
+    if not images:
+        return {}
+    if not getattr(llm, "supports_images", False):
+        raise ImageInputUnsupportedError(
+            f"model '{alias}' is marked vision in the catalog, but its backend "
+            f"{llm.__class__.__name__} does not accept images (BaseLLM.supports_images)")
+    return {"images": list(images)}
 
 # inference.router.learning -- every key optional.
 _LEARNING_DEFAULTS: Dict[str, Any] = {
@@ -496,13 +521,14 @@ class K9ModelRouter(BaseModelRouter):
         llm = LLMFactory.get(llm_ref)
 
         sys_prompt = getattr(request, "system_prompt", None)
+        image_kwargs = _image_kwargs(llm, request, decision.model_alias)
 
         started = time.perf_counter()
         try:
             if hasattr(llm, "invoke"):
-                result = llm.invoke(request.prompt, system_prompt=sys_prompt)
+                result = llm.invoke(request.prompt, system_prompt=sys_prompt, **image_kwargs)
             elif hasattr(llm, "generate"):
-                result = _run_coro_sync(llm.generate(request.prompt, system_prompt=sys_prompt))
+                result = _run_coro_sync(llm.generate(request.prompt, system_prompt=sys_prompt, **image_kwargs))
             elif hasattr(llm, "chat"):
                 result = llm.chat(request.prompt)
             elif callable(llm):
@@ -539,20 +565,21 @@ class K9ModelRouter(BaseModelRouter):
         llm = LLMFactory.get(llm_ref)
 
         sys_prompt = getattr(request, "system_prompt", None)
+        image_kwargs = _image_kwargs(llm, request, decision.model_alias)
 
         started = time.perf_counter()
         try:
             if hasattr(llm, "ainvoke") and callable(llm.ainvoke):
-                result = await llm.ainvoke(request.prompt, system_prompt=sys_prompt)
+                result = await llm.ainvoke(request.prompt, system_prompt=sys_prompt, **image_kwargs)
 
             elif hasattr(llm, "agenerate") and callable(llm.agenerate):
-                result = await llm.agenerate(request.prompt, system_prompt=sys_prompt)
+                result = await llm.agenerate(request.prompt, system_prompt=sys_prompt, **image_kwargs)
 
             elif hasattr(llm, "generate") and callable(llm.generate):
-                result = await llm.generate(request.prompt, system_prompt=sys_prompt)
+                result = await llm.generate(request.prompt, system_prompt=sys_prompt, **image_kwargs)
 
             elif hasattr(llm, "invoke") and callable(llm.invoke):
-                result = llm.invoke(request.prompt, system_prompt=sys_prompt)
+                result = llm.invoke(request.prompt, system_prompt=sys_prompt, **image_kwargs)
 
             elif callable(llm):
                 result = llm(request.prompt)
@@ -596,8 +623,10 @@ class K9ModelRouter(BaseModelRouter):
 
         llm = LLMFactory.get(llm_ref)
         sys_prompt = getattr(request, "system_prompt", None)
+        image_kwargs = _image_kwargs(llm, request, decision.model_alias)
 
-        if hasattr(llm, "generate_stream") and callable(llm.generate_stream):
+        # Streaming with images (1.37.0): only through generate(); a streamed answer is the whole answer once.
+        if not image_kwargs and hasattr(llm, "generate_stream") and callable(llm.generate_stream):
             started = time.perf_counter()
             try:
                 async for chunk in llm.generate_stream(request.prompt, system_prompt=sys_prompt):

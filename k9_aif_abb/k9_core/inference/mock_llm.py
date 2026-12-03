@@ -18,6 +18,7 @@ class MockLLM(BaseLLM):
     """
 
     layer = "Inference SBB"
+    supports_images = True   # 1.37.0: records the images it was given (tests)
 
     def __init__(self, monitor: Optional[Any] = None, **kwargs: Any):
         super().__init__(name="MockLLM", monitor=monitor)
@@ -45,9 +46,12 @@ class MockLLM(BaseLLM):
     # ------------------------------------------------------------------
     # Core inference methods
     # ------------------------------------------------------------------
-    async def generate(self, prompt: str, system_prompt=None, **kwargs) -> str:
+    async def generate(self, prompt: str, system_prompt=None, images=None, **kwargs) -> str:
         """Generate a deterministic mock response (system_prompt accepted, as the router always passes it)."""
         self._safe_log(f"MockLLM generating mock response for prompt: {prompt}", level="DEBUG")
+        self.last_images = list(images or [])
+        if images:
+            return f"[MOCK RESPONSE for: {prompt} | images={len(images)}]"
         return f"[MOCK RESPONSE for: {prompt}]"
 
     def __call__(self, prompt: str) -> str:

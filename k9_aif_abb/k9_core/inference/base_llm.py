@@ -23,6 +23,11 @@ class BaseLLM(BaseComponent):
 
     layer = "Inference ABB"
 
+    # 1.37.0: True when generate() accepts ``images=[...]`` (data URLs or http(s) URLs, the
+    # InferenceRequest.images form). The router sends images only to a backend that sets it and
+    # refuses the call otherwise (ImageInputUnsupportedError), so images are never dropped silently.
+    supports_images = False
+
     def __init__(self, name: str = "BaseLLM", monitor: Optional[object] = None):
         super().__init__(monitor=monitor)
         self.name = name
@@ -70,6 +75,9 @@ class BaseLLM(BaseComponent):
                 is cacheable independently of per-request content.
 
         Subclasses must override this method to connect to their backend LLM.
+        A backend that sets ``supports_images = True`` also takes
+        ``images=[...]`` (1.37.0); the router passes it only when a request
+        carries images.
         """
         raise NotImplementedError("Subclasses must implement generate()")
 
