@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """Regression tests for the check gaps found by the v2 governance evaluation
 (104 attacks / 104 benign claims through k9x_satan, 2026-10-03).

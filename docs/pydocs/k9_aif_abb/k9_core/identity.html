@@ -74,26 +74,27 @@ caller into request headers for one audience (OOB:
                         <label class="view-source-button" for="mod-identity-view-source"><span>View Source</span></label>
 
                         <div class="pdoc-code codehilite"><pre><span></span><span id="L-1"><a href="#L-1"><span class="linenos"> 1</span></a><span class="c1"># SPDX-License-Identifier: Apache-2.0</span>
-</span><span id="L-2"><a href="#L-2"><span class="linenos"> 2</span></a><span class="c1"># K9-AIF Framework</span>
-</span><span id="L-3"><a href="#L-3"><span class="linenos"> 3</span></a><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="L-4"><a href="#L-4"><span class="linenos"> 4</span></a><span class="sd">Acting for the caller (1.36.0, opt-in: ``security.on_behalf_of.enabled``).</span>
-</span><span id="L-5"><a href="#L-5"><span class="linenos"> 5</span></a>
-</span><span id="L-6"><a href="#L-6"><span class="linenos"> 6</span></a><span class="sd">The router authenticates the person (``BaseRouter.admit()``). This package</span>
-</span><span id="L-7"><a href="#L-7"><span class="linenos"> 7</span></a><span class="sd">carries that person to the point where a call leaves the process, so a</span>
-</span><span id="L-8"><a href="#L-8"><span class="linenos"> 8</span></a><span class="sd">connector can present a token that names them instead of one fixed key:</span>
-</span><span id="L-9"><a href="#L-9"><span class="linenos"> 9</span></a>
-</span><span id="L-10"><a href="#L-10"><span class="linenos">10</span></a><span class="sd">- ``caller_context``: ``CallerContext`` and the ``ACTIVE_CALLER`` /</span>
-</span><span id="L-11"><a href="#L-11"><span class="linenos">11</span></a><span class="sd">  ``ACTIVE_AGENT`` context variables (set by ``BaseOrchestrator.execute_squads()``</span>
-</span><span id="L-12"><a href="#L-12"><span class="linenos">12</span></a><span class="sd">  and the ``BaseAgent`` wrapper).</span>
-</span><span id="L-13"><a href="#L-13"><span class="linenos">13</span></a><span class="sd">- ``subject_token_store``: where ``admit()`` keeps the person&#39;s token, server</span>
-</span><span id="L-14"><a href="#L-14"><span class="linenos">14</span></a><span class="sd">  side, under a random reference carried in the signed identity stamp. The</span>
-</span><span id="L-15"><a href="#L-15"><span class="linenos">15</span></a><span class="sd">  token itself never travels in a payload or a Kafka event.</span>
-</span><span id="L-16"><a href="#L-16"><span class="linenos">16</span></a><span class="sd">- ``base_credential_broker``: ``BaseCredentialBroker``, the ABB that turns the</span>
-</span><span id="L-17"><a href="#L-17"><span class="linenos">17</span></a><span class="sd">  caller into request headers for one audience (OOB:</span>
-</span><span id="L-18"><a href="#L-18"><span class="linenos">18</span></a><span class="sd">  ``TokenExchangeCredentialBroker``, OAuth 2.0 token exchange, RFC 8693).</span>
-</span><span id="L-19"><a href="#L-19"><span class="linenos">19</span></a>
-</span><span id="L-20"><a href="#L-20"><span class="linenos">20</span></a><span class="sd">Design: ``docs/roadmap/on-behalf-of-design.md``.</span>
-</span><span id="L-21"><a href="#L-21"><span class="linenos">21</span></a><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="L-2"><a href="#L-2"><span class="linenos"> 2</span></a><span class="c1"># Copyright 2026 Ravi Natarajan</span>
+</span><span id="L-3"><a href="#L-3"><span class="linenos"> 3</span></a><span class="c1"># K9-AIF Framework</span>
+</span><span id="L-4"><a href="#L-4"><span class="linenos"> 4</span></a><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="L-5"><a href="#L-5"><span class="linenos"> 5</span></a><span class="sd">Acting for the caller (1.36.0, opt-in: ``security.on_behalf_of.enabled``).</span>
+</span><span id="L-6"><a href="#L-6"><span class="linenos"> 6</span></a>
+</span><span id="L-7"><a href="#L-7"><span class="linenos"> 7</span></a><span class="sd">The router authenticates the person (``BaseRouter.admit()``). This package</span>
+</span><span id="L-8"><a href="#L-8"><span class="linenos"> 8</span></a><span class="sd">carries that person to the point where a call leaves the process, so a</span>
+</span><span id="L-9"><a href="#L-9"><span class="linenos"> 9</span></a><span class="sd">connector can present a token that names them instead of one fixed key:</span>
+</span><span id="L-10"><a href="#L-10"><span class="linenos">10</span></a>
+</span><span id="L-11"><a href="#L-11"><span class="linenos">11</span></a><span class="sd">- ``caller_context``: ``CallerContext`` and the ``ACTIVE_CALLER`` /</span>
+</span><span id="L-12"><a href="#L-12"><span class="linenos">12</span></a><span class="sd">  ``ACTIVE_AGENT`` context variables (set by ``BaseOrchestrator.execute_squads()``</span>
+</span><span id="L-13"><a href="#L-13"><span class="linenos">13</span></a><span class="sd">  and the ``BaseAgent`` wrapper).</span>
+</span><span id="L-14"><a href="#L-14"><span class="linenos">14</span></a><span class="sd">- ``subject_token_store``: where ``admit()`` keeps the person&#39;s token, server</span>
+</span><span id="L-15"><a href="#L-15"><span class="linenos">15</span></a><span class="sd">  side, under a random reference carried in the signed identity stamp. The</span>
+</span><span id="L-16"><a href="#L-16"><span class="linenos">16</span></a><span class="sd">  token itself never travels in a payload or a Kafka event.</span>
+</span><span id="L-17"><a href="#L-17"><span class="linenos">17</span></a><span class="sd">- ``base_credential_broker``: ``BaseCredentialBroker``, the ABB that turns the</span>
+</span><span id="L-18"><a href="#L-18"><span class="linenos">18</span></a><span class="sd">  caller into request headers for one audience (OOB:</span>
+</span><span id="L-19"><a href="#L-19"><span class="linenos">19</span></a><span class="sd">  ``TokenExchangeCredentialBroker``, OAuth 2.0 token exchange, RFC 8693).</span>
+</span><span id="L-20"><a href="#L-20"><span class="linenos">20</span></a>
+</span><span id="L-21"><a href="#L-21"><span class="linenos">21</span></a><span class="sd">Design: ``docs/roadmap/on-behalf-of-design.md``.</span>
+</span><span id="L-22"><a href="#L-22"><span class="linenos">22</span></a><span class="sd">&quot;&quot;&quot;</span>
 </span></pre></div>
 
 

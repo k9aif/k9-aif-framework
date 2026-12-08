@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """1.18.6: one trace id across a run's events (monitoring: stitch the execution path), and pinned
 model digests (supply chain: the weights behind a tag cannot change unnoticed). Offline."""

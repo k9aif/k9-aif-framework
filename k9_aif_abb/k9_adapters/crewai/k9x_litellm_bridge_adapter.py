@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 # k9_aif_abb/k9_adapters/crewai/k9x_litellm_bridge_adapter.py
 """

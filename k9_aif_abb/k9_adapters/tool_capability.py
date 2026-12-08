@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """
 ToolCapability: one tool an agent-runtime adapter is willing to broker (1.27.0).

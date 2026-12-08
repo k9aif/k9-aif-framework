@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """
 k9_core.filters: K9X Filters (1.32.0, opt-in with ``filters.enabled``).

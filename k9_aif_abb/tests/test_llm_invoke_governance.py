@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """Governance and audit for every inference call: llm_invoke() checks a model
 call itself unless it is already inside a governed entry point (an agent's

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """
 GuardianGovernance reads the whole text, every field (1.34.0). Mocked HTTP.

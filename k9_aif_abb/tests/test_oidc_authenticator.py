@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """OIDCAuthenticator: OIDC bearer tokens (Keycloak shape) -> IdentityContext,
 with locally generated keys (no network). The live Keycloak check is

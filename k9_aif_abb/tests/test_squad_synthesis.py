@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """Squad coordinator (1.16): BaseSquad ``synthesis:`` and K9ContextSynthesizerAgent."""
 

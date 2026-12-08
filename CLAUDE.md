@@ -756,11 +756,13 @@ Shield alone and is blocked with `text_normalize` on (`tests/test_filters_1_32.p
 
 ## Pre-Push Checklist
 
-- Every new `.py` file starts with the two-line header
-  `# SPDX-License-Identifier: Apache-2.0` / `# K9-AIF Framework`, before any
-  module docstring. Nearly universal in `k9_aif_abb/` but not enforced by
-  any hook — check new files by hand; a whole adapter package (CrewAI) went
-  missing it for a full release cycle before anyone noticed.
+- Every new `.py` file starts with the three-line header
+  `# SPDX-License-Identifier: Apache-2.0` / `# Copyright 2026 Ravi Natarajan` /
+  `# K9-AIF Framework`, before any module docstring. The copyright line keeps
+  the credit with a file copied on its own (Apache-2.0 section 4(c)); whole
+  copies carry `NOTICE` (section 4(d)). Enforced by
+  `tests/test_license_headers.py` (since 1.37.0; before, a whole adapter
+  package went a release cycle without the header).
 - No hardcoded IPs (`192.168.x.x` etc.) — env vars with localhost defaults:
   `"${POSTGRES_HOST:-localhost}"`, `"${OLLAMA_BASE_URL:-http://localhost:11434}"`
 - No credentials in `config.yaml` — secrets in `.env` (gitignored) only

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """The inspector recognises the K9-AIF framework itself and does not grade it as a solution."""
 

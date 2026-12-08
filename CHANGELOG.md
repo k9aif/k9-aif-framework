@@ -4,7 +4,7 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
-## [1.37.0] — unreleased
+## [1.37.0] — 2026-12-08
 
 ### Added
 - **Page images for vision models.** Before 1.37.0 `InferenceRequest` had only text, so a vision model (Granite
@@ -23,6 +23,10 @@ All notable changes to K9-AIF are documented here.
   `options` (any other Docling Serve form field, passed through, e.g. `vlm_pipeline_preset`). From Docling Serve
   v1.41.0 the default VLM preset is Granite Docling V2. The standard pipeline sends the same request as before.
 - Tests: `tests/test_vision_inputs_1_37.py`.
+- **Attribution travels with the code.** `NOTICE` (Apache-2.0 section 4(d): a redistribution must carry it) names
+  K9-AIF and its copyright holder; every source file's header now has `# Copyright 2026 Ravi Natarajan` beside the
+  SPDX line (section 4(c)), so a single copied file keeps the credit; `CITATION.cff` for GitHub's "Cite this
+  repository". `NOTICE` ships in the wheel and sdist. Test: `tests/test_license_headers.py`.
 
 ## [1.36.0] — 2026-11-25
 

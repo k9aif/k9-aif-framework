@@ -97,34 +97,35 @@ cache.set("chat:session123", history_json, ttl=3600)
                         <label class="view-source-button" for="mod-cache-view-source"><span>View Source</span></label>
 
                         <div class="pdoc-code codehilite"><pre><span></span><span id="L-1"><a href="#L-1"><span class="linenos"> 1</span></a><span class="c1"># SPDX-License-Identifier: Apache-2.0</span>
-</span><span id="L-2"><a href="#L-2"><span class="linenos"> 2</span></a><span class="c1"># K9-AIF Framework</span>
-</span><span id="L-3"><a href="#L-3"><span class="linenos"> 3</span></a>
-</span><span id="L-4"><a href="#L-4"><span class="linenos"> 4</span></a><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="L-5"><a href="#L-5"><span class="linenos"> 5</span></a><span class="sd">k9_core.cache — ABB cache contract layer.</span>
-</span><span id="L-6"><a href="#L-6"><span class="linenos"> 6</span></a>
-</span><span id="L-7"><a href="#L-7"><span class="linenos"> 7</span></a><span class="sd">Provides the abstract ``BaseCache`` contract with four methods:</span>
-</span><span id="L-8"><a href="#L-8"><span class="linenos"> 8</span></a><span class="sd">``get``, ``set``, ``delete``, ``clear``.</span>
-</span><span id="L-9"><a href="#L-9"><span class="linenos"> 9</span></a>
-</span><span id="L-10"><a href="#L-10"><span class="linenos">10</span></a><span class="sd">Concrete adapters:</span>
-</span><span id="L-11"><a href="#L-11"><span class="linenos">11</span></a>
-</span><span id="L-12"><a href="#L-12"><span class="linenos">12</span></a><span class="sd">- ``InMemoryAdapter`` — thread-safe dict, no TTL (default, zero-config)</span>
-</span><span id="L-13"><a href="#L-13"><span class="linenos">13</span></a><span class="sd">- ``RedisAdapter`` — Redis / Valkey, TTL-aware (production)</span>
-</span><span id="L-14"><a href="#L-14"><span class="linenos">14</span></a>
-</span><span id="L-15"><a href="#L-15"><span class="linenos">15</span></a><span class="sd">Provisioned via ``CacheFactory.create(config)`` — reads ``config[&quot;cache&quot;][&quot;provider&quot;]``.</span>
-</span><span id="L-16"><a href="#L-16"><span class="linenos">16</span></a>
-</span><span id="L-17"><a href="#L-17"><span class="linenos">17</span></a><span class="sd">Used by chat agents to persist conversation history per session_id (see Skill 14),</span>
-</span><span id="L-18"><a href="#L-18"><span class="linenos">18</span></a><span class="sd">and by any component needing fast key-value storage with config-driven backend swap.</span>
-</span><span id="L-19"><a href="#L-19"><span class="linenos">19</span></a>
-</span><span id="L-20"><a href="#L-20"><span class="linenos">20</span></a><span class="sd">Typical import::</span>
-</span><span id="L-21"><a href="#L-21"><span class="linenos">21</span></a>
-</span><span id="L-22"><a href="#L-22"><span class="linenos">22</span></a><span class="sd">    from k9_aif_abb.k9_factories.cache_factory import CacheFactory</span>
-</span><span id="L-23"><a href="#L-23"><span class="linenos">23</span></a><span class="sd">    cache = CacheFactory.create(config)</span>
-</span><span id="L-24"><a href="#L-24"><span class="linenos">24</span></a><span class="sd">    cache.set(&quot;chat:session123&quot;, history_json, ttl=3600)</span>
-</span><span id="L-25"><a href="#L-25"><span class="linenos">25</span></a><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="L-26"><a href="#L-26"><span class="linenos">26</span></a>
-</span><span id="L-27"><a href="#L-27"><span class="linenos">27</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_core.cache.base_cache</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseCache</span>
-</span><span id="L-28"><a href="#L-28"><span class="linenos">28</span></a>
-</span><span id="L-29"><a href="#L-29"><span class="linenos">29</span></a><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;BaseCache&quot;</span><span class="p">]</span>
+</span><span id="L-2"><a href="#L-2"><span class="linenos"> 2</span></a><span class="c1"># Copyright 2026 Ravi Natarajan</span>
+</span><span id="L-3"><a href="#L-3"><span class="linenos"> 3</span></a><span class="c1"># K9-AIF Framework</span>
+</span><span id="L-4"><a href="#L-4"><span class="linenos"> 4</span></a>
+</span><span id="L-5"><a href="#L-5"><span class="linenos"> 5</span></a><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="L-6"><a href="#L-6"><span class="linenos"> 6</span></a><span class="sd">k9_core.cache — ABB cache contract layer.</span>
+</span><span id="L-7"><a href="#L-7"><span class="linenos"> 7</span></a>
+</span><span id="L-8"><a href="#L-8"><span class="linenos"> 8</span></a><span class="sd">Provides the abstract ``BaseCache`` contract with four methods:</span>
+</span><span id="L-9"><a href="#L-9"><span class="linenos"> 9</span></a><span class="sd">``get``, ``set``, ``delete``, ``clear``.</span>
+</span><span id="L-10"><a href="#L-10"><span class="linenos">10</span></a>
+</span><span id="L-11"><a href="#L-11"><span class="linenos">11</span></a><span class="sd">Concrete adapters:</span>
+</span><span id="L-12"><a href="#L-12"><span class="linenos">12</span></a>
+</span><span id="L-13"><a href="#L-13"><span class="linenos">13</span></a><span class="sd">- ``InMemoryAdapter`` — thread-safe dict, no TTL (default, zero-config)</span>
+</span><span id="L-14"><a href="#L-14"><span class="linenos">14</span></a><span class="sd">- ``RedisAdapter`` — Redis / Valkey, TTL-aware (production)</span>
+</span><span id="L-15"><a href="#L-15"><span class="linenos">15</span></a>
+</span><span id="L-16"><a href="#L-16"><span class="linenos">16</span></a><span class="sd">Provisioned via ``CacheFactory.create(config)`` — reads ``config[&quot;cache&quot;][&quot;provider&quot;]``.</span>
+</span><span id="L-17"><a href="#L-17"><span class="linenos">17</span></a>
+</span><span id="L-18"><a href="#L-18"><span class="linenos">18</span></a><span class="sd">Used by chat agents to persist conversation history per session_id (see Skill 14),</span>
+</span><span id="L-19"><a href="#L-19"><span class="linenos">19</span></a><span class="sd">and by any component needing fast key-value storage with config-driven backend swap.</span>
+</span><span id="L-20"><a href="#L-20"><span class="linenos">20</span></a>
+</span><span id="L-21"><a href="#L-21"><span class="linenos">21</span></a><span class="sd">Typical import::</span>
+</span><span id="L-22"><a href="#L-22"><span class="linenos">22</span></a>
+</span><span id="L-23"><a href="#L-23"><span class="linenos">23</span></a><span class="sd">    from k9_aif_abb.k9_factories.cache_factory import CacheFactory</span>
+</span><span id="L-24"><a href="#L-24"><span class="linenos">24</span></a><span class="sd">    cache = CacheFactory.create(config)</span>
+</span><span id="L-25"><a href="#L-25"><span class="linenos">25</span></a><span class="sd">    cache.set(&quot;chat:session123&quot;, history_json, ttl=3600)</span>
+</span><span id="L-26"><a href="#L-26"><span class="linenos">26</span></a><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="L-27"><a href="#L-27"><span class="linenos">27</span></a>
+</span><span id="L-28"><a href="#L-28"><span class="linenos">28</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_core.cache.base_cache</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseCache</span>
+</span><span id="L-29"><a href="#L-29"><span class="linenos">29</span></a>
+</span><span id="L-30"><a href="#L-30"><span class="linenos">30</span></a><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;BaseCache&quot;</span><span class="p">]</span>
 </span></pre></div>
 
 
@@ -140,52 +141,52 @@ cache.set("chat:session123", history_json, ttl=3600)
 
     </div>
     <a class="headerlink" href="#BaseCache"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseCache-28"><a href="#BaseCache-28"><span class="linenos">28</span></a><span class="k">class</span><span class="w"> </span><span class="nc">BaseCache</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
-</span><span id="BaseCache-29"><a href="#BaseCache-29"><span class="linenos">29</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="BaseCache-30"><a href="#BaseCache-30"><span class="linenos">30</span></a><span class="sd">    ABB contract for key/value caching across any cache backend.</span>
-</span><span id="BaseCache-31"><a href="#BaseCache-31"><span class="linenos">31</span></a>
-</span><span id="BaseCache-32"><a href="#BaseCache-32"><span class="linenos">32</span></a><span class="sd">    Minimal SBB implementation::</span>
-</span><span id="BaseCache-33"><a href="#BaseCache-33"><span class="linenos">33</span></a>
-</span><span id="BaseCache-34"><a href="#BaseCache-34"><span class="linenos">34</span></a><span class="sd">        class MyCache(BaseCache):</span>
-</span><span id="BaseCache-35"><a href="#BaseCache-35"><span class="linenos">35</span></a><span class="sd">            def get(self, key):   return _store.get(key)</span>
-</span><span id="BaseCache-36"><a href="#BaseCache-36"><span class="linenos">36</span></a><span class="sd">            def set(self, key, value, ttl=None): _store[key] = value</span>
-</span><span id="BaseCache-37"><a href="#BaseCache-37"><span class="linenos">37</span></a><span class="sd">            def delete(self, key): _store.pop(key, None)</span>
-</span><span id="BaseCache-38"><a href="#BaseCache-38"><span class="linenos">38</span></a><span class="sd">            def clear(self): _store.clear()</span>
-</span><span id="BaseCache-39"><a href="#BaseCache-39"><span class="linenos">39</span></a><span class="sd">    &quot;&quot;&quot;</span>
-</span><span id="BaseCache-40"><a href="#BaseCache-40"><span class="linenos">40</span></a>
-</span><span id="BaseCache-41"><a href="#BaseCache-41"><span class="linenos">41</span></a>    <span class="c1"># ── Abstract — implement in every adapter ─────────────────────────────────</span>
-</span><span id="BaseCache-42"><a href="#BaseCache-42"><span class="linenos">42</span></a>
-</span><span id="BaseCache-43"><a href="#BaseCache-43"><span class="linenos">43</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BaseCache-44"><a href="#BaseCache-44"><span class="linenos">44</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
-</span><span id="BaseCache-45"><a href="#BaseCache-45"><span class="linenos">45</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return cached value or ``None`` on a miss.&quot;&quot;&quot;</span>
-</span><span id="BaseCache-46"><a href="#BaseCache-46"><span class="linenos">46</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
-</span><span id="BaseCache-47"><a href="#BaseCache-47"><span class="linenos">47</span></a>
-</span><span id="BaseCache-48"><a href="#BaseCache-48"><span class="linenos">48</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BaseCache-49"><a href="#BaseCache-49"><span class="linenos">49</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ttl</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="BaseCache-50"><a href="#BaseCache-50"><span class="linenos">50</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="BaseCache-51"><a href="#BaseCache-51"><span class="linenos">51</span></a><span class="sd">        Store *value* under *key*.</span>
-</span><span id="BaseCache-52"><a href="#BaseCache-52"><span class="linenos">52</span></a>
-</span><span id="BaseCache-53"><a href="#BaseCache-53"><span class="linenos">53</span></a><span class="sd">        Args:</span>
-</span><span id="BaseCache-54"><a href="#BaseCache-54"><span class="linenos">54</span></a><span class="sd">            ttl: expiry in seconds; ``None`` means no expiry.</span>
-</span><span id="BaseCache-55"><a href="#BaseCache-55"><span class="linenos">55</span></a><span class="sd">                 Adapters that do not support TTL may ignore this parameter.</span>
-</span><span id="BaseCache-56"><a href="#BaseCache-56"><span class="linenos">56</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="BaseCache-57"><a href="#BaseCache-57"><span class="linenos">57</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
-</span><span id="BaseCache-58"><a href="#BaseCache-58"><span class="linenos">58</span></a>
-</span><span id="BaseCache-59"><a href="#BaseCache-59"><span class="linenos">59</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BaseCache-60"><a href="#BaseCache-60"><span class="linenos">60</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">delete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="BaseCache-61"><a href="#BaseCache-61"><span class="linenos">61</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Remove *key*; no-op if the key does not exist.&quot;&quot;&quot;</span>
-</span><span id="BaseCache-62"><a href="#BaseCache-62"><span class="linenos">62</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
-</span><span id="BaseCache-63"><a href="#BaseCache-63"><span class="linenos">63</span></a>
-</span><span id="BaseCache-64"><a href="#BaseCache-64"><span class="linenos">64</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BaseCache-65"><a href="#BaseCache-65"><span class="linenos">65</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">clear</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="BaseCache-66"><a href="#BaseCache-66"><span class="linenos">66</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Flush all entries from the cache.&quot;&quot;&quot;</span>
-</span><span id="BaseCache-67"><a href="#BaseCache-67"><span class="linenos">67</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
-</span><span id="BaseCache-68"><a href="#BaseCache-68"><span class="linenos">68</span></a>
-</span><span id="BaseCache-69"><a href="#BaseCache-69"><span class="linenos">69</span></a>    <span class="c1"># ── Optional override ─────────────────────────────────────────────────────</span>
-</span><span id="BaseCache-70"><a href="#BaseCache-70"><span class="linenos">70</span></a>
-</span><span id="BaseCache-71"><a href="#BaseCache-71"><span class="linenos">71</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">exists</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span id="BaseCache-72"><a href="#BaseCache-72"><span class="linenos">72</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return True if *key* is present in the cache.&quot;&quot;&quot;</span>
-</span><span id="BaseCache-73"><a href="#BaseCache-73"><span class="linenos">73</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseCache-29"><a href="#BaseCache-29"><span class="linenos">29</span></a><span class="k">class</span><span class="w"> </span><span class="nc">BaseCache</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+</span><span id="BaseCache-30"><a href="#BaseCache-30"><span class="linenos">30</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="BaseCache-31"><a href="#BaseCache-31"><span class="linenos">31</span></a><span class="sd">    ABB contract for key/value caching across any cache backend.</span>
+</span><span id="BaseCache-32"><a href="#BaseCache-32"><span class="linenos">32</span></a>
+</span><span id="BaseCache-33"><a href="#BaseCache-33"><span class="linenos">33</span></a><span class="sd">    Minimal SBB implementation::</span>
+</span><span id="BaseCache-34"><a href="#BaseCache-34"><span class="linenos">34</span></a>
+</span><span id="BaseCache-35"><a href="#BaseCache-35"><span class="linenos">35</span></a><span class="sd">        class MyCache(BaseCache):</span>
+</span><span id="BaseCache-36"><a href="#BaseCache-36"><span class="linenos">36</span></a><span class="sd">            def get(self, key):   return _store.get(key)</span>
+</span><span id="BaseCache-37"><a href="#BaseCache-37"><span class="linenos">37</span></a><span class="sd">            def set(self, key, value, ttl=None): _store[key] = value</span>
+</span><span id="BaseCache-38"><a href="#BaseCache-38"><span class="linenos">38</span></a><span class="sd">            def delete(self, key): _store.pop(key, None)</span>
+</span><span id="BaseCache-39"><a href="#BaseCache-39"><span class="linenos">39</span></a><span class="sd">            def clear(self): _store.clear()</span>
+</span><span id="BaseCache-40"><a href="#BaseCache-40"><span class="linenos">40</span></a><span class="sd">    &quot;&quot;&quot;</span>
+</span><span id="BaseCache-41"><a href="#BaseCache-41"><span class="linenos">41</span></a>
+</span><span id="BaseCache-42"><a href="#BaseCache-42"><span class="linenos">42</span></a>    <span class="c1"># ── Abstract — implement in every adapter ─────────────────────────────────</span>
+</span><span id="BaseCache-43"><a href="#BaseCache-43"><span class="linenos">43</span></a>
+</span><span id="BaseCache-44"><a href="#BaseCache-44"><span class="linenos">44</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BaseCache-45"><a href="#BaseCache-45"><span class="linenos">45</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+</span><span id="BaseCache-46"><a href="#BaseCache-46"><span class="linenos">46</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return cached value or ``None`` on a miss.&quot;&quot;&quot;</span>
+</span><span id="BaseCache-47"><a href="#BaseCache-47"><span class="linenos">47</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+</span><span id="BaseCache-48"><a href="#BaseCache-48"><span class="linenos">48</span></a>
+</span><span id="BaseCache-49"><a href="#BaseCache-49"><span class="linenos">49</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BaseCache-50"><a href="#BaseCache-50"><span class="linenos">50</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ttl</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="BaseCache-51"><a href="#BaseCache-51"><span class="linenos">51</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="BaseCache-52"><a href="#BaseCache-52"><span class="linenos">52</span></a><span class="sd">        Store *value* under *key*.</span>
+</span><span id="BaseCache-53"><a href="#BaseCache-53"><span class="linenos">53</span></a>
+</span><span id="BaseCache-54"><a href="#BaseCache-54"><span class="linenos">54</span></a><span class="sd">        Args:</span>
+</span><span id="BaseCache-55"><a href="#BaseCache-55"><span class="linenos">55</span></a><span class="sd">            ttl: expiry in seconds; ``None`` means no expiry.</span>
+</span><span id="BaseCache-56"><a href="#BaseCache-56"><span class="linenos">56</span></a><span class="sd">                 Adapters that do not support TTL may ignore this parameter.</span>
+</span><span id="BaseCache-57"><a href="#BaseCache-57"><span class="linenos">57</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="BaseCache-58"><a href="#BaseCache-58"><span class="linenos">58</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+</span><span id="BaseCache-59"><a href="#BaseCache-59"><span class="linenos">59</span></a>
+</span><span id="BaseCache-60"><a href="#BaseCache-60"><span class="linenos">60</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BaseCache-61"><a href="#BaseCache-61"><span class="linenos">61</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">delete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="BaseCache-62"><a href="#BaseCache-62"><span class="linenos">62</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Remove *key*; no-op if the key does not exist.&quot;&quot;&quot;</span>
+</span><span id="BaseCache-63"><a href="#BaseCache-63"><span class="linenos">63</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+</span><span id="BaseCache-64"><a href="#BaseCache-64"><span class="linenos">64</span></a>
+</span><span id="BaseCache-65"><a href="#BaseCache-65"><span class="linenos">65</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BaseCache-66"><a href="#BaseCache-66"><span class="linenos">66</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">clear</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="BaseCache-67"><a href="#BaseCache-67"><span class="linenos">67</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Flush all entries from the cache.&quot;&quot;&quot;</span>
+</span><span id="BaseCache-68"><a href="#BaseCache-68"><span class="linenos">68</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+</span><span id="BaseCache-69"><a href="#BaseCache-69"><span class="linenos">69</span></a>
+</span><span id="BaseCache-70"><a href="#BaseCache-70"><span class="linenos">70</span></a>    <span class="c1"># ── Optional override ─────────────────────────────────────────────────────</span>
+</span><span id="BaseCache-71"><a href="#BaseCache-71"><span class="linenos">71</span></a>
+</span><span id="BaseCache-72"><a href="#BaseCache-72"><span class="linenos">72</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">exists</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="BaseCache-73"><a href="#BaseCache-73"><span class="linenos">73</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return True if *key* is present in the cache.&quot;&quot;&quot;</span>
+</span><span id="BaseCache-74"><a href="#BaseCache-74"><span class="linenos">74</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
 </span></pre></div>
 
 
@@ -214,10 +215,10 @@ cache.set("chat:session123", history_json, ttl=3600)
 
     </div>
     <a class="headerlink" href="#BaseCache.get"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseCache.get-43"><a href="#BaseCache.get-43"><span class="linenos">43</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BaseCache.get-44"><a href="#BaseCache.get-44"><span class="linenos">44</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
-</span><span id="BaseCache.get-45"><a href="#BaseCache.get-45"><span class="linenos">45</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return cached value or ``None`` on a miss.&quot;&quot;&quot;</span>
-</span><span id="BaseCache.get-46"><a href="#BaseCache.get-46"><span class="linenos">46</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseCache.get-44"><a href="#BaseCache.get-44"><span class="linenos">44</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BaseCache.get-45"><a href="#BaseCache.get-45"><span class="linenos">45</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+</span><span id="BaseCache.get-46"><a href="#BaseCache.get-46"><span class="linenos">46</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return cached value or ``None`` on a miss.&quot;&quot;&quot;</span>
+</span><span id="BaseCache.get-47"><a href="#BaseCache.get-47"><span class="linenos">47</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></pre></div>
 
 
@@ -238,16 +239,16 @@ cache.set("chat:session123", history_json, ttl=3600)
 
     </div>
     <a class="headerlink" href="#BaseCache.set"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseCache.set-48"><a href="#BaseCache.set-48"><span class="linenos">48</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BaseCache.set-49"><a href="#BaseCache.set-49"><span class="linenos">49</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ttl</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="BaseCache.set-50"><a href="#BaseCache.set-50"><span class="linenos">50</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="BaseCache.set-51"><a href="#BaseCache.set-51"><span class="linenos">51</span></a><span class="sd">        Store *value* under *key*.</span>
-</span><span id="BaseCache.set-52"><a href="#BaseCache.set-52"><span class="linenos">52</span></a>
-</span><span id="BaseCache.set-53"><a href="#BaseCache.set-53"><span class="linenos">53</span></a><span class="sd">        Args:</span>
-</span><span id="BaseCache.set-54"><a href="#BaseCache.set-54"><span class="linenos">54</span></a><span class="sd">            ttl: expiry in seconds; ``None`` means no expiry.</span>
-</span><span id="BaseCache.set-55"><a href="#BaseCache.set-55"><span class="linenos">55</span></a><span class="sd">                 Adapters that do not support TTL may ignore this parameter.</span>
-</span><span id="BaseCache.set-56"><a href="#BaseCache.set-56"><span class="linenos">56</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="BaseCache.set-57"><a href="#BaseCache.set-57"><span class="linenos">57</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseCache.set-49"><a href="#BaseCache.set-49"><span class="linenos">49</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BaseCache.set-50"><a href="#BaseCache.set-50"><span class="linenos">50</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ttl</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="BaseCache.set-51"><a href="#BaseCache.set-51"><span class="linenos">51</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="BaseCache.set-52"><a href="#BaseCache.set-52"><span class="linenos">52</span></a><span class="sd">        Store *value* under *key*.</span>
+</span><span id="BaseCache.set-53"><a href="#BaseCache.set-53"><span class="linenos">53</span></a>
+</span><span id="BaseCache.set-54"><a href="#BaseCache.set-54"><span class="linenos">54</span></a><span class="sd">        Args:</span>
+</span><span id="BaseCache.set-55"><a href="#BaseCache.set-55"><span class="linenos">55</span></a><span class="sd">            ttl: expiry in seconds; ``None`` means no expiry.</span>
+</span><span id="BaseCache.set-56"><a href="#BaseCache.set-56"><span class="linenos">56</span></a><span class="sd">                 Adapters that do not support TTL may ignore this parameter.</span>
+</span><span id="BaseCache.set-57"><a href="#BaseCache.set-57"><span class="linenos">57</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="BaseCache.set-58"><a href="#BaseCache.set-58"><span class="linenos">58</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></pre></div>
 
 
@@ -272,10 +273,10 @@ cache.set("chat:session123", history_json, ttl=3600)
 
     </div>
     <a class="headerlink" href="#BaseCache.delete"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseCache.delete-59"><a href="#BaseCache.delete-59"><span class="linenos">59</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BaseCache.delete-60"><a href="#BaseCache.delete-60"><span class="linenos">60</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">delete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="BaseCache.delete-61"><a href="#BaseCache.delete-61"><span class="linenos">61</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Remove *key*; no-op if the key does not exist.&quot;&quot;&quot;</span>
-</span><span id="BaseCache.delete-62"><a href="#BaseCache.delete-62"><span class="linenos">62</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseCache.delete-60"><a href="#BaseCache.delete-60"><span class="linenos">60</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BaseCache.delete-61"><a href="#BaseCache.delete-61"><span class="linenos">61</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">delete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="BaseCache.delete-62"><a href="#BaseCache.delete-62"><span class="linenos">62</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Remove *key*; no-op if the key does not exist.&quot;&quot;&quot;</span>
+</span><span id="BaseCache.delete-63"><a href="#BaseCache.delete-63"><span class="linenos">63</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></pre></div>
 
 
@@ -296,10 +297,10 @@ cache.set("chat:session123", history_json, ttl=3600)
 
     </div>
     <a class="headerlink" href="#BaseCache.clear"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseCache.clear-64"><a href="#BaseCache.clear-64"><span class="linenos">64</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BaseCache.clear-65"><a href="#BaseCache.clear-65"><span class="linenos">65</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">clear</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="BaseCache.clear-66"><a href="#BaseCache.clear-66"><span class="linenos">66</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Flush all entries from the cache.&quot;&quot;&quot;</span>
-</span><span id="BaseCache.clear-67"><a href="#BaseCache.clear-67"><span class="linenos">67</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseCache.clear-65"><a href="#BaseCache.clear-65"><span class="linenos">65</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BaseCache.clear-66"><a href="#BaseCache.clear-66"><span class="linenos">66</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">clear</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="BaseCache.clear-67"><a href="#BaseCache.clear-67"><span class="linenos">67</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Flush all entries from the cache.&quot;&quot;&quot;</span>
+</span><span id="BaseCache.clear-68"><a href="#BaseCache.clear-68"><span class="linenos">68</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></pre></div>
 
 
@@ -319,9 +320,9 @@ cache.set("chat:session123", history_json, ttl=3600)
 
     </div>
     <a class="headerlink" href="#BaseCache.exists"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseCache.exists-71"><a href="#BaseCache.exists-71"><span class="linenos">71</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">exists</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span id="BaseCache.exists-72"><a href="#BaseCache.exists-72"><span class="linenos">72</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return True if *key* is present in the cache.&quot;&quot;&quot;</span>
-</span><span id="BaseCache.exists-73"><a href="#BaseCache.exists-73"><span class="linenos">73</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseCache.exists-72"><a href="#BaseCache.exists-72"><span class="linenos">72</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">exists</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="BaseCache.exists-73"><a href="#BaseCache.exists-73"><span class="linenos">73</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return True if *key* is present in the cache.&quot;&quot;&quot;</span>
+</span><span id="BaseCache.exists-74"><a href="#BaseCache.exists-74"><span class="linenos">74</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
 </span></pre></div>
 
 

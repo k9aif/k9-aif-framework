@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """An agent YAML that does not parse is named in the error for the class it should have provided (no silent skip)."""
 

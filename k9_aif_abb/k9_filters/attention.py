@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """
 K9AttentionFilter (in): give the agent the parts of its payload that matter, within a budget, with

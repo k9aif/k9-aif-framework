@@ -69,7 +69,10 @@ Natarajan, R. *K9-AIF: K9 Agentic Integration Framework*. Zenodo. https://doi.or
 
 ## License and contributions
 
-Apache License 2.0. Contributions, discussions and architectural ideas are welcome.
+Apache License 2.0, copyright 2026 Ravi Natarajan. You may use, change and redistribute K9-AIF, including in
+commercial products. A copy or a product built from it must keep the license, the copyright notices and the
+[NOTICE](https://github.com/k9aif/k9-aif-framework/blob/main/NOTICE) file, which credits K9-AIF. The license does not
+grant use of the K9-AIF or K9X names. Contributions, discussions and architectural ideas are welcome.
 
 K9-AIF draws on Booch's *Object-Oriented Analysis and Design*, the Gang of Four's *Design Patterns* and The Open
 Group's *TOGAF Standard*.

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """Recognising a k9x Origin answer in a payload (``K9Origin.get_current()`` shape), for the filters."""
 

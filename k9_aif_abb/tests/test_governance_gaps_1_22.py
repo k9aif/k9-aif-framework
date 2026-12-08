@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """1.22: three paths where governance could be skipped without notice are refused in
 production. Each test fails on 1.21.

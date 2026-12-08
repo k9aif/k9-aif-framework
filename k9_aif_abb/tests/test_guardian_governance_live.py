@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 #
 # Live smoke test — sends real prompts to the real granite4.1-guardian:8b

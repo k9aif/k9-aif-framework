@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 
 """KafkaEventFabric — Kafka / Confluent / Redpanda / IBM Event Streams SBB."""

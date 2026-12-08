@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use K9-AIF, please cite it as below."
+title: "K9-AIF: K9 Agentic Integration Framework"
+type: software
+authors:
+  - family-names: Natarajan
+    given-names: Ravi
+    email: ravinatarajan@k9x.ai
+license: Apache-2.0
+repository-code: "https://github.com/k9aif/k9-aif-framework"
+url: "https://k9x.ai"
+doi: 10.5281/zenodo.22074053
+version: 1.37.0
+date-released: 2026-12-08
+keywords:
+  - agentic-ai
+  - multi-agent
+  - governance
+  - enterprise-architecture

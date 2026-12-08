@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """OutboundLinkCheck: suspicious links in agent output (k9x_Shield egress)."""
 

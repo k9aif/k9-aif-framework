@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 
 """Envelope mappers for common sources: native envelopes, Debezium change records, log lines."""

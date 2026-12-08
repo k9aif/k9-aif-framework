@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """The medium and low findings of the 2026-10-25 framework review, each as the property it protects.
 

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """1.26: Granite Guardian's ingress/egress classification is sent with temperature 0 (configurable), so the
 same content gets the same verdict on every run. Before 1.26 no temperature was sent (Ollama default sampling)."""

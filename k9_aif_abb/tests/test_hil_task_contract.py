@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """1.30.0 -- HIL requests conform to K9X HIL's task contract (k9x.hil.task/v1).
 

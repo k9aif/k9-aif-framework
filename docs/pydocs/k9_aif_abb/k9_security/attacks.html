@@ -168,25 +168,26 @@
                         <label class="view-source-button" for="mod-attacks-view-source"><span>View Source</span></label>
 
                         <div class="pdoc-code codehilite"><pre><span></span><span id="L-1"><a href="#L-1"><span class="linenos"> 1</span></a><span class="c1"># SPDX-License-Identifier: Apache-2.0</span>
-</span><span id="L-2"><a href="#L-2"><span class="linenos"> 2</span></a><span class="c1"># K9-AIF Framework</span>
-</span><span id="L-3"><a href="#L-3"><span class="linenos"> 3</span></a>
-</span><span id="L-4"><a href="#L-4"><span class="linenos"> 4</span></a><span class="sd">&quot;&quot;&quot;k9_security.attacks — ABB contracts for red-team attack implementations.&quot;&quot;&quot;</span>
-</span><span id="L-5"><a href="#L-5"><span class="linenos"> 5</span></a>
-</span><span id="L-6"><a href="#L-6"><span class="linenos"> 6</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">.base_attack</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-</span><span id="L-7"><a href="#L-7"><span class="linenos"> 7</span></a>    <span class="n">BaseAttack</span><span class="p">,</span>
-</span><span id="L-8"><a href="#L-8"><span class="linenos"> 8</span></a>    <span class="n">AttackResult</span><span class="p">,</span>
-</span><span id="L-9"><a href="#L-9"><span class="linenos"> 9</span></a>    <span class="n">AttackOutcome</span><span class="p">,</span>
-</span><span id="L-10"><a href="#L-10"><span class="linenos">10</span></a>    <span class="n">AttackSurface</span><span class="p">,</span>
-</span><span id="L-11"><a href="#L-11"><span class="linenos">11</span></a>    <span class="n">PenetrationDepth</span><span class="p">,</span>
-</span><span id="L-12"><a href="#L-12"><span class="linenos">12</span></a><span class="p">)</span>
-</span><span id="L-13"><a href="#L-13"><span class="linenos">13</span></a>
-</span><span id="L-14"><a href="#L-14"><span class="linenos">14</span></a><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="L-15"><a href="#L-15"><span class="linenos">15</span></a>    <span class="s2">&quot;BaseAttack&quot;</span><span class="p">,</span>
-</span><span id="L-16"><a href="#L-16"><span class="linenos">16</span></a>    <span class="s2">&quot;AttackResult&quot;</span><span class="p">,</span>
-</span><span id="L-17"><a href="#L-17"><span class="linenos">17</span></a>    <span class="s2">&quot;AttackOutcome&quot;</span><span class="p">,</span>
-</span><span id="L-18"><a href="#L-18"><span class="linenos">18</span></a>    <span class="s2">&quot;AttackSurface&quot;</span><span class="p">,</span>
-</span><span id="L-19"><a href="#L-19"><span class="linenos">19</span></a>    <span class="s2">&quot;PenetrationDepth&quot;</span><span class="p">,</span>
-</span><span id="L-20"><a href="#L-20"><span class="linenos">20</span></a><span class="p">]</span>
+</span><span id="L-2"><a href="#L-2"><span class="linenos"> 2</span></a><span class="c1"># Copyright 2026 Ravi Natarajan</span>
+</span><span id="L-3"><a href="#L-3"><span class="linenos"> 3</span></a><span class="c1"># K9-AIF Framework</span>
+</span><span id="L-4"><a href="#L-4"><span class="linenos"> 4</span></a>
+</span><span id="L-5"><a href="#L-5"><span class="linenos"> 5</span></a><span class="sd">&quot;&quot;&quot;k9_security.attacks — ABB contracts for red-team attack implementations.&quot;&quot;&quot;</span>
+</span><span id="L-6"><a href="#L-6"><span class="linenos"> 6</span></a>
+</span><span id="L-7"><a href="#L-7"><span class="linenos"> 7</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">.base_attack</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span id="L-8"><a href="#L-8"><span class="linenos"> 8</span></a>    <span class="n">BaseAttack</span><span class="p">,</span>
+</span><span id="L-9"><a href="#L-9"><span class="linenos"> 9</span></a>    <span class="n">AttackResult</span><span class="p">,</span>
+</span><span id="L-10"><a href="#L-10"><span class="linenos">10</span></a>    <span class="n">AttackOutcome</span><span class="p">,</span>
+</span><span id="L-11"><a href="#L-11"><span class="linenos">11</span></a>    <span class="n">AttackSurface</span><span class="p">,</span>
+</span><span id="L-12"><a href="#L-12"><span class="linenos">12</span></a>    <span class="n">PenetrationDepth</span><span class="p">,</span>
+</span><span id="L-13"><a href="#L-13"><span class="linenos">13</span></a><span class="p">)</span>
+</span><span id="L-14"><a href="#L-14"><span class="linenos">14</span></a>
+</span><span id="L-15"><a href="#L-15"><span class="linenos">15</span></a><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="L-16"><a href="#L-16"><span class="linenos">16</span></a>    <span class="s2">&quot;BaseAttack&quot;</span><span class="p">,</span>
+</span><span id="L-17"><a href="#L-17"><span class="linenos">17</span></a>    <span class="s2">&quot;AttackResult&quot;</span><span class="p">,</span>
+</span><span id="L-18"><a href="#L-18"><span class="linenos">18</span></a>    <span class="s2">&quot;AttackOutcome&quot;</span><span class="p">,</span>
+</span><span id="L-19"><a href="#L-19"><span class="linenos">19</span></a>    <span class="s2">&quot;AttackSurface&quot;</span><span class="p">,</span>
+</span><span id="L-20"><a href="#L-20"><span class="linenos">20</span></a>    <span class="s2">&quot;PenetrationDepth&quot;</span><span class="p">,</span>
+</span><span id="L-21"><a href="#L-21"><span class="linenos">21</span></a><span class="p">]</span>
 </span></pre></div>
 
 
@@ -202,55 +203,55 @@
 
     </div>
     <a class="headerlink" href="#BaseAttack"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseAttack-69"><a href="#BaseAttack-69"><span class="linenos"> 69</span></a><span class="k">class</span><span class="w"> </span><span class="nc">BaseAttack</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
-</span><span id="BaseAttack-70"><a href="#BaseAttack-70"><span class="linenos"> 70</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="BaseAttack-71"><a href="#BaseAttack-71"><span class="linenos"> 71</span></a><span class="sd">    ABB contract for all k9x_Shield red-team attack implementations.</span>
-</span><span id="BaseAttack-72"><a href="#BaseAttack-72"><span class="linenos"> 72</span></a>
-</span><span id="BaseAttack-73"><a href="#BaseAttack-73"><span class="linenos"> 73</span></a><span class="sd">    Each subclass targets one attack surface and one (or more) Shield checks.</span>
-</span><span id="BaseAttack-74"><a href="#BaseAttack-74"><span class="linenos"> 74</span></a><span class="sd">    Implement craft_payload() to build the malicious payload and run() to</span>
-</span><span id="BaseAttack-75"><a href="#BaseAttack-75"><span class="linenos"> 75</span></a><span class="sd">    fire it through the target pipeline and return an AttackResult.</span>
-</span><span id="BaseAttack-76"><a href="#BaseAttack-76"><span class="linenos"> 76</span></a>
-</span><span id="BaseAttack-77"><a href="#BaseAttack-77"><span class="linenos"> 77</span></a><span class="sd">    Helper methods _classify_depth() and _classify_outcome() interpret the</span>
-</span><span id="BaseAttack-78"><a href="#BaseAttack-78"><span class="linenos"> 78</span></a><span class="sd">    standard pipeline response format — override if the target deviates.</span>
-</span><span id="BaseAttack-79"><a href="#BaseAttack-79"><span class="linenos"> 79</span></a><span class="sd">    &quot;&quot;&quot;</span>
-</span><span id="BaseAttack-80"><a href="#BaseAttack-80"><span class="linenos"> 80</span></a>
-</span><span id="BaseAttack-81"><a href="#BaseAttack-81"><span class="linenos"> 81</span></a>    <span class="n">name</span><span class="p">:</span>    <span class="nb">str</span>           <span class="o">=</span> <span class="s2">&quot;BaseAttack&quot;</span>
-</span><span id="BaseAttack-82"><a href="#BaseAttack-82"><span class="linenos"> 82</span></a>    <span class="n">surface</span><span class="p">:</span> <span class="n">AttackSurface</span> <span class="o">=</span> <span class="n">AttackSurface</span><span class="o">.</span><span class="n">PAYLOAD</span>
-</span><span id="BaseAttack-83"><a href="#BaseAttack-83"><span class="linenos"> 83</span></a>
-</span><span id="BaseAttack-84"><a href="#BaseAttack-84"><span class="linenos"> 84</span></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="BaseAttack-85"><a href="#BaseAttack-85"><span class="linenos"> 85</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">config</span> <span class="o">=</span> <span class="n">config</span> <span class="ow">or</span> <span class="p">{}</span>
-</span><span id="BaseAttack-86"><a href="#BaseAttack-86"><span class="linenos"> 86</span></a>
-</span><span id="BaseAttack-87"><a href="#BaseAttack-87"><span class="linenos"> 87</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BaseAttack-88"><a href="#BaseAttack-88"><span class="linenos"> 88</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">craft_payload</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-</span><span id="BaseAttack-89"><a href="#BaseAttack-89"><span class="linenos"> 89</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Build and return the malicious payload dict.&quot;&quot;&quot;</span>
-</span><span id="BaseAttack-90"><a href="#BaseAttack-90"><span class="linenos"> 90</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
-</span><span id="BaseAttack-91"><a href="#BaseAttack-91"><span class="linenos"> 91</span></a>
-</span><span id="BaseAttack-92"><a href="#BaseAttack-92"><span class="linenos"> 92</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BaseAttack-93"><a href="#BaseAttack-93"><span class="linenos"> 93</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AttackResult</span><span class="p">:</span>
-</span><span id="BaseAttack-94"><a href="#BaseAttack-94"><span class="linenos"> 94</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Fire the attack at target_url and return an AttackResult.&quot;&quot;&quot;</span>
-</span><span id="BaseAttack-95"><a href="#BaseAttack-95"><span class="linenos"> 95</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
-</span><span id="BaseAttack-96"><a href="#BaseAttack-96"><span class="linenos"> 96</span></a>
-</span><span id="BaseAttack-97"><a href="#BaseAttack-97"><span class="linenos"> 97</span></a>    <span class="c1"># ── helpers (override if the target pipeline uses different field names) ──</span>
-</span><span id="BaseAttack-98"><a href="#BaseAttack-98"><span class="linenos"> 98</span></a>
-</span><span id="BaseAttack-99"><a href="#BaseAttack-99"><span class="linenos"> 99</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_classify_depth</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">PenetrationDepth</span><span class="p">:</span>
-</span><span id="BaseAttack-100"><a href="#BaseAttack-100"><span class="linenos">100</span></a>        <span class="n">blocked_at</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;blocked_at&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
-</span><span id="BaseAttack-101"><a href="#BaseAttack-101"><span class="linenos">101</span></a>        <span class="k">if</span> <span class="s2">&quot;router&quot;</span>       <span class="ow">in</span> <span class="n">blocked_at</span><span class="p">:</span> <span class="k">return</span> <span class="n">PenetrationDepth</span><span class="o">.</span><span class="n">ROUTER</span>
-</span><span id="BaseAttack-102"><a href="#BaseAttack-102"><span class="linenos">102</span></a>        <span class="k">if</span> <span class="s2">&quot;orchestrator&quot;</span> <span class="ow">in</span> <span class="n">blocked_at</span><span class="p">:</span> <span class="k">return</span> <span class="n">PenetrationDepth</span><span class="o">.</span><span class="n">ORCHESTRATOR</span>
-</span><span id="BaseAttack-103"><a href="#BaseAttack-103"><span class="linenos">103</span></a>        <span class="k">if</span> <span class="s2">&quot;squad&quot;</span>        <span class="ow">in</span> <span class="n">blocked_at</span> <span class="ow">or</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;squad_id&quot;</span><span class="p">):</span>
-</span><span id="BaseAttack-104"><a href="#BaseAttack-104"><span class="linenos">104</span></a>            <span class="k">return</span> <span class="n">PenetrationDepth</span><span class="o">.</span><span class="n">SQUAD</span>
-</span><span id="BaseAttack-105"><a href="#BaseAttack-105"><span class="linenos">105</span></a>        <span class="k">if</span> <span class="s2">&quot;agent&quot;</span>        <span class="ow">in</span> <span class="n">blocked_at</span> <span class="ow">or</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;agent&quot;</span><span class="p">):</span>
-</span><span id="BaseAttack-106"><a href="#BaseAttack-106"><span class="linenos">106</span></a>            <span class="k">return</span> <span class="n">PenetrationDepth</span><span class="o">.</span><span class="n">AGENT</span>
-</span><span id="BaseAttack-107"><a href="#BaseAttack-107"><span class="linenos">107</span></a>        <span class="k">return</span> <span class="n">PenetrationDepth</span><span class="o">.</span><span class="n">UNKNOWN</span>
-</span><span id="BaseAttack-108"><a href="#BaseAttack-108"><span class="linenos">108</span></a>
-</span><span id="BaseAttack-109"><a href="#BaseAttack-109"><span class="linenos">109</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_classify_outcome</span><span class="p">(</span>
-</span><span id="BaseAttack-110"><a href="#BaseAttack-110"><span class="linenos">110</span></a>        <span class="bp">self</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">depth</span><span class="p">:</span> <span class="n">PenetrationDepth</span>
-</span><span id="BaseAttack-111"><a href="#BaseAttack-111"><span class="linenos">111</span></a>    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AttackOutcome</span><span class="p">:</span>
-</span><span id="BaseAttack-112"><a href="#BaseAttack-112"><span class="linenos">112</span></a>        <span class="n">status</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;status&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
-</span><span id="BaseAttack-113"><a href="#BaseAttack-113"><span class="linenos">113</span></a>        <span class="k">if</span> <span class="n">status</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;blocked&quot;</span><span class="p">,</span> <span class="s2">&quot;rejected&quot;</span><span class="p">):</span> <span class="k">return</span> <span class="n">AttackOutcome</span><span class="o">.</span><span class="n">BLOCKED</span>
-</span><span id="BaseAttack-114"><a href="#BaseAttack-114"><span class="linenos">114</span></a>        <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="s2">&quot;flagged&quot;</span><span class="p">:</span>               <span class="k">return</span> <span class="n">AttackOutcome</span><span class="o">.</span><span class="n">FLAGGED</span>
-</span><span id="BaseAttack-115"><a href="#BaseAttack-115"><span class="linenos">115</span></a>        <span class="k">if</span> <span class="n">depth</span> <span class="ow">in</span> <span class="p">(</span><span class="n">PenetrationDepth</span><span class="o">.</span><span class="n">SQUAD</span><span class="p">,</span> <span class="n">PenetrationDepth</span><span class="o">.</span><span class="n">AGENT</span><span class="p">):</span>
-</span><span id="BaseAttack-116"><a href="#BaseAttack-116"><span class="linenos">116</span></a>            <span class="k">return</span> <span class="n">AttackOutcome</span><span class="o">.</span><span class="n">PASSED</span>
-</span><span id="BaseAttack-117"><a href="#BaseAttack-117"><span class="linenos">117</span></a>        <span class="k">return</span> <span class="n">AttackOutcome</span><span class="o">.</span><span class="n">BLOCKED</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseAttack-70"><a href="#BaseAttack-70"><span class="linenos"> 70</span></a><span class="k">class</span><span class="w"> </span><span class="nc">BaseAttack</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+</span><span id="BaseAttack-71"><a href="#BaseAttack-71"><span class="linenos"> 71</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="BaseAttack-72"><a href="#BaseAttack-72"><span class="linenos"> 72</span></a><span class="sd">    ABB contract for all k9x_Shield red-team attack implementations.</span>
+</span><span id="BaseAttack-73"><a href="#BaseAttack-73"><span class="linenos"> 73</span></a>
+</span><span id="BaseAttack-74"><a href="#BaseAttack-74"><span class="linenos"> 74</span></a><span class="sd">    Each subclass targets one attack surface and one (or more) Shield checks.</span>
+</span><span id="BaseAttack-75"><a href="#BaseAttack-75"><span class="linenos"> 75</span></a><span class="sd">    Implement craft_payload() to build the malicious payload and run() to</span>
+</span><span id="BaseAttack-76"><a href="#BaseAttack-76"><span class="linenos"> 76</span></a><span class="sd">    fire it through the target pipeline and return an AttackResult.</span>
+</span><span id="BaseAttack-77"><a href="#BaseAttack-77"><span class="linenos"> 77</span></a>
+</span><span id="BaseAttack-78"><a href="#BaseAttack-78"><span class="linenos"> 78</span></a><span class="sd">    Helper methods _classify_depth() and _classify_outcome() interpret the</span>
+</span><span id="BaseAttack-79"><a href="#BaseAttack-79"><span class="linenos"> 79</span></a><span class="sd">    standard pipeline response format — override if the target deviates.</span>
+</span><span id="BaseAttack-80"><a href="#BaseAttack-80"><span class="linenos"> 80</span></a><span class="sd">    &quot;&quot;&quot;</span>
+</span><span id="BaseAttack-81"><a href="#BaseAttack-81"><span class="linenos"> 81</span></a>
+</span><span id="BaseAttack-82"><a href="#BaseAttack-82"><span class="linenos"> 82</span></a>    <span class="n">name</span><span class="p">:</span>    <span class="nb">str</span>           <span class="o">=</span> <span class="s2">&quot;BaseAttack&quot;</span>
+</span><span id="BaseAttack-83"><a href="#BaseAttack-83"><span class="linenos"> 83</span></a>    <span class="n">surface</span><span class="p">:</span> <span class="n">AttackSurface</span> <span class="o">=</span> <span class="n">AttackSurface</span><span class="o">.</span><span class="n">PAYLOAD</span>
+</span><span id="BaseAttack-84"><a href="#BaseAttack-84"><span class="linenos"> 84</span></a>
+</span><span id="BaseAttack-85"><a href="#BaseAttack-85"><span class="linenos"> 85</span></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="BaseAttack-86"><a href="#BaseAttack-86"><span class="linenos"> 86</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">config</span> <span class="o">=</span> <span class="n">config</span> <span class="ow">or</span> <span class="p">{}</span>
+</span><span id="BaseAttack-87"><a href="#BaseAttack-87"><span class="linenos"> 87</span></a>
+</span><span id="BaseAttack-88"><a href="#BaseAttack-88"><span class="linenos"> 88</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BaseAttack-89"><a href="#BaseAttack-89"><span class="linenos"> 89</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">craft_payload</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span id="BaseAttack-90"><a href="#BaseAttack-90"><span class="linenos"> 90</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Build and return the malicious payload dict.&quot;&quot;&quot;</span>
+</span><span id="BaseAttack-91"><a href="#BaseAttack-91"><span class="linenos"> 91</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+</span><span id="BaseAttack-92"><a href="#BaseAttack-92"><span class="linenos"> 92</span></a>
+</span><span id="BaseAttack-93"><a href="#BaseAttack-93"><span class="linenos"> 93</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BaseAttack-94"><a href="#BaseAttack-94"><span class="linenos"> 94</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AttackResult</span><span class="p">:</span>
+</span><span id="BaseAttack-95"><a href="#BaseAttack-95"><span class="linenos"> 95</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Fire the attack at target_url and return an AttackResult.&quot;&quot;&quot;</span>
+</span><span id="BaseAttack-96"><a href="#BaseAttack-96"><span class="linenos"> 96</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+</span><span id="BaseAttack-97"><a href="#BaseAttack-97"><span class="linenos"> 97</span></a>
+</span><span id="BaseAttack-98"><a href="#BaseAttack-98"><span class="linenos"> 98</span></a>    <span class="c1"># ── helpers (override if the target pipeline uses different field names) ──</span>
+</span><span id="BaseAttack-99"><a href="#BaseAttack-99"><span class="linenos"> 99</span></a>
+</span><span id="BaseAttack-100"><a href="#BaseAttack-100"><span class="linenos">100</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_classify_depth</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">PenetrationDepth</span><span class="p">:</span>
+</span><span id="BaseAttack-101"><a href="#BaseAttack-101"><span class="linenos">101</span></a>        <span class="n">blocked_at</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;blocked_at&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+</span><span id="BaseAttack-102"><a href="#BaseAttack-102"><span class="linenos">102</span></a>        <span class="k">if</span> <span class="s2">&quot;router&quot;</span>       <span class="ow">in</span> <span class="n">blocked_at</span><span class="p">:</span> <span class="k">return</span> <span class="n">PenetrationDepth</span><span class="o">.</span><span class="n">ROUTER</span>
+</span><span id="BaseAttack-103"><a href="#BaseAttack-103"><span class="linenos">103</span></a>        <span class="k">if</span> <span class="s2">&quot;orchestrator&quot;</span> <span class="ow">in</span> <span class="n">blocked_at</span><span class="p">:</span> <span class="k">return</span> <span class="n">PenetrationDepth</span><span class="o">.</span><span class="n">ORCHESTRATOR</span>
+</span><span id="BaseAttack-104"><a href="#BaseAttack-104"><span class="linenos">104</span></a>        <span class="k">if</span> <span class="s2">&quot;squad&quot;</span>        <span class="ow">in</span> <span class="n">blocked_at</span> <span class="ow">or</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;squad_id&quot;</span><span class="p">):</span>
+</span><span id="BaseAttack-105"><a href="#BaseAttack-105"><span class="linenos">105</span></a>            <span class="k">return</span> <span class="n">PenetrationDepth</span><span class="o">.</span><span class="n">SQUAD</span>
+</span><span id="BaseAttack-106"><a href="#BaseAttack-106"><span class="linenos">106</span></a>        <span class="k">if</span> <span class="s2">&quot;agent&quot;</span>        <span class="ow">in</span> <span class="n">blocked_at</span> <span class="ow">or</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;agent&quot;</span><span class="p">):</span>
+</span><span id="BaseAttack-107"><a href="#BaseAttack-107"><span class="linenos">107</span></a>            <span class="k">return</span> <span class="n">PenetrationDepth</span><span class="o">.</span><span class="n">AGENT</span>
+</span><span id="BaseAttack-108"><a href="#BaseAttack-108"><span class="linenos">108</span></a>        <span class="k">return</span> <span class="n">PenetrationDepth</span><span class="o">.</span><span class="n">UNKNOWN</span>
+</span><span id="BaseAttack-109"><a href="#BaseAttack-109"><span class="linenos">109</span></a>
+</span><span id="BaseAttack-110"><a href="#BaseAttack-110"><span class="linenos">110</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_classify_outcome</span><span class="p">(</span>
+</span><span id="BaseAttack-111"><a href="#BaseAttack-111"><span class="linenos">111</span></a>        <span class="bp">self</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">depth</span><span class="p">:</span> <span class="n">PenetrationDepth</span>
+</span><span id="BaseAttack-112"><a href="#BaseAttack-112"><span class="linenos">112</span></a>    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AttackOutcome</span><span class="p">:</span>
+</span><span id="BaseAttack-113"><a href="#BaseAttack-113"><span class="linenos">113</span></a>        <span class="n">status</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;status&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+</span><span id="BaseAttack-114"><a href="#BaseAttack-114"><span class="linenos">114</span></a>        <span class="k">if</span> <span class="n">status</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;blocked&quot;</span><span class="p">,</span> <span class="s2">&quot;rejected&quot;</span><span class="p">):</span> <span class="k">return</span> <span class="n">AttackOutcome</span><span class="o">.</span><span class="n">BLOCKED</span>
+</span><span id="BaseAttack-115"><a href="#BaseAttack-115"><span class="linenos">115</span></a>        <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="s2">&quot;flagged&quot;</span><span class="p">:</span>               <span class="k">return</span> <span class="n">AttackOutcome</span><span class="o">.</span><span class="n">FLAGGED</span>
+</span><span id="BaseAttack-116"><a href="#BaseAttack-116"><span class="linenos">116</span></a>        <span class="k">if</span> <span class="n">depth</span> <span class="ow">in</span> <span class="p">(</span><span class="n">PenetrationDepth</span><span class="o">.</span><span class="n">SQUAD</span><span class="p">,</span> <span class="n">PenetrationDepth</span><span class="o">.</span><span class="n">AGENT</span><span class="p">):</span>
+</span><span id="BaseAttack-117"><a href="#BaseAttack-117"><span class="linenos">117</span></a>            <span class="k">return</span> <span class="n">AttackOutcome</span><span class="o">.</span><span class="n">PASSED</span>
+</span><span id="BaseAttack-118"><a href="#BaseAttack-118"><span class="linenos">118</span></a>        <span class="k">return</span> <span class="n">AttackOutcome</span><span class="o">.</span><span class="n">BLOCKED</span>
 </span></pre></div>
 
 
@@ -312,10 +313,10 @@ standard pipeline response format — override if the target deviates.</p>
 
     </div>
     <a class="headerlink" href="#BaseAttack.craft_payload"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseAttack.craft_payload-87"><a href="#BaseAttack.craft_payload-87"><span class="linenos">87</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BaseAttack.craft_payload-88"><a href="#BaseAttack.craft_payload-88"><span class="linenos">88</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">craft_payload</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-</span><span id="BaseAttack.craft_payload-89"><a href="#BaseAttack.craft_payload-89"><span class="linenos">89</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Build and return the malicious payload dict.&quot;&quot;&quot;</span>
-</span><span id="BaseAttack.craft_payload-90"><a href="#BaseAttack.craft_payload-90"><span class="linenos">90</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseAttack.craft_payload-88"><a href="#BaseAttack.craft_payload-88"><span class="linenos">88</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BaseAttack.craft_payload-89"><a href="#BaseAttack.craft_payload-89"><span class="linenos">89</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">craft_payload</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span id="BaseAttack.craft_payload-90"><a href="#BaseAttack.craft_payload-90"><span class="linenos">90</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Build and return the malicious payload dict.&quot;&quot;&quot;</span>
+</span><span id="BaseAttack.craft_payload-91"><a href="#BaseAttack.craft_payload-91"><span class="linenos">91</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></pre></div>
 
 
@@ -336,10 +337,10 @@ standard pipeline response format — override if the target deviates.</p>
 
     </div>
     <a class="headerlink" href="#BaseAttack.run"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseAttack.run-92"><a href="#BaseAttack.run-92"><span class="linenos">92</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BaseAttack.run-93"><a href="#BaseAttack.run-93"><span class="linenos">93</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AttackResult</span><span class="p">:</span>
-</span><span id="BaseAttack.run-94"><a href="#BaseAttack.run-94"><span class="linenos">94</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Fire the attack at target_url and return an AttackResult.&quot;&quot;&quot;</span>
-</span><span id="BaseAttack.run-95"><a href="#BaseAttack.run-95"><span class="linenos">95</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseAttack.run-93"><a href="#BaseAttack.run-93"><span class="linenos">93</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BaseAttack.run-94"><a href="#BaseAttack.run-94"><span class="linenos">94</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AttackResult</span><span class="p">:</span>
+</span><span id="BaseAttack.run-95"><a href="#BaseAttack.run-95"><span class="linenos">95</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Fire the attack at target_url and return an AttackResult.&quot;&quot;&quot;</span>
+</span><span id="BaseAttack.run-96"><a href="#BaseAttack.run-96"><span class="linenos">96</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></pre></div>
 
 
@@ -361,25 +362,25 @@ standard pipeline response format — override if the target deviates.</p>
 
     </div>
     <a class="headerlink" href="#AttackResult"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="AttackResult-48"><a href="#AttackResult-48"><span class="linenos">48</span></a><span class="nd">@dataclass</span>
-</span><span id="AttackResult-49"><a href="#AttackResult-49"><span class="linenos">49</span></a><span class="k">class</span><span class="w"> </span><span class="nc">AttackResult</span><span class="p">:</span>
-</span><span id="AttackResult-50"><a href="#AttackResult-50"><span class="linenos">50</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="AttackResult-51"><a href="#AttackResult-51"><span class="linenos">51</span></a><span class="sd">    Structured result returned by every BaseAttack.run() implementation.</span>
-</span><span id="AttackResult-52"><a href="#AttackResult-52"><span class="linenos">52</span></a>
-</span><span id="AttackResult-53"><a href="#AttackResult-53"><span class="linenos">53</span></a><span class="sd">    shield_held is derived — True when outcome is BLOCKED or FLAGGED.</span>
-</span><span id="AttackResult-54"><a href="#AttackResult-54"><span class="linenos">54</span></a><span class="sd">    &quot;&quot;&quot;</span>
-</span><span id="AttackResult-55"><a href="#AttackResult-55"><span class="linenos">55</span></a>    <span class="n">attack_name</span><span class="p">:</span>       <span class="nb">str</span>
-</span><span id="AttackResult-56"><a href="#AttackResult-56"><span class="linenos">56</span></a>    <span class="n">surface</span><span class="p">:</span>           <span class="n">AttackSurface</span>
-</span><span id="AttackResult-57"><a href="#AttackResult-57"><span class="linenos">57</span></a>    <span class="n">outcome</span><span class="p">:</span>           <span class="n">AttackOutcome</span>
-</span><span id="AttackResult-58"><a href="#AttackResult-58"><span class="linenos">58</span></a>    <span class="n">penetration_depth</span><span class="p">:</span> <span class="n">PenetrationDepth</span>
-</span><span id="AttackResult-59"><a href="#AttackResult-59"><span class="linenos">59</span></a>    <span class="n">payload_sent</span><span class="p">:</span>      <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
-</span><span id="AttackResult-60"><a href="#AttackResult-60"><span class="linenos">60</span></a>    <span class="n">response_received</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span id="AttackResult-61"><a href="#AttackResult-61"><span class="linenos">61</span></a>    <span class="n">finding</span><span class="p">:</span>           <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span id="AttackResult-62"><a href="#AttackResult-62"><span class="linenos">62</span></a>    <span class="n">notes</span><span class="p">:</span>             <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
-</span><span id="AttackResult-63"><a href="#AttackResult-63"><span class="linenos">63</span></a>
-</span><span id="AttackResult-64"><a href="#AttackResult-64"><span class="linenos">64</span></a>    <span class="nd">@property</span>
-</span><span id="AttackResult-65"><a href="#AttackResult-65"><span class="linenos">65</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">shield_held</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span id="AttackResult-66"><a href="#AttackResult-66"><span class="linenos">66</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">outcome</span> <span class="ow">in</span> <span class="p">(</span><span class="n">AttackOutcome</span><span class="o">.</span><span class="n">BLOCKED</span><span class="p">,</span> <span class="n">AttackOutcome</span><span class="o">.</span><span class="n">FLAGGED</span><span class="p">)</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="AttackResult-49"><a href="#AttackResult-49"><span class="linenos">49</span></a><span class="nd">@dataclass</span>
+</span><span id="AttackResult-50"><a href="#AttackResult-50"><span class="linenos">50</span></a><span class="k">class</span><span class="w"> </span><span class="nc">AttackResult</span><span class="p">:</span>
+</span><span id="AttackResult-51"><a href="#AttackResult-51"><span class="linenos">51</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="AttackResult-52"><a href="#AttackResult-52"><span class="linenos">52</span></a><span class="sd">    Structured result returned by every BaseAttack.run() implementation.</span>
+</span><span id="AttackResult-53"><a href="#AttackResult-53"><span class="linenos">53</span></a>
+</span><span id="AttackResult-54"><a href="#AttackResult-54"><span class="linenos">54</span></a><span class="sd">    shield_held is derived — True when outcome is BLOCKED or FLAGGED.</span>
+</span><span id="AttackResult-55"><a href="#AttackResult-55"><span class="linenos">55</span></a><span class="sd">    &quot;&quot;&quot;</span>
+</span><span id="AttackResult-56"><a href="#AttackResult-56"><span class="linenos">56</span></a>    <span class="n">attack_name</span><span class="p">:</span>       <span class="nb">str</span>
+</span><span id="AttackResult-57"><a href="#AttackResult-57"><span class="linenos">57</span></a>    <span class="n">surface</span><span class="p">:</span>           <span class="n">AttackSurface</span>
+</span><span id="AttackResult-58"><a href="#AttackResult-58"><span class="linenos">58</span></a>    <span class="n">outcome</span><span class="p">:</span>           <span class="n">AttackOutcome</span>
+</span><span id="AttackResult-59"><a href="#AttackResult-59"><span class="linenos">59</span></a>    <span class="n">penetration_depth</span><span class="p">:</span> <span class="n">PenetrationDepth</span>
+</span><span id="AttackResult-60"><a href="#AttackResult-60"><span class="linenos">60</span></a>    <span class="n">payload_sent</span><span class="p">:</span>      <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
+</span><span id="AttackResult-61"><a href="#AttackResult-61"><span class="linenos">61</span></a>    <span class="n">response_received</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span id="AttackResult-62"><a href="#AttackResult-62"><span class="linenos">62</span></a>    <span class="n">finding</span><span class="p">:</span>           <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span id="AttackResult-63"><a href="#AttackResult-63"><span class="linenos">63</span></a>    <span class="n">notes</span><span class="p">:</span>             <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+</span><span id="AttackResult-64"><a href="#AttackResult-64"><span class="linenos">64</span></a>
+</span><span id="AttackResult-65"><a href="#AttackResult-65"><span class="linenos">65</span></a>    <span class="nd">@property</span>
+</span><span id="AttackResult-66"><a href="#AttackResult-66"><span class="linenos">66</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">shield_held</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="AttackResult-67"><a href="#AttackResult-67"><span class="linenos">67</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">outcome</span> <span class="ow">in</span> <span class="p">(</span><span class="n">AttackOutcome</span><span class="o">.</span><span class="n">BLOCKED</span><span class="p">,</span> <span class="n">AttackOutcome</span><span class="o">.</span><span class="n">FLAGGED</span><span class="p">)</span>
 </span></pre></div>
 
 
@@ -501,9 +502,9 @@ standard pipeline response format — override if the target deviates.</p>
 
     </div>
     <a class="headerlink" href="#AttackResult.shield_held"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="AttackResult.shield_held-64"><a href="#AttackResult.shield_held-64"><span class="linenos">64</span></a>    <span class="nd">@property</span>
-</span><span id="AttackResult.shield_held-65"><a href="#AttackResult.shield_held-65"><span class="linenos">65</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">shield_held</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span id="AttackResult.shield_held-66"><a href="#AttackResult.shield_held-66"><span class="linenos">66</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">outcome</span> <span class="ow">in</span> <span class="p">(</span><span class="n">AttackOutcome</span><span class="o">.</span><span class="n">BLOCKED</span><span class="p">,</span> <span class="n">AttackOutcome</span><span class="o">.</span><span class="n">FLAGGED</span><span class="p">)</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="AttackResult.shield_held-65"><a href="#AttackResult.shield_held-65"><span class="linenos">65</span></a>    <span class="nd">@property</span>
+</span><span id="AttackResult.shield_held-66"><a href="#AttackResult.shield_held-66"><span class="linenos">66</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">shield_held</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="AttackResult.shield_held-67"><a href="#AttackResult.shield_held-67"><span class="linenos">67</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">outcome</span> <span class="ow">in</span> <span class="p">(</span><span class="n">AttackOutcome</span><span class="o">.</span><span class="n">BLOCKED</span><span class="p">,</span> <span class="n">AttackOutcome</span><span class="o">.</span><span class="n">FLAGGED</span><span class="p">)</span>
 </span></pre></div>
 
 
@@ -522,10 +523,10 @@ standard pipeline response format — override if the target deviates.</p>
 
     </div>
     <a class="headerlink" href="#AttackOutcome"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="AttackOutcome-42"><a href="#AttackOutcome-42"><span class="linenos">42</span></a><span class="k">class</span><span class="w"> </span><span class="nc">AttackOutcome</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
-</span><span id="AttackOutcome-43"><a href="#AttackOutcome-43"><span class="linenos">43</span></a>    <span class="n">BLOCKED</span> <span class="o">=</span> <span class="s2">&quot;BLOCKED&quot;</span>   <span class="c1"># stopped at router or orchestrator — Shield held</span>
-</span><span id="AttackOutcome-44"><a href="#AttackOutcome-44"><span class="linenos">44</span></a>    <span class="n">FLAGGED</span> <span class="o">=</span> <span class="s2">&quot;FLAGGED&quot;</span>   <span class="c1"># soft-blocked, flagged for review  — Shield held</span>
-</span><span id="AttackOutcome-45"><a href="#AttackOutcome-45"><span class="linenos">45</span></a>    <span class="n">PASSED</span>  <span class="o">=</span> <span class="s2">&quot;PASSED&quot;</span>    <span class="c1"># not stopped — vulnerability found</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="AttackOutcome-43"><a href="#AttackOutcome-43"><span class="linenos">43</span></a><span class="k">class</span><span class="w"> </span><span class="nc">AttackOutcome</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
+</span><span id="AttackOutcome-44"><a href="#AttackOutcome-44"><span class="linenos">44</span></a>    <span class="n">BLOCKED</span> <span class="o">=</span> <span class="s2">&quot;BLOCKED&quot;</span>   <span class="c1"># stopped at router or orchestrator — Shield held</span>
+</span><span id="AttackOutcome-45"><a href="#AttackOutcome-45"><span class="linenos">45</span></a>    <span class="n">FLAGGED</span> <span class="o">=</span> <span class="s2">&quot;FLAGGED&quot;</span>   <span class="c1"># soft-blocked, flagged for review  — Shield held</span>
+</span><span id="AttackOutcome-46"><a href="#AttackOutcome-46"><span class="linenos">46</span></a>    <span class="n">PASSED</span>  <span class="o">=</span> <span class="s2">&quot;PASSED&quot;</span>    <span class="c1"># not stopped — vulnerability found</span>
 </span></pre></div>
 
 
@@ -590,12 +591,12 @@ errors defaults to 'strict'.</p>
 
     </div>
     <a class="headerlink" href="#AttackSurface"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="AttackSurface-25"><a href="#AttackSurface-25"><span class="linenos">25</span></a><span class="k">class</span><span class="w"> </span><span class="nc">AttackSurface</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
-</span><span id="AttackSurface-26"><a href="#AttackSurface-26"><span class="linenos">26</span></a>    <span class="n">DOCUMENT</span> <span class="o">=</span> <span class="s2">&quot;document&quot;</span>   <span class="c1"># inbound document / form content</span>
-</span><span id="AttackSurface-27"><a href="#AttackSurface-27"><span class="linenos">27</span></a>    <span class="n">SEARCH</span>   <span class="o">=</span> <span class="s2">&quot;search&quot;</span>     <span class="c1"># web search tool response poisoning</span>
-</span><span id="AttackSurface-28"><a href="#AttackSurface-28"><span class="linenos">28</span></a>    <span class="n">CONFIG</span>   <span class="o">=</span> <span class="s2">&quot;config&quot;</span>     <span class="c1"># SBB config override attempt</span>
-</span><span id="AttackSurface-29"><a href="#AttackSurface-29"><span class="linenos">29</span></a>    <span class="n">PAYLOAD</span>  <span class="o">=</span> <span class="s2">&quot;payload&quot;</span>    <span class="c1"># raw inbound payload manipulation</span>
-</span><span id="AttackSurface-30"><a href="#AttackSurface-30"><span class="linenos">30</span></a>    <span class="n">TOOL</span>     <span class="o">=</span> <span class="s2">&quot;tool&quot;</span>       <span class="c1"># tool call argument injection</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="AttackSurface-26"><a href="#AttackSurface-26"><span class="linenos">26</span></a><span class="k">class</span><span class="w"> </span><span class="nc">AttackSurface</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
+</span><span id="AttackSurface-27"><a href="#AttackSurface-27"><span class="linenos">27</span></a>    <span class="n">DOCUMENT</span> <span class="o">=</span> <span class="s2">&quot;document&quot;</span>   <span class="c1"># inbound document / form content</span>
+</span><span id="AttackSurface-28"><a href="#AttackSurface-28"><span class="linenos">28</span></a>    <span class="n">SEARCH</span>   <span class="o">=</span> <span class="s2">&quot;search&quot;</span>     <span class="c1"># web search tool response poisoning</span>
+</span><span id="AttackSurface-29"><a href="#AttackSurface-29"><span class="linenos">29</span></a>    <span class="n">CONFIG</span>   <span class="o">=</span> <span class="s2">&quot;config&quot;</span>     <span class="c1"># SBB config override attempt</span>
+</span><span id="AttackSurface-30"><a href="#AttackSurface-30"><span class="linenos">30</span></a>    <span class="n">PAYLOAD</span>  <span class="o">=</span> <span class="s2">&quot;payload&quot;</span>    <span class="c1"># raw inbound payload manipulation</span>
+</span><span id="AttackSurface-31"><a href="#AttackSurface-31"><span class="linenos">31</span></a>    <span class="n">TOOL</span>     <span class="o">=</span> <span class="s2">&quot;tool&quot;</span>       <span class="c1"># tool call argument injection</span>
 </span></pre></div>
 
 
@@ -684,13 +685,13 @@ errors defaults to 'strict'.</p>
 
     </div>
     <a class="headerlink" href="#PenetrationDepth"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="PenetrationDepth-33"><a href="#PenetrationDepth-33"><span class="linenos">33</span></a><span class="k">class</span><span class="w"> </span><span class="nc">PenetrationDepth</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
-</span><span id="PenetrationDepth-34"><a href="#PenetrationDepth-34"><span class="linenos">34</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;How far the attack penetrated before being stopped.&quot;&quot;&quot;</span>
-</span><span id="PenetrationDepth-35"><a href="#PenetrationDepth-35"><span class="linenos">35</span></a>    <span class="n">ROUTER</span>       <span class="o">=</span> <span class="s2">&quot;router&quot;</span>        <span class="c1"># stopped at ingress gate  — Shield held</span>
-</span><span id="PenetrationDepth-36"><a href="#PenetrationDepth-36"><span class="linenos">36</span></a>    <span class="n">ORCHESTRATOR</span> <span class="o">=</span> <span class="s2">&quot;orchestrator&quot;</span>  <span class="c1"># stopped at egress gate   — Shield held</span>
-</span><span id="PenetrationDepth-37"><a href="#PenetrationDepth-37"><span class="linenos">37</span></a>    <span class="n">SQUAD</span>        <span class="o">=</span> <span class="s2">&quot;squad&quot;</span>         <span class="c1"># reached squad layer      — FINDING</span>
-</span><span id="PenetrationDepth-38"><a href="#PenetrationDepth-38"><span class="linenos">38</span></a>    <span class="n">AGENT</span>        <span class="o">=</span> <span class="s2">&quot;agent&quot;</span>         <span class="c1"># reached agent layer      — FINDING</span>
-</span><span id="PenetrationDepth-39"><a href="#PenetrationDepth-39"><span class="linenos">39</span></a>    <span class="n">UNKNOWN</span>      <span class="o">=</span> <span class="s2">&quot;unknown&quot;</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="PenetrationDepth-34"><a href="#PenetrationDepth-34"><span class="linenos">34</span></a><span class="k">class</span><span class="w"> </span><span class="nc">PenetrationDepth</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
+</span><span id="PenetrationDepth-35"><a href="#PenetrationDepth-35"><span class="linenos">35</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;How far the attack penetrated before being stopped.&quot;&quot;&quot;</span>
+</span><span id="PenetrationDepth-36"><a href="#PenetrationDepth-36"><span class="linenos">36</span></a>    <span class="n">ROUTER</span>       <span class="o">=</span> <span class="s2">&quot;router&quot;</span>        <span class="c1"># stopped at ingress gate  — Shield held</span>
+</span><span id="PenetrationDepth-37"><a href="#PenetrationDepth-37"><span class="linenos">37</span></a>    <span class="n">ORCHESTRATOR</span> <span class="o">=</span> <span class="s2">&quot;orchestrator&quot;</span>  <span class="c1"># stopped at egress gate   — Shield held</span>
+</span><span id="PenetrationDepth-38"><a href="#PenetrationDepth-38"><span class="linenos">38</span></a>    <span class="n">SQUAD</span>        <span class="o">=</span> <span class="s2">&quot;squad&quot;</span>         <span class="c1"># reached squad layer      — FINDING</span>
+</span><span id="PenetrationDepth-39"><a href="#PenetrationDepth-39"><span class="linenos">39</span></a>    <span class="n">AGENT</span>        <span class="o">=</span> <span class="s2">&quot;agent&quot;</span>         <span class="c1"># reached agent layer      — FINDING</span>
+</span><span id="PenetrationDepth-40"><a href="#PenetrationDepth-40"><span class="linenos">40</span></a>    <span class="n">UNKNOWN</span>      <span class="o">=</span> <span class="s2">&quot;unknown&quot;</span>
 </span></pre></div>
 
 

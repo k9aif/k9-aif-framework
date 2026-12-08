@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """On/off settings driven from .env arrive as strings ("true", "false") after
 load_yaml expands ${VAR:-default}. Before 1.15.1 governance_from_config ignored

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 
 """InMemoryContextState — live per-entity state for one process (development, demos, tests)."""

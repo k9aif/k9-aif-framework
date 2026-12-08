@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """k9_inspect — static conformance inspection of K9-AIF solutions (1.15).
 

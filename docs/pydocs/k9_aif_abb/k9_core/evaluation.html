@@ -67,11 +67,12 @@
                         <label class="view-source-button" for="mod-evaluation-view-source"><span>View Source</span></label>
 
                         <div class="pdoc-code codehilite"><pre><span></span><span id="L-1"><a href="#L-1"><span class="linenos">1</span></a><span class="c1"># SPDX-License-Identifier: Apache-2.0</span>
-</span><span id="L-2"><a href="#L-2"><span class="linenos">2</span></a><span class="c1"># K9-AIF Framework</span>
-</span><span id="L-3"><a href="#L-3"><span class="linenos">3</span></a>
-</span><span id="L-4"><a href="#L-4"><span class="linenos">4</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_core.evaluation.base_prompt_evaluator</span><span class="w"> </span><span class="kn">import</span> <span class="n">BasePromptEvaluator</span>
-</span><span id="L-5"><a href="#L-5"><span class="linenos">5</span></a>
-</span><span id="L-6"><a href="#L-6"><span class="linenos">6</span></a><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;BasePromptEvaluator&quot;</span><span class="p">]</span>
+</span><span id="L-2"><a href="#L-2"><span class="linenos">2</span></a><span class="c1"># Copyright 2026 Ravi Natarajan</span>
+</span><span id="L-3"><a href="#L-3"><span class="linenos">3</span></a><span class="c1"># K9-AIF Framework</span>
+</span><span id="L-4"><a href="#L-4"><span class="linenos">4</span></a>
+</span><span id="L-5"><a href="#L-5"><span class="linenos">5</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_core.evaluation.base_prompt_evaluator</span><span class="w"> </span><span class="kn">import</span> <span class="n">BasePromptEvaluator</span>
+</span><span id="L-6"><a href="#L-6"><span class="linenos">6</span></a>
+</span><span id="L-7"><a href="#L-7"><span class="linenos">7</span></a><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;BasePromptEvaluator&quot;</span><span class="p">]</span>
 </span></pre></div>
 
 
@@ -87,70 +88,70 @@
 
     </div>
     <a class="headerlink" href="#BasePromptEvaluator"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BasePromptEvaluator-25"><a href="#BasePromptEvaluator-25"><span class="linenos">25</span></a><span class="k">class</span><span class="w"> </span><span class="nc">BasePromptEvaluator</span><span class="p">(</span><span class="n">BaseComponent</span><span class="p">,</span> <span class="n">ABC</span><span class="p">):</span>
-</span><span id="BasePromptEvaluator-26"><a href="#BasePromptEvaluator-26"><span class="linenos">26</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;ABB contract — all prompt evaluators must implement these three methods.&quot;&quot;&quot;</span>
-</span><span id="BasePromptEvaluator-27"><a href="#BasePromptEvaluator-27"><span class="linenos">27</span></a>
-</span><span id="BasePromptEvaluator-28"><a href="#BasePromptEvaluator-28"><span class="linenos">28</span></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">monitor</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-</span><span id="BasePromptEvaluator-29"><a href="#BasePromptEvaluator-29"><span class="linenos">29</span></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span> <span class="n">monitor</span><span class="o">=</span><span class="n">monitor</span><span class="p">)</span>
-</span><span id="BasePromptEvaluator-30"><a href="#BasePromptEvaluator-30"><span class="linenos">30</span></a>
-</span><span id="BasePromptEvaluator-31"><a href="#BasePromptEvaluator-31"><span class="linenos">31</span></a>    <span class="c1"># ------------------------------------------------------------------</span>
-</span><span id="BasePromptEvaluator-32"><a href="#BasePromptEvaluator-32"><span class="linenos">32</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BasePromptEvaluator-33"><a href="#BasePromptEvaluator-33"><span class="linenos">33</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
-</span><span id="BasePromptEvaluator-34"><a href="#BasePromptEvaluator-34"><span class="linenos">34</span></a>        <span class="bp">self</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator-35"><a href="#BasePromptEvaluator-35"><span class="linenos">35</span></a>        <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator-36"><a href="#BasePromptEvaluator-36"><span class="linenos">36</span></a>        <span class="n">input_data</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
-</span><span id="BasePromptEvaluator-37"><a href="#BasePromptEvaluator-37"><span class="linenos">37</span></a>        <span class="n">actual_output</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator-38"><a href="#BasePromptEvaluator-38"><span class="linenos">38</span></a>        <span class="n">expected</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator-39"><a href="#BasePromptEvaluator-39"><span class="linenos">39</span></a>    <span class="p">):</span>
-</span><span id="BasePromptEvaluator-40"><a href="#BasePromptEvaluator-40"><span class="linenos">40</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="BasePromptEvaluator-41"><a href="#BasePromptEvaluator-41"><span class="linenos">41</span></a><span class="sd">        Score a single LLM response.</span>
-</span><span id="BasePromptEvaluator-42"><a href="#BasePromptEvaluator-42"><span class="linenos">42</span></a>
-</span><span id="BasePromptEvaluator-43"><a href="#BasePromptEvaluator-43"><span class="linenos">43</span></a><span class="sd">        Args:</span>
-</span><span id="BasePromptEvaluator-44"><a href="#BasePromptEvaluator-44"><span class="linenos">44</span></a><span class="sd">            prompt:        The prompt that was sent to the LLM.</span>
-</span><span id="BasePromptEvaluator-45"><a href="#BasePromptEvaluator-45"><span class="linenos">45</span></a><span class="sd">            input_data:    The input variables / context provided alongside the prompt.</span>
-</span><span id="BasePromptEvaluator-46"><a href="#BasePromptEvaluator-46"><span class="linenos">46</span></a><span class="sd">            actual_output: The LLM&#39;s response to evaluate.</span>
-</span><span id="BasePromptEvaluator-47"><a href="#BasePromptEvaluator-47"><span class="linenos">47</span></a><span class="sd">            expected:      The expected answer or evaluation criteria description.</span>
-</span><span id="BasePromptEvaluator-48"><a href="#BasePromptEvaluator-48"><span class="linenos">48</span></a>
-</span><span id="BasePromptEvaluator-49"><a href="#BasePromptEvaluator-49"><span class="linenos">49</span></a><span class="sd">        Returns:</span>
-</span><span id="BasePromptEvaluator-50"><a href="#BasePromptEvaluator-50"><span class="linenos">50</span></a><span class="sd">            EvaluationResult with numeric score (0-100), letter grade, verdict,</span>
-</span><span id="BasePromptEvaluator-51"><a href="#BasePromptEvaluator-51"><span class="linenos">51</span></a><span class="sd">            per-dimension scores, and rationale.</span>
-</span><span id="BasePromptEvaluator-52"><a href="#BasePromptEvaluator-52"><span class="linenos">52</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="BasePromptEvaluator-53"><a href="#BasePromptEvaluator-53"><span class="linenos">53</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
-</span><span id="BasePromptEvaluator-54"><a href="#BasePromptEvaluator-54"><span class="linenos">54</span></a>
-</span><span id="BasePromptEvaluator-55"><a href="#BasePromptEvaluator-55"><span class="linenos">55</span></a>    <span class="c1"># ------------------------------------------------------------------</span>
-</span><span id="BasePromptEvaluator-56"><a href="#BasePromptEvaluator-56"><span class="linenos">56</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BasePromptEvaluator-57"><a href="#BasePromptEvaluator-57"><span class="linenos">57</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">compare</span><span class="p">(</span>
-</span><span id="BasePromptEvaluator-58"><a href="#BasePromptEvaluator-58"><span class="linenos">58</span></a>        <span class="bp">self</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator-59"><a href="#BasePromptEvaluator-59"><span class="linenos">59</span></a>        <span class="n">prompt_a</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator-60"><a href="#BasePromptEvaluator-60"><span class="linenos">60</span></a>        <span class="n">prompt_b</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator-61"><a href="#BasePromptEvaluator-61"><span class="linenos">61</span></a>        <span class="n">test_cases</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator-62"><a href="#BasePromptEvaluator-62"><span class="linenos">62</span></a>    <span class="p">):</span>
-</span><span id="BasePromptEvaluator-63"><a href="#BasePromptEvaluator-63"><span class="linenos">63</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="BasePromptEvaluator-64"><a href="#BasePromptEvaluator-64"><span class="linenos">64</span></a><span class="sd">        A/B compare two prompt variants across a list of PromptTestCase objects.</span>
-</span><span id="BasePromptEvaluator-65"><a href="#BasePromptEvaluator-65"><span class="linenos">65</span></a>
-</span><span id="BasePromptEvaluator-66"><a href="#BasePromptEvaluator-66"><span class="linenos">66</span></a><span class="sd">        Each test case is run against both prompts; scores are averaged.</span>
-</span><span id="BasePromptEvaluator-67"><a href="#BasePromptEvaluator-67"><span class="linenos">67</span></a>
-</span><span id="BasePromptEvaluator-68"><a href="#BasePromptEvaluator-68"><span class="linenos">68</span></a><span class="sd">        Returns:</span>
-</span><span id="BasePromptEvaluator-69"><a href="#BasePromptEvaluator-69"><span class="linenos">69</span></a><span class="sd">            ComparisonResult identifying the winner, average scores, and per-prompt</span>
-</span><span id="BasePromptEvaluator-70"><a href="#BasePromptEvaluator-70"><span class="linenos">70</span></a><span class="sd">            grade for the full test set.</span>
-</span><span id="BasePromptEvaluator-71"><a href="#BasePromptEvaluator-71"><span class="linenos">71</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="BasePromptEvaluator-72"><a href="#BasePromptEvaluator-72"><span class="linenos">72</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
-</span><span id="BasePromptEvaluator-73"><a href="#BasePromptEvaluator-73"><span class="linenos">73</span></a>
-</span><span id="BasePromptEvaluator-74"><a href="#BasePromptEvaluator-74"><span class="linenos">74</span></a>    <span class="c1"># ------------------------------------------------------------------</span>
-</span><span id="BasePromptEvaluator-75"><a href="#BasePromptEvaluator-75"><span class="linenos">75</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BasePromptEvaluator-76"><a href="#BasePromptEvaluator-76"><span class="linenos">76</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">run_suite</span><span class="p">(</span>
-</span><span id="BasePromptEvaluator-77"><a href="#BasePromptEvaluator-77"><span class="linenos">77</span></a>        <span class="bp">self</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator-78"><a href="#BasePromptEvaluator-78"><span class="linenos">78</span></a>        <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator-79"><a href="#BasePromptEvaluator-79"><span class="linenos">79</span></a>        <span class="n">test_cases</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator-80"><a href="#BasePromptEvaluator-80"><span class="linenos">80</span></a>    <span class="p">):</span>
-</span><span id="BasePromptEvaluator-81"><a href="#BasePromptEvaluator-81"><span class="linenos">81</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="BasePromptEvaluator-82"><a href="#BasePromptEvaluator-82"><span class="linenos">82</span></a><span class="sd">        Batch-evaluate one prompt across a list of PromptTestCase objects.</span>
-</span><span id="BasePromptEvaluator-83"><a href="#BasePromptEvaluator-83"><span class="linenos">83</span></a>
-</span><span id="BasePromptEvaluator-84"><a href="#BasePromptEvaluator-84"><span class="linenos">84</span></a><span class="sd">        Returns:</span>
-</span><span id="BasePromptEvaluator-85"><a href="#BasePromptEvaluator-85"><span class="linenos">85</span></a><span class="sd">            SuiteResult with per-case EvaluationResults, aggregate score,</span>
-</span><span id="BasePromptEvaluator-86"><a href="#BasePromptEvaluator-86"><span class="linenos">86</span></a><span class="sd">            overall grade, pass rate, and pass/fail counts.</span>
-</span><span id="BasePromptEvaluator-87"><a href="#BasePromptEvaluator-87"><span class="linenos">87</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="BasePromptEvaluator-88"><a href="#BasePromptEvaluator-88"><span class="linenos">88</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BasePromptEvaluator-26"><a href="#BasePromptEvaluator-26"><span class="linenos">26</span></a><span class="k">class</span><span class="w"> </span><span class="nc">BasePromptEvaluator</span><span class="p">(</span><span class="n">BaseComponent</span><span class="p">,</span> <span class="n">ABC</span><span class="p">):</span>
+</span><span id="BasePromptEvaluator-27"><a href="#BasePromptEvaluator-27"><span class="linenos">27</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;ABB contract — all prompt evaluators must implement these three methods.&quot;&quot;&quot;</span>
+</span><span id="BasePromptEvaluator-28"><a href="#BasePromptEvaluator-28"><span class="linenos">28</span></a>
+</span><span id="BasePromptEvaluator-29"><a href="#BasePromptEvaluator-29"><span class="linenos">29</span></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">monitor</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+</span><span id="BasePromptEvaluator-30"><a href="#BasePromptEvaluator-30"><span class="linenos">30</span></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span> <span class="n">monitor</span><span class="o">=</span><span class="n">monitor</span><span class="p">)</span>
+</span><span id="BasePromptEvaluator-31"><a href="#BasePromptEvaluator-31"><span class="linenos">31</span></a>
+</span><span id="BasePromptEvaluator-32"><a href="#BasePromptEvaluator-32"><span class="linenos">32</span></a>    <span class="c1"># ------------------------------------------------------------------</span>
+</span><span id="BasePromptEvaluator-33"><a href="#BasePromptEvaluator-33"><span class="linenos">33</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BasePromptEvaluator-34"><a href="#BasePromptEvaluator-34"><span class="linenos">34</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
+</span><span id="BasePromptEvaluator-35"><a href="#BasePromptEvaluator-35"><span class="linenos">35</span></a>        <span class="bp">self</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator-36"><a href="#BasePromptEvaluator-36"><span class="linenos">36</span></a>        <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator-37"><a href="#BasePromptEvaluator-37"><span class="linenos">37</span></a>        <span class="n">input_data</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+</span><span id="BasePromptEvaluator-38"><a href="#BasePromptEvaluator-38"><span class="linenos">38</span></a>        <span class="n">actual_output</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator-39"><a href="#BasePromptEvaluator-39"><span class="linenos">39</span></a>        <span class="n">expected</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator-40"><a href="#BasePromptEvaluator-40"><span class="linenos">40</span></a>    <span class="p">):</span>
+</span><span id="BasePromptEvaluator-41"><a href="#BasePromptEvaluator-41"><span class="linenos">41</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="BasePromptEvaluator-42"><a href="#BasePromptEvaluator-42"><span class="linenos">42</span></a><span class="sd">        Score a single LLM response.</span>
+</span><span id="BasePromptEvaluator-43"><a href="#BasePromptEvaluator-43"><span class="linenos">43</span></a>
+</span><span id="BasePromptEvaluator-44"><a href="#BasePromptEvaluator-44"><span class="linenos">44</span></a><span class="sd">        Args:</span>
+</span><span id="BasePromptEvaluator-45"><a href="#BasePromptEvaluator-45"><span class="linenos">45</span></a><span class="sd">            prompt:        The prompt that was sent to the LLM.</span>
+</span><span id="BasePromptEvaluator-46"><a href="#BasePromptEvaluator-46"><span class="linenos">46</span></a><span class="sd">            input_data:    The input variables / context provided alongside the prompt.</span>
+</span><span id="BasePromptEvaluator-47"><a href="#BasePromptEvaluator-47"><span class="linenos">47</span></a><span class="sd">            actual_output: The LLM&#39;s response to evaluate.</span>
+</span><span id="BasePromptEvaluator-48"><a href="#BasePromptEvaluator-48"><span class="linenos">48</span></a><span class="sd">            expected:      The expected answer or evaluation criteria description.</span>
+</span><span id="BasePromptEvaluator-49"><a href="#BasePromptEvaluator-49"><span class="linenos">49</span></a>
+</span><span id="BasePromptEvaluator-50"><a href="#BasePromptEvaluator-50"><span class="linenos">50</span></a><span class="sd">        Returns:</span>
+</span><span id="BasePromptEvaluator-51"><a href="#BasePromptEvaluator-51"><span class="linenos">51</span></a><span class="sd">            EvaluationResult with numeric score (0-100), letter grade, verdict,</span>
+</span><span id="BasePromptEvaluator-52"><a href="#BasePromptEvaluator-52"><span class="linenos">52</span></a><span class="sd">            per-dimension scores, and rationale.</span>
+</span><span id="BasePromptEvaluator-53"><a href="#BasePromptEvaluator-53"><span class="linenos">53</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="BasePromptEvaluator-54"><a href="#BasePromptEvaluator-54"><span class="linenos">54</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+</span><span id="BasePromptEvaluator-55"><a href="#BasePromptEvaluator-55"><span class="linenos">55</span></a>
+</span><span id="BasePromptEvaluator-56"><a href="#BasePromptEvaluator-56"><span class="linenos">56</span></a>    <span class="c1"># ------------------------------------------------------------------</span>
+</span><span id="BasePromptEvaluator-57"><a href="#BasePromptEvaluator-57"><span class="linenos">57</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BasePromptEvaluator-58"><a href="#BasePromptEvaluator-58"><span class="linenos">58</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">compare</span><span class="p">(</span>
+</span><span id="BasePromptEvaluator-59"><a href="#BasePromptEvaluator-59"><span class="linenos">59</span></a>        <span class="bp">self</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator-60"><a href="#BasePromptEvaluator-60"><span class="linenos">60</span></a>        <span class="n">prompt_a</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator-61"><a href="#BasePromptEvaluator-61"><span class="linenos">61</span></a>        <span class="n">prompt_b</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator-62"><a href="#BasePromptEvaluator-62"><span class="linenos">62</span></a>        <span class="n">test_cases</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator-63"><a href="#BasePromptEvaluator-63"><span class="linenos">63</span></a>    <span class="p">):</span>
+</span><span id="BasePromptEvaluator-64"><a href="#BasePromptEvaluator-64"><span class="linenos">64</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="BasePromptEvaluator-65"><a href="#BasePromptEvaluator-65"><span class="linenos">65</span></a><span class="sd">        A/B compare two prompt variants across a list of PromptTestCase objects.</span>
+</span><span id="BasePromptEvaluator-66"><a href="#BasePromptEvaluator-66"><span class="linenos">66</span></a>
+</span><span id="BasePromptEvaluator-67"><a href="#BasePromptEvaluator-67"><span class="linenos">67</span></a><span class="sd">        Each test case is run against both prompts; scores are averaged.</span>
+</span><span id="BasePromptEvaluator-68"><a href="#BasePromptEvaluator-68"><span class="linenos">68</span></a>
+</span><span id="BasePromptEvaluator-69"><a href="#BasePromptEvaluator-69"><span class="linenos">69</span></a><span class="sd">        Returns:</span>
+</span><span id="BasePromptEvaluator-70"><a href="#BasePromptEvaluator-70"><span class="linenos">70</span></a><span class="sd">            ComparisonResult identifying the winner, average scores, and per-prompt</span>
+</span><span id="BasePromptEvaluator-71"><a href="#BasePromptEvaluator-71"><span class="linenos">71</span></a><span class="sd">            grade for the full test set.</span>
+</span><span id="BasePromptEvaluator-72"><a href="#BasePromptEvaluator-72"><span class="linenos">72</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="BasePromptEvaluator-73"><a href="#BasePromptEvaluator-73"><span class="linenos">73</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+</span><span id="BasePromptEvaluator-74"><a href="#BasePromptEvaluator-74"><span class="linenos">74</span></a>
+</span><span id="BasePromptEvaluator-75"><a href="#BasePromptEvaluator-75"><span class="linenos">75</span></a>    <span class="c1"># ------------------------------------------------------------------</span>
+</span><span id="BasePromptEvaluator-76"><a href="#BasePromptEvaluator-76"><span class="linenos">76</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BasePromptEvaluator-77"><a href="#BasePromptEvaluator-77"><span class="linenos">77</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">run_suite</span><span class="p">(</span>
+</span><span id="BasePromptEvaluator-78"><a href="#BasePromptEvaluator-78"><span class="linenos">78</span></a>        <span class="bp">self</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator-79"><a href="#BasePromptEvaluator-79"><span class="linenos">79</span></a>        <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator-80"><a href="#BasePromptEvaluator-80"><span class="linenos">80</span></a>        <span class="n">test_cases</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator-81"><a href="#BasePromptEvaluator-81"><span class="linenos">81</span></a>    <span class="p">):</span>
+</span><span id="BasePromptEvaluator-82"><a href="#BasePromptEvaluator-82"><span class="linenos">82</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="BasePromptEvaluator-83"><a href="#BasePromptEvaluator-83"><span class="linenos">83</span></a><span class="sd">        Batch-evaluate one prompt across a list of PromptTestCase objects.</span>
+</span><span id="BasePromptEvaluator-84"><a href="#BasePromptEvaluator-84"><span class="linenos">84</span></a>
+</span><span id="BasePromptEvaluator-85"><a href="#BasePromptEvaluator-85"><span class="linenos">85</span></a><span class="sd">        Returns:</span>
+</span><span id="BasePromptEvaluator-86"><a href="#BasePromptEvaluator-86"><span class="linenos">86</span></a><span class="sd">            SuiteResult with per-case EvaluationResults, aggregate score,</span>
+</span><span id="BasePromptEvaluator-87"><a href="#BasePromptEvaluator-87"><span class="linenos">87</span></a><span class="sd">            overall grade, pass rate, and pass/fail counts.</span>
+</span><span id="BasePromptEvaluator-88"><a href="#BasePromptEvaluator-88"><span class="linenos">88</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="BasePromptEvaluator-89"><a href="#BasePromptEvaluator-89"><span class="linenos">89</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></pre></div>
 
 
@@ -170,28 +171,28 @@
 
     </div>
     <a class="headerlink" href="#BasePromptEvaluator.evaluate"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BasePromptEvaluator.evaluate-32"><a href="#BasePromptEvaluator.evaluate-32"><span class="linenos">32</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BasePromptEvaluator.evaluate-33"><a href="#BasePromptEvaluator.evaluate-33"><span class="linenos">33</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
-</span><span id="BasePromptEvaluator.evaluate-34"><a href="#BasePromptEvaluator.evaluate-34"><span class="linenos">34</span></a>        <span class="bp">self</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator.evaluate-35"><a href="#BasePromptEvaluator.evaluate-35"><span class="linenos">35</span></a>        <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator.evaluate-36"><a href="#BasePromptEvaluator.evaluate-36"><span class="linenos">36</span></a>        <span class="n">input_data</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
-</span><span id="BasePromptEvaluator.evaluate-37"><a href="#BasePromptEvaluator.evaluate-37"><span class="linenos">37</span></a>        <span class="n">actual_output</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator.evaluate-38"><a href="#BasePromptEvaluator.evaluate-38"><span class="linenos">38</span></a>        <span class="n">expected</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator.evaluate-39"><a href="#BasePromptEvaluator.evaluate-39"><span class="linenos">39</span></a>    <span class="p">):</span>
-</span><span id="BasePromptEvaluator.evaluate-40"><a href="#BasePromptEvaluator.evaluate-40"><span class="linenos">40</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="BasePromptEvaluator.evaluate-41"><a href="#BasePromptEvaluator.evaluate-41"><span class="linenos">41</span></a><span class="sd">        Score a single LLM response.</span>
-</span><span id="BasePromptEvaluator.evaluate-42"><a href="#BasePromptEvaluator.evaluate-42"><span class="linenos">42</span></a>
-</span><span id="BasePromptEvaluator.evaluate-43"><a href="#BasePromptEvaluator.evaluate-43"><span class="linenos">43</span></a><span class="sd">        Args:</span>
-</span><span id="BasePromptEvaluator.evaluate-44"><a href="#BasePromptEvaluator.evaluate-44"><span class="linenos">44</span></a><span class="sd">            prompt:        The prompt that was sent to the LLM.</span>
-</span><span id="BasePromptEvaluator.evaluate-45"><a href="#BasePromptEvaluator.evaluate-45"><span class="linenos">45</span></a><span class="sd">            input_data:    The input variables / context provided alongside the prompt.</span>
-</span><span id="BasePromptEvaluator.evaluate-46"><a href="#BasePromptEvaluator.evaluate-46"><span class="linenos">46</span></a><span class="sd">            actual_output: The LLM&#39;s response to evaluate.</span>
-</span><span id="BasePromptEvaluator.evaluate-47"><a href="#BasePromptEvaluator.evaluate-47"><span class="linenos">47</span></a><span class="sd">            expected:      The expected answer or evaluation criteria description.</span>
-</span><span id="BasePromptEvaluator.evaluate-48"><a href="#BasePromptEvaluator.evaluate-48"><span class="linenos">48</span></a>
-</span><span id="BasePromptEvaluator.evaluate-49"><a href="#BasePromptEvaluator.evaluate-49"><span class="linenos">49</span></a><span class="sd">        Returns:</span>
-</span><span id="BasePromptEvaluator.evaluate-50"><a href="#BasePromptEvaluator.evaluate-50"><span class="linenos">50</span></a><span class="sd">            EvaluationResult with numeric score (0-100), letter grade, verdict,</span>
-</span><span id="BasePromptEvaluator.evaluate-51"><a href="#BasePromptEvaluator.evaluate-51"><span class="linenos">51</span></a><span class="sd">            per-dimension scores, and rationale.</span>
-</span><span id="BasePromptEvaluator.evaluate-52"><a href="#BasePromptEvaluator.evaluate-52"><span class="linenos">52</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="BasePromptEvaluator.evaluate-53"><a href="#BasePromptEvaluator.evaluate-53"><span class="linenos">53</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BasePromptEvaluator.evaluate-33"><a href="#BasePromptEvaluator.evaluate-33"><span class="linenos">33</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BasePromptEvaluator.evaluate-34"><a href="#BasePromptEvaluator.evaluate-34"><span class="linenos">34</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
+</span><span id="BasePromptEvaluator.evaluate-35"><a href="#BasePromptEvaluator.evaluate-35"><span class="linenos">35</span></a>        <span class="bp">self</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator.evaluate-36"><a href="#BasePromptEvaluator.evaluate-36"><span class="linenos">36</span></a>        <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator.evaluate-37"><a href="#BasePromptEvaluator.evaluate-37"><span class="linenos">37</span></a>        <span class="n">input_data</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+</span><span id="BasePromptEvaluator.evaluate-38"><a href="#BasePromptEvaluator.evaluate-38"><span class="linenos">38</span></a>        <span class="n">actual_output</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator.evaluate-39"><a href="#BasePromptEvaluator.evaluate-39"><span class="linenos">39</span></a>        <span class="n">expected</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator.evaluate-40"><a href="#BasePromptEvaluator.evaluate-40"><span class="linenos">40</span></a>    <span class="p">):</span>
+</span><span id="BasePromptEvaluator.evaluate-41"><a href="#BasePromptEvaluator.evaluate-41"><span class="linenos">41</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="BasePromptEvaluator.evaluate-42"><a href="#BasePromptEvaluator.evaluate-42"><span class="linenos">42</span></a><span class="sd">        Score a single LLM response.</span>
+</span><span id="BasePromptEvaluator.evaluate-43"><a href="#BasePromptEvaluator.evaluate-43"><span class="linenos">43</span></a>
+</span><span id="BasePromptEvaluator.evaluate-44"><a href="#BasePromptEvaluator.evaluate-44"><span class="linenos">44</span></a><span class="sd">        Args:</span>
+</span><span id="BasePromptEvaluator.evaluate-45"><a href="#BasePromptEvaluator.evaluate-45"><span class="linenos">45</span></a><span class="sd">            prompt:        The prompt that was sent to the LLM.</span>
+</span><span id="BasePromptEvaluator.evaluate-46"><a href="#BasePromptEvaluator.evaluate-46"><span class="linenos">46</span></a><span class="sd">            input_data:    The input variables / context provided alongside the prompt.</span>
+</span><span id="BasePromptEvaluator.evaluate-47"><a href="#BasePromptEvaluator.evaluate-47"><span class="linenos">47</span></a><span class="sd">            actual_output: The LLM&#39;s response to evaluate.</span>
+</span><span id="BasePromptEvaluator.evaluate-48"><a href="#BasePromptEvaluator.evaluate-48"><span class="linenos">48</span></a><span class="sd">            expected:      The expected answer or evaluation criteria description.</span>
+</span><span id="BasePromptEvaluator.evaluate-49"><a href="#BasePromptEvaluator.evaluate-49"><span class="linenos">49</span></a>
+</span><span id="BasePromptEvaluator.evaluate-50"><a href="#BasePromptEvaluator.evaluate-50"><span class="linenos">50</span></a><span class="sd">        Returns:</span>
+</span><span id="BasePromptEvaluator.evaluate-51"><a href="#BasePromptEvaluator.evaluate-51"><span class="linenos">51</span></a><span class="sd">            EvaluationResult with numeric score (0-100), letter grade, verdict,</span>
+</span><span id="BasePromptEvaluator.evaluate-52"><a href="#BasePromptEvaluator.evaluate-52"><span class="linenos">52</span></a><span class="sd">            per-dimension scores, and rationale.</span>
+</span><span id="BasePromptEvaluator.evaluate-53"><a href="#BasePromptEvaluator.evaluate-53"><span class="linenos">53</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="BasePromptEvaluator.evaluate-54"><a href="#BasePromptEvaluator.evaluate-54"><span class="linenos">54</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></pre></div>
 
 
@@ -222,23 +223,23 @@
 
     </div>
     <a class="headerlink" href="#BasePromptEvaluator.compare"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BasePromptEvaluator.compare-56"><a href="#BasePromptEvaluator.compare-56"><span class="linenos">56</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BasePromptEvaluator.compare-57"><a href="#BasePromptEvaluator.compare-57"><span class="linenos">57</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">compare</span><span class="p">(</span>
-</span><span id="BasePromptEvaluator.compare-58"><a href="#BasePromptEvaluator.compare-58"><span class="linenos">58</span></a>        <span class="bp">self</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator.compare-59"><a href="#BasePromptEvaluator.compare-59"><span class="linenos">59</span></a>        <span class="n">prompt_a</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator.compare-60"><a href="#BasePromptEvaluator.compare-60"><span class="linenos">60</span></a>        <span class="n">prompt_b</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator.compare-61"><a href="#BasePromptEvaluator.compare-61"><span class="linenos">61</span></a>        <span class="n">test_cases</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator.compare-62"><a href="#BasePromptEvaluator.compare-62"><span class="linenos">62</span></a>    <span class="p">):</span>
-</span><span id="BasePromptEvaluator.compare-63"><a href="#BasePromptEvaluator.compare-63"><span class="linenos">63</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="BasePromptEvaluator.compare-64"><a href="#BasePromptEvaluator.compare-64"><span class="linenos">64</span></a><span class="sd">        A/B compare two prompt variants across a list of PromptTestCase objects.</span>
-</span><span id="BasePromptEvaluator.compare-65"><a href="#BasePromptEvaluator.compare-65"><span class="linenos">65</span></a>
-</span><span id="BasePromptEvaluator.compare-66"><a href="#BasePromptEvaluator.compare-66"><span class="linenos">66</span></a><span class="sd">        Each test case is run against both prompts; scores are averaged.</span>
-</span><span id="BasePromptEvaluator.compare-67"><a href="#BasePromptEvaluator.compare-67"><span class="linenos">67</span></a>
-</span><span id="BasePromptEvaluator.compare-68"><a href="#BasePromptEvaluator.compare-68"><span class="linenos">68</span></a><span class="sd">        Returns:</span>
-</span><span id="BasePromptEvaluator.compare-69"><a href="#BasePromptEvaluator.compare-69"><span class="linenos">69</span></a><span class="sd">            ComparisonResult identifying the winner, average scores, and per-prompt</span>
-</span><span id="BasePromptEvaluator.compare-70"><a href="#BasePromptEvaluator.compare-70"><span class="linenos">70</span></a><span class="sd">            grade for the full test set.</span>
-</span><span id="BasePromptEvaluator.compare-71"><a href="#BasePromptEvaluator.compare-71"><span class="linenos">71</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="BasePromptEvaluator.compare-72"><a href="#BasePromptEvaluator.compare-72"><span class="linenos">72</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BasePromptEvaluator.compare-57"><a href="#BasePromptEvaluator.compare-57"><span class="linenos">57</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BasePromptEvaluator.compare-58"><a href="#BasePromptEvaluator.compare-58"><span class="linenos">58</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">compare</span><span class="p">(</span>
+</span><span id="BasePromptEvaluator.compare-59"><a href="#BasePromptEvaluator.compare-59"><span class="linenos">59</span></a>        <span class="bp">self</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator.compare-60"><a href="#BasePromptEvaluator.compare-60"><span class="linenos">60</span></a>        <span class="n">prompt_a</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator.compare-61"><a href="#BasePromptEvaluator.compare-61"><span class="linenos">61</span></a>        <span class="n">prompt_b</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator.compare-62"><a href="#BasePromptEvaluator.compare-62"><span class="linenos">62</span></a>        <span class="n">test_cases</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator.compare-63"><a href="#BasePromptEvaluator.compare-63"><span class="linenos">63</span></a>    <span class="p">):</span>
+</span><span id="BasePromptEvaluator.compare-64"><a href="#BasePromptEvaluator.compare-64"><span class="linenos">64</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="BasePromptEvaluator.compare-65"><a href="#BasePromptEvaluator.compare-65"><span class="linenos">65</span></a><span class="sd">        A/B compare two prompt variants across a list of PromptTestCase objects.</span>
+</span><span id="BasePromptEvaluator.compare-66"><a href="#BasePromptEvaluator.compare-66"><span class="linenos">66</span></a>
+</span><span id="BasePromptEvaluator.compare-67"><a href="#BasePromptEvaluator.compare-67"><span class="linenos">67</span></a><span class="sd">        Each test case is run against both prompts; scores are averaged.</span>
+</span><span id="BasePromptEvaluator.compare-68"><a href="#BasePromptEvaluator.compare-68"><span class="linenos">68</span></a>
+</span><span id="BasePromptEvaluator.compare-69"><a href="#BasePromptEvaluator.compare-69"><span class="linenos">69</span></a><span class="sd">        Returns:</span>
+</span><span id="BasePromptEvaluator.compare-70"><a href="#BasePromptEvaluator.compare-70"><span class="linenos">70</span></a><span class="sd">            ComparisonResult identifying the winner, average scores, and per-prompt</span>
+</span><span id="BasePromptEvaluator.compare-71"><a href="#BasePromptEvaluator.compare-71"><span class="linenos">71</span></a><span class="sd">            grade for the full test set.</span>
+</span><span id="BasePromptEvaluator.compare-72"><a href="#BasePromptEvaluator.compare-72"><span class="linenos">72</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="BasePromptEvaluator.compare-73"><a href="#BasePromptEvaluator.compare-73"><span class="linenos">73</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></pre></div>
 
 
@@ -265,20 +266,20 @@
 
     </div>
     <a class="headerlink" href="#BasePromptEvaluator.run_suite"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BasePromptEvaluator.run_suite-75"><a href="#BasePromptEvaluator.run_suite-75"><span class="linenos">75</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BasePromptEvaluator.run_suite-76"><a href="#BasePromptEvaluator.run_suite-76"><span class="linenos">76</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">run_suite</span><span class="p">(</span>
-</span><span id="BasePromptEvaluator.run_suite-77"><a href="#BasePromptEvaluator.run_suite-77"><span class="linenos">77</span></a>        <span class="bp">self</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator.run_suite-78"><a href="#BasePromptEvaluator.run_suite-78"><span class="linenos">78</span></a>        <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator.run_suite-79"><a href="#BasePromptEvaluator.run_suite-79"><span class="linenos">79</span></a>        <span class="n">test_cases</span><span class="p">,</span>
-</span><span id="BasePromptEvaluator.run_suite-80"><a href="#BasePromptEvaluator.run_suite-80"><span class="linenos">80</span></a>    <span class="p">):</span>
-</span><span id="BasePromptEvaluator.run_suite-81"><a href="#BasePromptEvaluator.run_suite-81"><span class="linenos">81</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="BasePromptEvaluator.run_suite-82"><a href="#BasePromptEvaluator.run_suite-82"><span class="linenos">82</span></a><span class="sd">        Batch-evaluate one prompt across a list of PromptTestCase objects.</span>
-</span><span id="BasePromptEvaluator.run_suite-83"><a href="#BasePromptEvaluator.run_suite-83"><span class="linenos">83</span></a>
-</span><span id="BasePromptEvaluator.run_suite-84"><a href="#BasePromptEvaluator.run_suite-84"><span class="linenos">84</span></a><span class="sd">        Returns:</span>
-</span><span id="BasePromptEvaluator.run_suite-85"><a href="#BasePromptEvaluator.run_suite-85"><span class="linenos">85</span></a><span class="sd">            SuiteResult with per-case EvaluationResults, aggregate score,</span>
-</span><span id="BasePromptEvaluator.run_suite-86"><a href="#BasePromptEvaluator.run_suite-86"><span class="linenos">86</span></a><span class="sd">            overall grade, pass rate, and pass/fail counts.</span>
-</span><span id="BasePromptEvaluator.run_suite-87"><a href="#BasePromptEvaluator.run_suite-87"><span class="linenos">87</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="BasePromptEvaluator.run_suite-88"><a href="#BasePromptEvaluator.run_suite-88"><span class="linenos">88</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BasePromptEvaluator.run_suite-76"><a href="#BasePromptEvaluator.run_suite-76"><span class="linenos">76</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BasePromptEvaluator.run_suite-77"><a href="#BasePromptEvaluator.run_suite-77"><span class="linenos">77</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">run_suite</span><span class="p">(</span>
+</span><span id="BasePromptEvaluator.run_suite-78"><a href="#BasePromptEvaluator.run_suite-78"><span class="linenos">78</span></a>        <span class="bp">self</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator.run_suite-79"><a href="#BasePromptEvaluator.run_suite-79"><span class="linenos">79</span></a>        <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator.run_suite-80"><a href="#BasePromptEvaluator.run_suite-80"><span class="linenos">80</span></a>        <span class="n">test_cases</span><span class="p">,</span>
+</span><span id="BasePromptEvaluator.run_suite-81"><a href="#BasePromptEvaluator.run_suite-81"><span class="linenos">81</span></a>    <span class="p">):</span>
+</span><span id="BasePromptEvaluator.run_suite-82"><a href="#BasePromptEvaluator.run_suite-82"><span class="linenos">82</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="BasePromptEvaluator.run_suite-83"><a href="#BasePromptEvaluator.run_suite-83"><span class="linenos">83</span></a><span class="sd">        Batch-evaluate one prompt across a list of PromptTestCase objects.</span>
+</span><span id="BasePromptEvaluator.run_suite-84"><a href="#BasePromptEvaluator.run_suite-84"><span class="linenos">84</span></a>
+</span><span id="BasePromptEvaluator.run_suite-85"><a href="#BasePromptEvaluator.run_suite-85"><span class="linenos">85</span></a><span class="sd">        Returns:</span>
+</span><span id="BasePromptEvaluator.run_suite-86"><a href="#BasePromptEvaluator.run_suite-86"><span class="linenos">86</span></a><span class="sd">            SuiteResult with per-case EvaluationResults, aggregate score,</span>
+</span><span id="BasePromptEvaluator.run_suite-87"><a href="#BasePromptEvaluator.run_suite-87"><span class="linenos">87</span></a><span class="sd">            overall grade, pass rate, and pass/fail counts.</span>
+</span><span id="BasePromptEvaluator.run_suite-88"><a href="#BasePromptEvaluator.run_suite-88"><span class="linenos">88</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="BasePromptEvaluator.run_suite-89"><a href="#BasePromptEvaluator.run_suite-89"><span class="linenos">89</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></pre></div>
 
 

@@ -70,60 +70,61 @@
                         <label class="view-source-button" for="mod-base_model_router-view-source"><span>View Source</span></label>
 
                         <div class="pdoc-code codehilite"><pre><span></span><span id="L-1"><a href="#L-1"><span class="linenos"> 1</span></a><span class="c1"># SPDX-License-Identifier: Apache-2.0</span>
-</span><span id="L-2"><a href="#L-2"><span class="linenos"> 2</span></a><span class="c1"># K9-AIF Framework</span>
-</span><span id="L-3"><a href="#L-3"><span class="linenos"> 3</span></a>
-</span><span id="L-4"><a href="#L-4"><span class="linenos"> 4</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
-</span><span id="L-5"><a href="#L-5"><span class="linenos"> 5</span></a>
-</span><span id="L-6"><a href="#L-6"><span class="linenos"> 6</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">..models.inference_request</span><span class="w"> </span><span class="kn">import</span> <span class="n">InferenceRequest</span>
-</span><span id="L-7"><a href="#L-7"><span class="linenos"> 7</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">..models.inference_response</span><span class="w"> </span><span class="kn">import</span> <span class="n">InferenceResponse</span>
-</span><span id="L-8"><a href="#L-8"><span class="linenos"> 8</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">..models.route_decision</span><span class="w"> </span><span class="kn">import</span> <span class="n">RouteDecision</span>
-</span><span id="L-9"><a href="#L-9"><span class="linenos"> 9</span></a>
+</span><span id="L-2"><a href="#L-2"><span class="linenos"> 2</span></a><span class="c1"># Copyright 2026 Ravi Natarajan</span>
+</span><span id="L-3"><a href="#L-3"><span class="linenos"> 3</span></a><span class="c1"># K9-AIF Framework</span>
+</span><span id="L-4"><a href="#L-4"><span class="linenos"> 4</span></a>
+</span><span id="L-5"><a href="#L-5"><span class="linenos"> 5</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
+</span><span id="L-6"><a href="#L-6"><span class="linenos"> 6</span></a>
+</span><span id="L-7"><a href="#L-7"><span class="linenos"> 7</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">..models.inference_request</span><span class="w"> </span><span class="kn">import</span> <span class="n">InferenceRequest</span>
+</span><span id="L-8"><a href="#L-8"><span class="linenos"> 8</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">..models.inference_response</span><span class="w"> </span><span class="kn">import</span> <span class="n">InferenceResponse</span>
+</span><span id="L-9"><a href="#L-9"><span class="linenos"> 9</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">..models.route_decision</span><span class="w"> </span><span class="kn">import</span> <span class="n">RouteDecision</span>
 </span><span id="L-10"><a href="#L-10"><span class="linenos">10</span></a>
-</span><span id="L-11"><a href="#L-11"><span class="linenos">11</span></a><span class="k">class</span><span class="w"> </span><span class="nc">BaseModelRouter</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
-</span><span id="L-12"><a href="#L-12"><span class="linenos">12</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="L-13"><a href="#L-13"><span class="linenos">13</span></a><span class="sd">    Architecture Building Block (ABB) for model routing.</span>
-</span><span id="L-14"><a href="#L-14"><span class="linenos">14</span></a>
-</span><span id="L-15"><a href="#L-15"><span class="linenos">15</span></a><span class="sd">    Implementations decide which model should handle</span>
-</span><span id="L-16"><a href="#L-16"><span class="linenos">16</span></a><span class="sd">    a given inference request.</span>
-</span><span id="L-17"><a href="#L-17"><span class="linenos">17</span></a><span class="sd">    &quot;&quot;&quot;</span>
-</span><span id="L-18"><a href="#L-18"><span class="linenos">18</span></a>
-</span><span id="L-19"><a href="#L-19"><span class="linenos">19</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="L-20"><a href="#L-20"><span class="linenos">20</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">route</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RouteDecision</span><span class="p">:</span>
-</span><span id="L-21"><a href="#L-21"><span class="linenos">21</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="L-22"><a href="#L-22"><span class="linenos">22</span></a><span class="sd">        Select the best model for the request.</span>
-</span><span id="L-23"><a href="#L-23"><span class="linenos">23</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="L-24"><a href="#L-24"><span class="linenos">24</span></a>        <span class="k">pass</span>
-</span><span id="L-25"><a href="#L-25"><span class="linenos">25</span></a>
-</span><span id="L-26"><a href="#L-26"><span class="linenos">26</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="L-27"><a href="#L-27"><span class="linenos">27</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">invoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InferenceResponse</span><span class="p">:</span>
-</span><span id="L-28"><a href="#L-28"><span class="linenos">28</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="L-29"><a href="#L-29"><span class="linenos">29</span></a><span class="sd">        Route the request and execute the inference (sync).</span>
-</span><span id="L-30"><a href="#L-30"><span class="linenos">30</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="L-31"><a href="#L-31"><span class="linenos">31</span></a>        <span class="k">pass</span>
-</span><span id="L-32"><a href="#L-32"><span class="linenos">32</span></a>
-</span><span id="L-33"><a href="#L-33"><span class="linenos">33</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="L-34"><a href="#L-34"><span class="linenos">34</span></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ainvoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InferenceResponse</span><span class="p">:</span>
-</span><span id="L-35"><a href="#L-35"><span class="linenos">35</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="L-36"><a href="#L-36"><span class="linenos">36</span></a><span class="sd">        Route the request and execute the inference (async).</span>
-</span><span id="L-37"><a href="#L-37"><span class="linenos">37</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="L-38"><a href="#L-38"><span class="linenos">38</span></a>        <span class="k">pass</span>
-</span><span id="L-39"><a href="#L-39"><span class="linenos">39</span></a>
-</span><span id="L-40"><a href="#L-40"><span class="linenos">40</span></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ainvoke_stream</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">):</span>
-</span><span id="L-41"><a href="#L-41"><span class="linenos">41</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="L-42"><a href="#L-42"><span class="linenos">42</span></a><span class="sd">        Route the request and stream the inference response incrementally.</span>
-</span><span id="L-43"><a href="#L-43"><span class="linenos">43</span></a>
-</span><span id="L-44"><a href="#L-44"><span class="linenos">44</span></a><span class="sd">        Optional capability — concrete (not abstract) so existing custom</span>
-</span><span id="L-45"><a href="#L-45"><span class="linenos">45</span></a><span class="sd">        routers are unaffected. Default implementation falls back to</span>
-</span><span id="L-46"><a href="#L-46"><span class="linenos">46</span></a><span class="sd">        ``ainvoke()`` and yields the complete output as a single chunk,</span>
-</span><span id="L-47"><a href="#L-47"><span class="linenos">47</span></a><span class="sd">        so callers can always use the streaming interface uniformly even</span>
-</span><span id="L-48"><a href="#L-48"><span class="linenos">48</span></a><span class="sd">        against a router/LLM pair that doesn&#39;t support true token-by-token</span>
-</span><span id="L-49"><a href="#L-49"><span class="linenos">49</span></a><span class="sd">        streaming. Override (see ``K9ModelRouter``) for real streaming.</span>
-</span><span id="L-50"><a href="#L-50"><span class="linenos">50</span></a>
-</span><span id="L-51"><a href="#L-51"><span class="linenos">51</span></a><span class="sd">        Yields:</span>
-</span><span id="L-52"><a href="#L-52"><span class="linenos">52</span></a><span class="sd">            str: Incremental text chunks.</span>
-</span><span id="L-53"><a href="#L-53"><span class="linenos">53</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="L-54"><a href="#L-54"><span class="linenos">54</span></a>        <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">ainvoke</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
-</span><span id="L-55"><a href="#L-55"><span class="linenos">55</span></a>        <span class="k">yield</span> <span class="n">response</span><span class="o">.</span><span class="n">output</span>
+</span><span id="L-11"><a href="#L-11"><span class="linenos">11</span></a>
+</span><span id="L-12"><a href="#L-12"><span class="linenos">12</span></a><span class="k">class</span><span class="w"> </span><span class="nc">BaseModelRouter</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+</span><span id="L-13"><a href="#L-13"><span class="linenos">13</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="L-14"><a href="#L-14"><span class="linenos">14</span></a><span class="sd">    Architecture Building Block (ABB) for model routing.</span>
+</span><span id="L-15"><a href="#L-15"><span class="linenos">15</span></a>
+</span><span id="L-16"><a href="#L-16"><span class="linenos">16</span></a><span class="sd">    Implementations decide which model should handle</span>
+</span><span id="L-17"><a href="#L-17"><span class="linenos">17</span></a><span class="sd">    a given inference request.</span>
+</span><span id="L-18"><a href="#L-18"><span class="linenos">18</span></a><span class="sd">    &quot;&quot;&quot;</span>
+</span><span id="L-19"><a href="#L-19"><span class="linenos">19</span></a>
+</span><span id="L-20"><a href="#L-20"><span class="linenos">20</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="L-21"><a href="#L-21"><span class="linenos">21</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">route</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RouteDecision</span><span class="p">:</span>
+</span><span id="L-22"><a href="#L-22"><span class="linenos">22</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="L-23"><a href="#L-23"><span class="linenos">23</span></a><span class="sd">        Select the best model for the request.</span>
+</span><span id="L-24"><a href="#L-24"><span class="linenos">24</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="L-25"><a href="#L-25"><span class="linenos">25</span></a>        <span class="k">pass</span>
+</span><span id="L-26"><a href="#L-26"><span class="linenos">26</span></a>
+</span><span id="L-27"><a href="#L-27"><span class="linenos">27</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="L-28"><a href="#L-28"><span class="linenos">28</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">invoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InferenceResponse</span><span class="p">:</span>
+</span><span id="L-29"><a href="#L-29"><span class="linenos">29</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="L-30"><a href="#L-30"><span class="linenos">30</span></a><span class="sd">        Route the request and execute the inference (sync).</span>
+</span><span id="L-31"><a href="#L-31"><span class="linenos">31</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="L-32"><a href="#L-32"><span class="linenos">32</span></a>        <span class="k">pass</span>
+</span><span id="L-33"><a href="#L-33"><span class="linenos">33</span></a>
+</span><span id="L-34"><a href="#L-34"><span class="linenos">34</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="L-35"><a href="#L-35"><span class="linenos">35</span></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ainvoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InferenceResponse</span><span class="p">:</span>
+</span><span id="L-36"><a href="#L-36"><span class="linenos">36</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="L-37"><a href="#L-37"><span class="linenos">37</span></a><span class="sd">        Route the request and execute the inference (async).</span>
+</span><span id="L-38"><a href="#L-38"><span class="linenos">38</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="L-39"><a href="#L-39"><span class="linenos">39</span></a>        <span class="k">pass</span>
+</span><span id="L-40"><a href="#L-40"><span class="linenos">40</span></a>
+</span><span id="L-41"><a href="#L-41"><span class="linenos">41</span></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ainvoke_stream</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">):</span>
+</span><span id="L-42"><a href="#L-42"><span class="linenos">42</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="L-43"><a href="#L-43"><span class="linenos">43</span></a><span class="sd">        Route the request and stream the inference response incrementally.</span>
+</span><span id="L-44"><a href="#L-44"><span class="linenos">44</span></a>
+</span><span id="L-45"><a href="#L-45"><span class="linenos">45</span></a><span class="sd">        Optional capability — concrete (not abstract) so existing custom</span>
+</span><span id="L-46"><a href="#L-46"><span class="linenos">46</span></a><span class="sd">        routers are unaffected. Default implementation falls back to</span>
+</span><span id="L-47"><a href="#L-47"><span class="linenos">47</span></a><span class="sd">        ``ainvoke()`` and yields the complete output as a single chunk,</span>
+</span><span id="L-48"><a href="#L-48"><span class="linenos">48</span></a><span class="sd">        so callers can always use the streaming interface uniformly even</span>
+</span><span id="L-49"><a href="#L-49"><span class="linenos">49</span></a><span class="sd">        against a router/LLM pair that doesn&#39;t support true token-by-token</span>
+</span><span id="L-50"><a href="#L-50"><span class="linenos">50</span></a><span class="sd">        streaming. Override (see ``K9ModelRouter``) for real streaming.</span>
+</span><span id="L-51"><a href="#L-51"><span class="linenos">51</span></a>
+</span><span id="L-52"><a href="#L-52"><span class="linenos">52</span></a><span class="sd">        Yields:</span>
+</span><span id="L-53"><a href="#L-53"><span class="linenos">53</span></a><span class="sd">            str: Incremental text chunks.</span>
+</span><span id="L-54"><a href="#L-54"><span class="linenos">54</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="L-55"><a href="#L-55"><span class="linenos">55</span></a>        <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">ainvoke</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+</span><span id="L-56"><a href="#L-56"><span class="linenos">56</span></a>        <span class="k">yield</span> <span class="n">response</span><span class="o">.</span><span class="n">output</span>
 </span></pre></div>
 
 
@@ -139,51 +140,51 @@
 
     </div>
     <a class="headerlink" href="#BaseModelRouter"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseModelRouter-12"><a href="#BaseModelRouter-12"><span class="linenos">12</span></a><span class="k">class</span><span class="w"> </span><span class="nc">BaseModelRouter</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
-</span><span id="BaseModelRouter-13"><a href="#BaseModelRouter-13"><span class="linenos">13</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="BaseModelRouter-14"><a href="#BaseModelRouter-14"><span class="linenos">14</span></a><span class="sd">    Architecture Building Block (ABB) for model routing.</span>
-</span><span id="BaseModelRouter-15"><a href="#BaseModelRouter-15"><span class="linenos">15</span></a>
-</span><span id="BaseModelRouter-16"><a href="#BaseModelRouter-16"><span class="linenos">16</span></a><span class="sd">    Implementations decide which model should handle</span>
-</span><span id="BaseModelRouter-17"><a href="#BaseModelRouter-17"><span class="linenos">17</span></a><span class="sd">    a given inference request.</span>
-</span><span id="BaseModelRouter-18"><a href="#BaseModelRouter-18"><span class="linenos">18</span></a><span class="sd">    &quot;&quot;&quot;</span>
-</span><span id="BaseModelRouter-19"><a href="#BaseModelRouter-19"><span class="linenos">19</span></a>
-</span><span id="BaseModelRouter-20"><a href="#BaseModelRouter-20"><span class="linenos">20</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BaseModelRouter-21"><a href="#BaseModelRouter-21"><span class="linenos">21</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">route</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RouteDecision</span><span class="p">:</span>
-</span><span id="BaseModelRouter-22"><a href="#BaseModelRouter-22"><span class="linenos">22</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="BaseModelRouter-23"><a href="#BaseModelRouter-23"><span class="linenos">23</span></a><span class="sd">        Select the best model for the request.</span>
-</span><span id="BaseModelRouter-24"><a href="#BaseModelRouter-24"><span class="linenos">24</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="BaseModelRouter-25"><a href="#BaseModelRouter-25"><span class="linenos">25</span></a>        <span class="k">pass</span>
-</span><span id="BaseModelRouter-26"><a href="#BaseModelRouter-26"><span class="linenos">26</span></a>
-</span><span id="BaseModelRouter-27"><a href="#BaseModelRouter-27"><span class="linenos">27</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BaseModelRouter-28"><a href="#BaseModelRouter-28"><span class="linenos">28</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">invoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InferenceResponse</span><span class="p">:</span>
-</span><span id="BaseModelRouter-29"><a href="#BaseModelRouter-29"><span class="linenos">29</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="BaseModelRouter-30"><a href="#BaseModelRouter-30"><span class="linenos">30</span></a><span class="sd">        Route the request and execute the inference (sync).</span>
-</span><span id="BaseModelRouter-31"><a href="#BaseModelRouter-31"><span class="linenos">31</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="BaseModelRouter-32"><a href="#BaseModelRouter-32"><span class="linenos">32</span></a>        <span class="k">pass</span>
-</span><span id="BaseModelRouter-33"><a href="#BaseModelRouter-33"><span class="linenos">33</span></a>
-</span><span id="BaseModelRouter-34"><a href="#BaseModelRouter-34"><span class="linenos">34</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BaseModelRouter-35"><a href="#BaseModelRouter-35"><span class="linenos">35</span></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ainvoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InferenceResponse</span><span class="p">:</span>
-</span><span id="BaseModelRouter-36"><a href="#BaseModelRouter-36"><span class="linenos">36</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="BaseModelRouter-37"><a href="#BaseModelRouter-37"><span class="linenos">37</span></a><span class="sd">        Route the request and execute the inference (async).</span>
-</span><span id="BaseModelRouter-38"><a href="#BaseModelRouter-38"><span class="linenos">38</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="BaseModelRouter-39"><a href="#BaseModelRouter-39"><span class="linenos">39</span></a>        <span class="k">pass</span>
-</span><span id="BaseModelRouter-40"><a href="#BaseModelRouter-40"><span class="linenos">40</span></a>
-</span><span id="BaseModelRouter-41"><a href="#BaseModelRouter-41"><span class="linenos">41</span></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ainvoke_stream</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">):</span>
-</span><span id="BaseModelRouter-42"><a href="#BaseModelRouter-42"><span class="linenos">42</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="BaseModelRouter-43"><a href="#BaseModelRouter-43"><span class="linenos">43</span></a><span class="sd">        Route the request and stream the inference response incrementally.</span>
-</span><span id="BaseModelRouter-44"><a href="#BaseModelRouter-44"><span class="linenos">44</span></a>
-</span><span id="BaseModelRouter-45"><a href="#BaseModelRouter-45"><span class="linenos">45</span></a><span class="sd">        Optional capability — concrete (not abstract) so existing custom</span>
-</span><span id="BaseModelRouter-46"><a href="#BaseModelRouter-46"><span class="linenos">46</span></a><span class="sd">        routers are unaffected. Default implementation falls back to</span>
-</span><span id="BaseModelRouter-47"><a href="#BaseModelRouter-47"><span class="linenos">47</span></a><span class="sd">        ``ainvoke()`` and yields the complete output as a single chunk,</span>
-</span><span id="BaseModelRouter-48"><a href="#BaseModelRouter-48"><span class="linenos">48</span></a><span class="sd">        so callers can always use the streaming interface uniformly even</span>
-</span><span id="BaseModelRouter-49"><a href="#BaseModelRouter-49"><span class="linenos">49</span></a><span class="sd">        against a router/LLM pair that doesn&#39;t support true token-by-token</span>
-</span><span id="BaseModelRouter-50"><a href="#BaseModelRouter-50"><span class="linenos">50</span></a><span class="sd">        streaming. Override (see ``K9ModelRouter``) for real streaming.</span>
-</span><span id="BaseModelRouter-51"><a href="#BaseModelRouter-51"><span class="linenos">51</span></a>
-</span><span id="BaseModelRouter-52"><a href="#BaseModelRouter-52"><span class="linenos">52</span></a><span class="sd">        Yields:</span>
-</span><span id="BaseModelRouter-53"><a href="#BaseModelRouter-53"><span class="linenos">53</span></a><span class="sd">            str: Incremental text chunks.</span>
-</span><span id="BaseModelRouter-54"><a href="#BaseModelRouter-54"><span class="linenos">54</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="BaseModelRouter-55"><a href="#BaseModelRouter-55"><span class="linenos">55</span></a>        <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">ainvoke</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
-</span><span id="BaseModelRouter-56"><a href="#BaseModelRouter-56"><span class="linenos">56</span></a>        <span class="k">yield</span> <span class="n">response</span><span class="o">.</span><span class="n">output</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseModelRouter-13"><a href="#BaseModelRouter-13"><span class="linenos">13</span></a><span class="k">class</span><span class="w"> </span><span class="nc">BaseModelRouter</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+</span><span id="BaseModelRouter-14"><a href="#BaseModelRouter-14"><span class="linenos">14</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="BaseModelRouter-15"><a href="#BaseModelRouter-15"><span class="linenos">15</span></a><span class="sd">    Architecture Building Block (ABB) for model routing.</span>
+</span><span id="BaseModelRouter-16"><a href="#BaseModelRouter-16"><span class="linenos">16</span></a>
+</span><span id="BaseModelRouter-17"><a href="#BaseModelRouter-17"><span class="linenos">17</span></a><span class="sd">    Implementations decide which model should handle</span>
+</span><span id="BaseModelRouter-18"><a href="#BaseModelRouter-18"><span class="linenos">18</span></a><span class="sd">    a given inference request.</span>
+</span><span id="BaseModelRouter-19"><a href="#BaseModelRouter-19"><span class="linenos">19</span></a><span class="sd">    &quot;&quot;&quot;</span>
+</span><span id="BaseModelRouter-20"><a href="#BaseModelRouter-20"><span class="linenos">20</span></a>
+</span><span id="BaseModelRouter-21"><a href="#BaseModelRouter-21"><span class="linenos">21</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BaseModelRouter-22"><a href="#BaseModelRouter-22"><span class="linenos">22</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">route</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RouteDecision</span><span class="p">:</span>
+</span><span id="BaseModelRouter-23"><a href="#BaseModelRouter-23"><span class="linenos">23</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="BaseModelRouter-24"><a href="#BaseModelRouter-24"><span class="linenos">24</span></a><span class="sd">        Select the best model for the request.</span>
+</span><span id="BaseModelRouter-25"><a href="#BaseModelRouter-25"><span class="linenos">25</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="BaseModelRouter-26"><a href="#BaseModelRouter-26"><span class="linenos">26</span></a>        <span class="k">pass</span>
+</span><span id="BaseModelRouter-27"><a href="#BaseModelRouter-27"><span class="linenos">27</span></a>
+</span><span id="BaseModelRouter-28"><a href="#BaseModelRouter-28"><span class="linenos">28</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BaseModelRouter-29"><a href="#BaseModelRouter-29"><span class="linenos">29</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">invoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InferenceResponse</span><span class="p">:</span>
+</span><span id="BaseModelRouter-30"><a href="#BaseModelRouter-30"><span class="linenos">30</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="BaseModelRouter-31"><a href="#BaseModelRouter-31"><span class="linenos">31</span></a><span class="sd">        Route the request and execute the inference (sync).</span>
+</span><span id="BaseModelRouter-32"><a href="#BaseModelRouter-32"><span class="linenos">32</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="BaseModelRouter-33"><a href="#BaseModelRouter-33"><span class="linenos">33</span></a>        <span class="k">pass</span>
+</span><span id="BaseModelRouter-34"><a href="#BaseModelRouter-34"><span class="linenos">34</span></a>
+</span><span id="BaseModelRouter-35"><a href="#BaseModelRouter-35"><span class="linenos">35</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BaseModelRouter-36"><a href="#BaseModelRouter-36"><span class="linenos">36</span></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ainvoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InferenceResponse</span><span class="p">:</span>
+</span><span id="BaseModelRouter-37"><a href="#BaseModelRouter-37"><span class="linenos">37</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="BaseModelRouter-38"><a href="#BaseModelRouter-38"><span class="linenos">38</span></a><span class="sd">        Route the request and execute the inference (async).</span>
+</span><span id="BaseModelRouter-39"><a href="#BaseModelRouter-39"><span class="linenos">39</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="BaseModelRouter-40"><a href="#BaseModelRouter-40"><span class="linenos">40</span></a>        <span class="k">pass</span>
+</span><span id="BaseModelRouter-41"><a href="#BaseModelRouter-41"><span class="linenos">41</span></a>
+</span><span id="BaseModelRouter-42"><a href="#BaseModelRouter-42"><span class="linenos">42</span></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ainvoke_stream</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">):</span>
+</span><span id="BaseModelRouter-43"><a href="#BaseModelRouter-43"><span class="linenos">43</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="BaseModelRouter-44"><a href="#BaseModelRouter-44"><span class="linenos">44</span></a><span class="sd">        Route the request and stream the inference response incrementally.</span>
+</span><span id="BaseModelRouter-45"><a href="#BaseModelRouter-45"><span class="linenos">45</span></a>
+</span><span id="BaseModelRouter-46"><a href="#BaseModelRouter-46"><span class="linenos">46</span></a><span class="sd">        Optional capability — concrete (not abstract) so existing custom</span>
+</span><span id="BaseModelRouter-47"><a href="#BaseModelRouter-47"><span class="linenos">47</span></a><span class="sd">        routers are unaffected. Default implementation falls back to</span>
+</span><span id="BaseModelRouter-48"><a href="#BaseModelRouter-48"><span class="linenos">48</span></a><span class="sd">        ``ainvoke()`` and yields the complete output as a single chunk,</span>
+</span><span id="BaseModelRouter-49"><a href="#BaseModelRouter-49"><span class="linenos">49</span></a><span class="sd">        so callers can always use the streaming interface uniformly even</span>
+</span><span id="BaseModelRouter-50"><a href="#BaseModelRouter-50"><span class="linenos">50</span></a><span class="sd">        against a router/LLM pair that doesn&#39;t support true token-by-token</span>
+</span><span id="BaseModelRouter-51"><a href="#BaseModelRouter-51"><span class="linenos">51</span></a><span class="sd">        streaming. Override (see ``K9ModelRouter``) for real streaming.</span>
+</span><span id="BaseModelRouter-52"><a href="#BaseModelRouter-52"><span class="linenos">52</span></a>
+</span><span id="BaseModelRouter-53"><a href="#BaseModelRouter-53"><span class="linenos">53</span></a><span class="sd">        Yields:</span>
+</span><span id="BaseModelRouter-54"><a href="#BaseModelRouter-54"><span class="linenos">54</span></a><span class="sd">            str: Incremental text chunks.</span>
+</span><span id="BaseModelRouter-55"><a href="#BaseModelRouter-55"><span class="linenos">55</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="BaseModelRouter-56"><a href="#BaseModelRouter-56"><span class="linenos">56</span></a>        <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">ainvoke</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+</span><span id="BaseModelRouter-57"><a href="#BaseModelRouter-57"><span class="linenos">57</span></a>        <span class="k">yield</span> <span class="n">response</span><span class="o">.</span><span class="n">output</span>
 </span></pre></div>
 
 
@@ -206,12 +207,12 @@ a given inference request.</p>
 
     </div>
     <a class="headerlink" href="#BaseModelRouter.route"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseModelRouter.route-20"><a href="#BaseModelRouter.route-20"><span class="linenos">20</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BaseModelRouter.route-21"><a href="#BaseModelRouter.route-21"><span class="linenos">21</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">route</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RouteDecision</span><span class="p">:</span>
-</span><span id="BaseModelRouter.route-22"><a href="#BaseModelRouter.route-22"><span class="linenos">22</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="BaseModelRouter.route-23"><a href="#BaseModelRouter.route-23"><span class="linenos">23</span></a><span class="sd">        Select the best model for the request.</span>
-</span><span id="BaseModelRouter.route-24"><a href="#BaseModelRouter.route-24"><span class="linenos">24</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="BaseModelRouter.route-25"><a href="#BaseModelRouter.route-25"><span class="linenos">25</span></a>        <span class="k">pass</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseModelRouter.route-21"><a href="#BaseModelRouter.route-21"><span class="linenos">21</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BaseModelRouter.route-22"><a href="#BaseModelRouter.route-22"><span class="linenos">22</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">route</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RouteDecision</span><span class="p">:</span>
+</span><span id="BaseModelRouter.route-23"><a href="#BaseModelRouter.route-23"><span class="linenos">23</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="BaseModelRouter.route-24"><a href="#BaseModelRouter.route-24"><span class="linenos">24</span></a><span class="sd">        Select the best model for the request.</span>
+</span><span id="BaseModelRouter.route-25"><a href="#BaseModelRouter.route-25"><span class="linenos">25</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="BaseModelRouter.route-26"><a href="#BaseModelRouter.route-26"><span class="linenos">26</span></a>        <span class="k">pass</span>
 </span></pre></div>
 
 
@@ -232,12 +233,12 @@ a given inference request.</p>
 
     </div>
     <a class="headerlink" href="#BaseModelRouter.invoke"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseModelRouter.invoke-27"><a href="#BaseModelRouter.invoke-27"><span class="linenos">27</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BaseModelRouter.invoke-28"><a href="#BaseModelRouter.invoke-28"><span class="linenos">28</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">invoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InferenceResponse</span><span class="p">:</span>
-</span><span id="BaseModelRouter.invoke-29"><a href="#BaseModelRouter.invoke-29"><span class="linenos">29</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="BaseModelRouter.invoke-30"><a href="#BaseModelRouter.invoke-30"><span class="linenos">30</span></a><span class="sd">        Route the request and execute the inference (sync).</span>
-</span><span id="BaseModelRouter.invoke-31"><a href="#BaseModelRouter.invoke-31"><span class="linenos">31</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="BaseModelRouter.invoke-32"><a href="#BaseModelRouter.invoke-32"><span class="linenos">32</span></a>        <span class="k">pass</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseModelRouter.invoke-28"><a href="#BaseModelRouter.invoke-28"><span class="linenos">28</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BaseModelRouter.invoke-29"><a href="#BaseModelRouter.invoke-29"><span class="linenos">29</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">invoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InferenceResponse</span><span class="p">:</span>
+</span><span id="BaseModelRouter.invoke-30"><a href="#BaseModelRouter.invoke-30"><span class="linenos">30</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="BaseModelRouter.invoke-31"><a href="#BaseModelRouter.invoke-31"><span class="linenos">31</span></a><span class="sd">        Route the request and execute the inference (sync).</span>
+</span><span id="BaseModelRouter.invoke-32"><a href="#BaseModelRouter.invoke-32"><span class="linenos">32</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="BaseModelRouter.invoke-33"><a href="#BaseModelRouter.invoke-33"><span class="linenos">33</span></a>        <span class="k">pass</span>
 </span></pre></div>
 
 
@@ -258,12 +259,12 @@ a given inference request.</p>
 
     </div>
     <a class="headerlink" href="#BaseModelRouter.ainvoke"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseModelRouter.ainvoke-34"><a href="#BaseModelRouter.ainvoke-34"><span class="linenos">34</span></a>    <span class="nd">@abstractmethod</span>
-</span><span id="BaseModelRouter.ainvoke-35"><a href="#BaseModelRouter.ainvoke-35"><span class="linenos">35</span></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ainvoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InferenceResponse</span><span class="p">:</span>
-</span><span id="BaseModelRouter.ainvoke-36"><a href="#BaseModelRouter.ainvoke-36"><span class="linenos">36</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="BaseModelRouter.ainvoke-37"><a href="#BaseModelRouter.ainvoke-37"><span class="linenos">37</span></a><span class="sd">        Route the request and execute the inference (async).</span>
-</span><span id="BaseModelRouter.ainvoke-38"><a href="#BaseModelRouter.ainvoke-38"><span class="linenos">38</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="BaseModelRouter.ainvoke-39"><a href="#BaseModelRouter.ainvoke-39"><span class="linenos">39</span></a>        <span class="k">pass</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseModelRouter.ainvoke-35"><a href="#BaseModelRouter.ainvoke-35"><span class="linenos">35</span></a>    <span class="nd">@abstractmethod</span>
+</span><span id="BaseModelRouter.ainvoke-36"><a href="#BaseModelRouter.ainvoke-36"><span class="linenos">36</span></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ainvoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InferenceResponse</span><span class="p">:</span>
+</span><span id="BaseModelRouter.ainvoke-37"><a href="#BaseModelRouter.ainvoke-37"><span class="linenos">37</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="BaseModelRouter.ainvoke-38"><a href="#BaseModelRouter.ainvoke-38"><span class="linenos">38</span></a><span class="sd">        Route the request and execute the inference (async).</span>
+</span><span id="BaseModelRouter.ainvoke-39"><a href="#BaseModelRouter.ainvoke-39"><span class="linenos">39</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="BaseModelRouter.ainvoke-40"><a href="#BaseModelRouter.ainvoke-40"><span class="linenos">40</span></a>        <span class="k">pass</span>
 </span></pre></div>
 
 
@@ -283,22 +284,22 @@ a given inference request.</p>
 
     </div>
     <a class="headerlink" href="#BaseModelRouter.ainvoke_stream"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseModelRouter.ainvoke_stream-41"><a href="#BaseModelRouter.ainvoke_stream-41"><span class="linenos">41</span></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ainvoke_stream</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">):</span>
-</span><span id="BaseModelRouter.ainvoke_stream-42"><a href="#BaseModelRouter.ainvoke_stream-42"><span class="linenos">42</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="BaseModelRouter.ainvoke_stream-43"><a href="#BaseModelRouter.ainvoke_stream-43"><span class="linenos">43</span></a><span class="sd">        Route the request and stream the inference response incrementally.</span>
-</span><span id="BaseModelRouter.ainvoke_stream-44"><a href="#BaseModelRouter.ainvoke_stream-44"><span class="linenos">44</span></a>
-</span><span id="BaseModelRouter.ainvoke_stream-45"><a href="#BaseModelRouter.ainvoke_stream-45"><span class="linenos">45</span></a><span class="sd">        Optional capability — concrete (not abstract) so existing custom</span>
-</span><span id="BaseModelRouter.ainvoke_stream-46"><a href="#BaseModelRouter.ainvoke_stream-46"><span class="linenos">46</span></a><span class="sd">        routers are unaffected. Default implementation falls back to</span>
-</span><span id="BaseModelRouter.ainvoke_stream-47"><a href="#BaseModelRouter.ainvoke_stream-47"><span class="linenos">47</span></a><span class="sd">        ``ainvoke()`` and yields the complete output as a single chunk,</span>
-</span><span id="BaseModelRouter.ainvoke_stream-48"><a href="#BaseModelRouter.ainvoke_stream-48"><span class="linenos">48</span></a><span class="sd">        so callers can always use the streaming interface uniformly even</span>
-</span><span id="BaseModelRouter.ainvoke_stream-49"><a href="#BaseModelRouter.ainvoke_stream-49"><span class="linenos">49</span></a><span class="sd">        against a router/LLM pair that doesn&#39;t support true token-by-token</span>
-</span><span id="BaseModelRouter.ainvoke_stream-50"><a href="#BaseModelRouter.ainvoke_stream-50"><span class="linenos">50</span></a><span class="sd">        streaming. Override (see ``K9ModelRouter``) for real streaming.</span>
-</span><span id="BaseModelRouter.ainvoke_stream-51"><a href="#BaseModelRouter.ainvoke_stream-51"><span class="linenos">51</span></a>
-</span><span id="BaseModelRouter.ainvoke_stream-52"><a href="#BaseModelRouter.ainvoke_stream-52"><span class="linenos">52</span></a><span class="sd">        Yields:</span>
-</span><span id="BaseModelRouter.ainvoke_stream-53"><a href="#BaseModelRouter.ainvoke_stream-53"><span class="linenos">53</span></a><span class="sd">            str: Incremental text chunks.</span>
-</span><span id="BaseModelRouter.ainvoke_stream-54"><a href="#BaseModelRouter.ainvoke_stream-54"><span class="linenos">54</span></a><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="BaseModelRouter.ainvoke_stream-55"><a href="#BaseModelRouter.ainvoke_stream-55"><span class="linenos">55</span></a>        <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">ainvoke</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
-</span><span id="BaseModelRouter.ainvoke_stream-56"><a href="#BaseModelRouter.ainvoke_stream-56"><span class="linenos">56</span></a>        <span class="k">yield</span> <span class="n">response</span><span class="o">.</span><span class="n">output</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseModelRouter.ainvoke_stream-42"><a href="#BaseModelRouter.ainvoke_stream-42"><span class="linenos">42</span></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ainvoke_stream</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">InferenceRequest</span><span class="p">):</span>
+</span><span id="BaseModelRouter.ainvoke_stream-43"><a href="#BaseModelRouter.ainvoke_stream-43"><span class="linenos">43</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="BaseModelRouter.ainvoke_stream-44"><a href="#BaseModelRouter.ainvoke_stream-44"><span class="linenos">44</span></a><span class="sd">        Route the request and stream the inference response incrementally.</span>
+</span><span id="BaseModelRouter.ainvoke_stream-45"><a href="#BaseModelRouter.ainvoke_stream-45"><span class="linenos">45</span></a>
+</span><span id="BaseModelRouter.ainvoke_stream-46"><a href="#BaseModelRouter.ainvoke_stream-46"><span class="linenos">46</span></a><span class="sd">        Optional capability — concrete (not abstract) so existing custom</span>
+</span><span id="BaseModelRouter.ainvoke_stream-47"><a href="#BaseModelRouter.ainvoke_stream-47"><span class="linenos">47</span></a><span class="sd">        routers are unaffected. Default implementation falls back to</span>
+</span><span id="BaseModelRouter.ainvoke_stream-48"><a href="#BaseModelRouter.ainvoke_stream-48"><span class="linenos">48</span></a><span class="sd">        ``ainvoke()`` and yields the complete output as a single chunk,</span>
+</span><span id="BaseModelRouter.ainvoke_stream-49"><a href="#BaseModelRouter.ainvoke_stream-49"><span class="linenos">49</span></a><span class="sd">        so callers can always use the streaming interface uniformly even</span>
+</span><span id="BaseModelRouter.ainvoke_stream-50"><a href="#BaseModelRouter.ainvoke_stream-50"><span class="linenos">50</span></a><span class="sd">        against a router/LLM pair that doesn&#39;t support true token-by-token</span>
+</span><span id="BaseModelRouter.ainvoke_stream-51"><a href="#BaseModelRouter.ainvoke_stream-51"><span class="linenos">51</span></a><span class="sd">        streaming. Override (see ``K9ModelRouter``) for real streaming.</span>
+</span><span id="BaseModelRouter.ainvoke_stream-52"><a href="#BaseModelRouter.ainvoke_stream-52"><span class="linenos">52</span></a>
+</span><span id="BaseModelRouter.ainvoke_stream-53"><a href="#BaseModelRouter.ainvoke_stream-53"><span class="linenos">53</span></a><span class="sd">        Yields:</span>
+</span><span id="BaseModelRouter.ainvoke_stream-54"><a href="#BaseModelRouter.ainvoke_stream-54"><span class="linenos">54</span></a><span class="sd">            str: Incremental text chunks.</span>
+</span><span id="BaseModelRouter.ainvoke_stream-55"><a href="#BaseModelRouter.ainvoke_stream-55"><span class="linenos">55</span></a><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="BaseModelRouter.ainvoke_stream-56"><a href="#BaseModelRouter.ainvoke_stream-56"><span class="linenos">56</span></a>        <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">ainvoke</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+</span><span id="BaseModelRouter.ainvoke_stream-57"><a href="#BaseModelRouter.ainvoke_stream-57"><span class="linenos">57</span></a>        <span class="k">yield</span> <span class="n">response</span><span class="o">.</span><span class="n">output</span>
 </span></pre></div>
 
 

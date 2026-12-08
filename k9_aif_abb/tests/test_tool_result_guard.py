@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """Tool-result guard: tool *outputs* are screened before a model reads them
 (indirect prompt injection), for plain functions and the Claude Agent SDK

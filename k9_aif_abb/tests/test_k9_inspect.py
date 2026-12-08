@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """k9_inspect: each rule finds its violation in a small solution and passes a clean one."""
 

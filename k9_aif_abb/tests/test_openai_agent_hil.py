@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """
 OpenAI Agents SDK human-in-the-loop through K9X HIL (1.29.0): BaseHILAdapter / OpenAIHILAdapter,

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 
 """Context fabric (1.17): live state, the governed ingest path, the context MCP server,

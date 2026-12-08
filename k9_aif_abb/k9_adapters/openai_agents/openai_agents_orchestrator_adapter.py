@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """
 OpenAIAgentsOrchestratorAdapter: OpenAI agents under K9-AIF governance (1.27.0).

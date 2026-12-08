@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 #
 # test_intelligent_model_router.py — Phase 1 scoring tests for K9ModelRouter

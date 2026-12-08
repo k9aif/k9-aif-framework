@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """1.26.1: the routing state tables are indexed for the queries made on every model call, so per-call cost does not
 grow with history. Before, append_turn() scanned session_turns in full (measured: ~135 ms per three-agent workflow

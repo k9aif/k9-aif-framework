@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """
 K9OpenAIAgent (1.28.0): OpenAI agents as individual squad steps, run in the order the squad's

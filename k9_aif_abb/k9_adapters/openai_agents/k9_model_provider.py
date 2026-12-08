@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """
 K9ModelProvider: the K9 Model Router chooses the model for every OpenAI agent (1.27.0).

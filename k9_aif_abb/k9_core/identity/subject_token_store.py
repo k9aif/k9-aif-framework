@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """
 Where ``BaseRouter.admit()`` keeps the caller's own token (1.36.0).

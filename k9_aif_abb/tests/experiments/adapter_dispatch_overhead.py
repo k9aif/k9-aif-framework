@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
+# K9-AIF Framework
 """
 Provider-substitution latency experiment for the IEEE Access
 resubmission ("An Integrated Ecosystem for Governed Enterprise Agentic

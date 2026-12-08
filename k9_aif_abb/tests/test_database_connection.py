@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
+# K9-AIF Framework
 import yaml
 import psycopg2
 from psycopg2.extras import RealDictCursor

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """AuthenticatorFactory + IdP adapters (Keycloak, Entra ID, Okta) + OIDC discovery.
 Locally generated keys, no network (the live Keycloak run is keycloak_demo.py)."""

@@ -66,24 +66,25 @@
                         <label class="view-source-button" for="mod-messaging_errors-view-source"><span>View Source</span></label>
 
                         <div class="pdoc-code codehilite"><pre><span></span><span id="L-1"><a href="#L-1"><span class="linenos"> 1</span></a><span class="c1"># SPDX-License-Identifier: Apache-2.0</span>
-</span><span id="L-2"><a href="#L-2"><span class="linenos"> 2</span></a><span class="c1"># K9-AIF Framework</span>
-</span><span id="L-3"><a href="#L-3"><span class="linenos"> 3</span></a>
-</span><span id="L-4"><a href="#L-4"><span class="linenos"> 4</span></a><span class="sd">&quot;&quot;&quot;Messaging failures that must stop a process rather than lose events.&quot;&quot;&quot;</span>
-</span><span id="L-5"><a href="#L-5"><span class="linenos"> 5</span></a>
+</span><span id="L-2"><a href="#L-2"><span class="linenos"> 2</span></a><span class="c1"># Copyright 2026 Ravi Natarajan</span>
+</span><span id="L-3"><a href="#L-3"><span class="linenos"> 3</span></a><span class="c1"># K9-AIF Framework</span>
+</span><span id="L-4"><a href="#L-4"><span class="linenos"> 4</span></a>
+</span><span id="L-5"><a href="#L-5"><span class="linenos"> 5</span></a><span class="sd">&quot;&quot;&quot;Messaging failures that must stop a process rather than lose events.&quot;&quot;&quot;</span>
 </span><span id="L-6"><a href="#L-6"><span class="linenos"> 6</span></a>
-</span><span id="L-7"><a href="#L-7"><span class="linenos"> 7</span></a><span class="k">class</span><span class="w"> </span><span class="nc">MessagingUnavailableError</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">):</span>
-</span><span id="L-8"><a href="#L-8"><span class="linenos"> 8</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;The configured message bus (Kafka / Redpanda) cannot be reached.</span>
-</span><span id="L-9"><a href="#L-9"><span class="linenos"> 9</span></a>
-</span><span id="L-10"><a href="#L-10"><span class="linenos">10</span></a><span class="sd">    Raised in production (``K9_ENV`` unset, ``production`` or anything other than</span>
-</span><span id="L-11"><a href="#L-11"><span class="linenos">11</span></a><span class="sd">    development/dev/test) when the bus cannot be connected at start-up. Running on without</span>
-</span><span id="L-12"><a href="#L-12"><span class="linenos">12</span></a><span class="sd">    it would drop every published event while the application looked healthy. In</span>
-</span><span id="L-13"><a href="#L-13"><span class="linenos">13</span></a><span class="sd">    development and test the bus degrades with a warning instead.</span>
-</span><span id="L-14"><a href="#L-14"><span class="linenos">14</span></a><span class="sd">    &quot;&quot;&quot;</span>
-</span><span id="L-15"><a href="#L-15"><span class="linenos">15</span></a>
+</span><span id="L-7"><a href="#L-7"><span class="linenos"> 7</span></a>
+</span><span id="L-8"><a href="#L-8"><span class="linenos"> 8</span></a><span class="k">class</span><span class="w"> </span><span class="nc">MessagingUnavailableError</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">):</span>
+</span><span id="L-9"><a href="#L-9"><span class="linenos"> 9</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;The configured message bus (Kafka / Redpanda) cannot be reached.</span>
+</span><span id="L-10"><a href="#L-10"><span class="linenos">10</span></a>
+</span><span id="L-11"><a href="#L-11"><span class="linenos">11</span></a><span class="sd">    Raised in production (``K9_ENV`` unset, ``production`` or anything other than</span>
+</span><span id="L-12"><a href="#L-12"><span class="linenos">12</span></a><span class="sd">    development/dev/test) when the bus cannot be connected at start-up. Running on without</span>
+</span><span id="L-13"><a href="#L-13"><span class="linenos">13</span></a><span class="sd">    it would drop every published event while the application looked healthy. In</span>
+</span><span id="L-14"><a href="#L-14"><span class="linenos">14</span></a><span class="sd">    development and test the bus degrades with a warning instead.</span>
+</span><span id="L-15"><a href="#L-15"><span class="linenos">15</span></a><span class="sd">    &quot;&quot;&quot;</span>
 </span><span id="L-16"><a href="#L-16"><span class="linenos">16</span></a>
-</span><span id="L-17"><a href="#L-17"><span class="linenos">17</span></a><span class="k">class</span><span class="w"> </span><span class="nc">LargeEventError</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">):</span>
-</span><span id="L-18"><a href="#L-18"><span class="linenos">18</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An event over ``max_event_bytes`` could not be stored in object storage (so it was not sent),</span>
-</span><span id="L-19"><a href="#L-19"><span class="linenos">19</span></a><span class="sd">    or a consumer could not fetch a stored event back (expired, deleted, unreachable, hash mismatch).&quot;&quot;&quot;</span>
+</span><span id="L-17"><a href="#L-17"><span class="linenos">17</span></a>
+</span><span id="L-18"><a href="#L-18"><span class="linenos">18</span></a><span class="k">class</span><span class="w"> </span><span class="nc">LargeEventError</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">):</span>
+</span><span id="L-19"><a href="#L-19"><span class="linenos">19</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An event over ``max_event_bytes`` could not be stored in object storage (so it was not sent),</span>
+</span><span id="L-20"><a href="#L-20"><span class="linenos">20</span></a><span class="sd">    or a consumer could not fetch a stored event back (expired, deleted, unreachable, hash mismatch).&quot;&quot;&quot;</span>
 </span></pre></div>
 
 
@@ -99,14 +100,14 @@
 
     </div>
     <a class="headerlink" href="#MessagingUnavailableError"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="MessagingUnavailableError-8"><a href="#MessagingUnavailableError-8"><span class="linenos"> 8</span></a><span class="k">class</span><span class="w"> </span><span class="nc">MessagingUnavailableError</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">):</span>
-</span><span id="MessagingUnavailableError-9"><a href="#MessagingUnavailableError-9"><span class="linenos"> 9</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;The configured message bus (Kafka / Redpanda) cannot be reached.</span>
-</span><span id="MessagingUnavailableError-10"><a href="#MessagingUnavailableError-10"><span class="linenos">10</span></a>
-</span><span id="MessagingUnavailableError-11"><a href="#MessagingUnavailableError-11"><span class="linenos">11</span></a><span class="sd">    Raised in production (``K9_ENV`` unset, ``production`` or anything other than</span>
-</span><span id="MessagingUnavailableError-12"><a href="#MessagingUnavailableError-12"><span class="linenos">12</span></a><span class="sd">    development/dev/test) when the bus cannot be connected at start-up. Running on without</span>
-</span><span id="MessagingUnavailableError-13"><a href="#MessagingUnavailableError-13"><span class="linenos">13</span></a><span class="sd">    it would drop every published event while the application looked healthy. In</span>
-</span><span id="MessagingUnavailableError-14"><a href="#MessagingUnavailableError-14"><span class="linenos">14</span></a><span class="sd">    development and test the bus degrades with a warning instead.</span>
-</span><span id="MessagingUnavailableError-15"><a href="#MessagingUnavailableError-15"><span class="linenos">15</span></a><span class="sd">    &quot;&quot;&quot;</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="MessagingUnavailableError-9"><a href="#MessagingUnavailableError-9"><span class="linenos"> 9</span></a><span class="k">class</span><span class="w"> </span><span class="nc">MessagingUnavailableError</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">):</span>
+</span><span id="MessagingUnavailableError-10"><a href="#MessagingUnavailableError-10"><span class="linenos">10</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;The configured message bus (Kafka / Redpanda) cannot be reached.</span>
+</span><span id="MessagingUnavailableError-11"><a href="#MessagingUnavailableError-11"><span class="linenos">11</span></a>
+</span><span id="MessagingUnavailableError-12"><a href="#MessagingUnavailableError-12"><span class="linenos">12</span></a><span class="sd">    Raised in production (``K9_ENV`` unset, ``production`` or anything other than</span>
+</span><span id="MessagingUnavailableError-13"><a href="#MessagingUnavailableError-13"><span class="linenos">13</span></a><span class="sd">    development/dev/test) when the bus cannot be connected at start-up. Running on without</span>
+</span><span id="MessagingUnavailableError-14"><a href="#MessagingUnavailableError-14"><span class="linenos">14</span></a><span class="sd">    it would drop every published event while the application looked healthy. In</span>
+</span><span id="MessagingUnavailableError-15"><a href="#MessagingUnavailableError-15"><span class="linenos">15</span></a><span class="sd">    development and test the bus degrades with a warning instead.</span>
+</span><span id="MessagingUnavailableError-16"><a href="#MessagingUnavailableError-16"><span class="linenos">16</span></a><span class="sd">    &quot;&quot;&quot;</span>
 </span></pre></div>
 
 
@@ -131,9 +132,9 @@ development and test the bus degrades with a warning instead.</p>
 
     </div>
     <a class="headerlink" href="#LargeEventError"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="LargeEventError-18"><a href="#LargeEventError-18"><span class="linenos">18</span></a><span class="k">class</span><span class="w"> </span><span class="nc">LargeEventError</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">):</span>
-</span><span id="LargeEventError-19"><a href="#LargeEventError-19"><span class="linenos">19</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An event over ``max_event_bytes`` could not be stored in object storage (so it was not sent),</span>
-</span><span id="LargeEventError-20"><a href="#LargeEventError-20"><span class="linenos">20</span></a><span class="sd">    or a consumer could not fetch a stored event back (expired, deleted, unreachable, hash mismatch).&quot;&quot;&quot;</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="LargeEventError-19"><a href="#LargeEventError-19"><span class="linenos">19</span></a><span class="k">class</span><span class="w"> </span><span class="nc">LargeEventError</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">):</span>
+</span><span id="LargeEventError-20"><a href="#LargeEventError-20"><span class="linenos">20</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An event over ``max_event_bytes`` could not be stored in object storage (so it was not sent),</span>
+</span><span id="LargeEventError-21"><a href="#LargeEventError-21"><span class="linenos">21</span></a><span class="sd">    or a consumer could not fetch a stored event back (expired, deleted, unreachable, hash mismatch).&quot;&quot;&quot;</span>
 </span></pre></div>
 
 

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """PaymentDiversionCheck: blocks payment redirection + review bypass + concealment
 (any two of three); ordinary claims, including ones that mention a bank account

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """Page images on InferenceRequest and the Docling VLM pipeline (1.37.0).
 

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 
 # File: k9_aif_abb/k9_core/inference/ollama_provider_adapter.py

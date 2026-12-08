@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 """
 Tests for ChainedGovernance — composing multiple governance stages, additive
 not substitutive (see k9_governance/chained_governance.py docstring).

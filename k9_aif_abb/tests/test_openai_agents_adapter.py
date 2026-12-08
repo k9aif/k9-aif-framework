@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """
 OpenAI Agents SDK adapter (1.27.0): construction rules and every governance point, driven

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """Outbound guard (1.18.5): an agent cannot steer an API adapter's request to a metadata endpoint, an internal
 host or another domain. K9X Sentinel finding #1170 (agents reaching external and internal hosts). Offline:

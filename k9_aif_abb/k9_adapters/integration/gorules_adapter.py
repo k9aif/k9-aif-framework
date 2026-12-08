@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """
 GoRulesAdapter (1.29.0): a GoRules decision service (the GoRules agent) as a K9-AIF rules adapter.

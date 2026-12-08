@@ -79,28 +79,29 @@
                         <label class="view-source-button" for="mod-squad_context-view-source"><span>View Source</span></label>
 
                         <div class="pdoc-code codehilite"><pre><span></span><span id="L-1"><a href="#L-1"><span class="linenos"> 1</span></a><span class="c1"># SPDX-License-Identifier: Apache-2.0</span>
-</span><span id="L-2"><a href="#L-2"><span class="linenos"> 2</span></a><span class="c1"># K9-AIF Framework</span>
-</span><span id="L-3"><a href="#L-3"><span class="linenos"> 3</span></a>
-</span><span id="L-4"><a href="#L-4"><span class="linenos"> 4</span></a><span class="k">class</span><span class="w"> </span><span class="nc">SquadContext</span><span class="p">:</span>
-</span><span id="L-5"><a href="#L-5"><span class="linenos"> 5</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="L-6"><a href="#L-6"><span class="linenos"> 6</span></a><span class="sd">    Shared working state for agents inside a squad.</span>
-</span><span id="L-7"><a href="#L-7"><span class="linenos"> 7</span></a><span class="sd">    &quot;&quot;&quot;</span>
-</span><span id="L-8"><a href="#L-8"><span class="linenos"> 8</span></a>
-</span><span id="L-9"><a href="#L-9"><span class="linenos"> 9</span></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">initial_data</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-</span><span id="L-10"><a href="#L-10"><span class="linenos">10</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">initial_data</span> <span class="ow">or</span> <span class="p">{}</span>
-</span><span id="L-11"><a href="#L-11"><span class="linenos">11</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">agent_outputs</span> <span class="o">=</span> <span class="p">{}</span>
-</span><span id="L-12"><a href="#L-12"><span class="linenos">12</span></a>
-</span><span id="L-13"><a href="#L-13"><span class="linenos">13</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-</span><span id="L-14"><a href="#L-14"><span class="linenos">14</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span>
-</span><span id="L-15"><a href="#L-15"><span class="linenos">15</span></a>
-</span><span id="L-16"><a href="#L-16"><span class="linenos">16</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
-</span><span id="L-17"><a href="#L-17"><span class="linenos">17</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
-</span><span id="L-18"><a href="#L-18"><span class="linenos">18</span></a>
-</span><span id="L-19"><a href="#L-19"><span class="linenos">19</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">add_agent_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">agent_name</span><span class="p">,</span> <span class="n">output</span><span class="p">):</span>
-</span><span id="L-20"><a href="#L-20"><span class="linenos">20</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">agent_outputs</span><span class="p">[</span><span class="n">agent_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">output</span>
-</span><span id="L-21"><a href="#L-21"><span class="linenos">21</span></a>
-</span><span id="L-22"><a href="#L-22"><span class="linenos">22</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">get_agent_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">agent_name</span><span class="p">):</span>
-</span><span id="L-23"><a href="#L-23"><span class="linenos">23</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">agent_outputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">agent_name</span><span class="p">)</span>
+</span><span id="L-2"><a href="#L-2"><span class="linenos"> 2</span></a><span class="c1"># Copyright 2026 Ravi Natarajan</span>
+</span><span id="L-3"><a href="#L-3"><span class="linenos"> 3</span></a><span class="c1"># K9-AIF Framework</span>
+</span><span id="L-4"><a href="#L-4"><span class="linenos"> 4</span></a>
+</span><span id="L-5"><a href="#L-5"><span class="linenos"> 5</span></a><span class="k">class</span><span class="w"> </span><span class="nc">SquadContext</span><span class="p">:</span>
+</span><span id="L-6"><a href="#L-6"><span class="linenos"> 6</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="L-7"><a href="#L-7"><span class="linenos"> 7</span></a><span class="sd">    Shared working state for agents inside a squad.</span>
+</span><span id="L-8"><a href="#L-8"><span class="linenos"> 8</span></a><span class="sd">    &quot;&quot;&quot;</span>
+</span><span id="L-9"><a href="#L-9"><span class="linenos"> 9</span></a>
+</span><span id="L-10"><a href="#L-10"><span class="linenos">10</span></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">initial_data</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+</span><span id="L-11"><a href="#L-11"><span class="linenos">11</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">initial_data</span> <span class="ow">or</span> <span class="p">{}</span>
+</span><span id="L-12"><a href="#L-12"><span class="linenos">12</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">agent_outputs</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span id="L-13"><a href="#L-13"><span class="linenos">13</span></a>
+</span><span id="L-14"><a href="#L-14"><span class="linenos">14</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+</span><span id="L-15"><a href="#L-15"><span class="linenos">15</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span>
+</span><span id="L-16"><a href="#L-16"><span class="linenos">16</span></a>
+</span><span id="L-17"><a href="#L-17"><span class="linenos">17</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+</span><span id="L-18"><a href="#L-18"><span class="linenos">18</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+</span><span id="L-19"><a href="#L-19"><span class="linenos">19</span></a>
+</span><span id="L-20"><a href="#L-20"><span class="linenos">20</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">add_agent_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">agent_name</span><span class="p">,</span> <span class="n">output</span><span class="p">):</span>
+</span><span id="L-21"><a href="#L-21"><span class="linenos">21</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">agent_outputs</span><span class="p">[</span><span class="n">agent_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">output</span>
+</span><span id="L-22"><a href="#L-22"><span class="linenos">22</span></a>
+</span><span id="L-23"><a href="#L-23"><span class="linenos">23</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">get_agent_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">agent_name</span><span class="p">):</span>
+</span><span id="L-24"><a href="#L-24"><span class="linenos">24</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">agent_outputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">agent_name</span><span class="p">)</span>
 </span></pre></div>
 
 
@@ -116,26 +117,26 @@
 
     </div>
     <a class="headerlink" href="#SquadContext"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="SquadContext-5"><a href="#SquadContext-5"><span class="linenos"> 5</span></a><span class="k">class</span><span class="w"> </span><span class="nc">SquadContext</span><span class="p">:</span>
-</span><span id="SquadContext-6"><a href="#SquadContext-6"><span class="linenos"> 6</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="SquadContext-7"><a href="#SquadContext-7"><span class="linenos"> 7</span></a><span class="sd">    Shared working state for agents inside a squad.</span>
-</span><span id="SquadContext-8"><a href="#SquadContext-8"><span class="linenos"> 8</span></a><span class="sd">    &quot;&quot;&quot;</span>
-</span><span id="SquadContext-9"><a href="#SquadContext-9"><span class="linenos"> 9</span></a>
-</span><span id="SquadContext-10"><a href="#SquadContext-10"><span class="linenos">10</span></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">initial_data</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-</span><span id="SquadContext-11"><a href="#SquadContext-11"><span class="linenos">11</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">initial_data</span> <span class="ow">or</span> <span class="p">{}</span>
-</span><span id="SquadContext-12"><a href="#SquadContext-12"><span class="linenos">12</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">agent_outputs</span> <span class="o">=</span> <span class="p">{}</span>
-</span><span id="SquadContext-13"><a href="#SquadContext-13"><span class="linenos">13</span></a>
-</span><span id="SquadContext-14"><a href="#SquadContext-14"><span class="linenos">14</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-</span><span id="SquadContext-15"><a href="#SquadContext-15"><span class="linenos">15</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span>
-</span><span id="SquadContext-16"><a href="#SquadContext-16"><span class="linenos">16</span></a>
-</span><span id="SquadContext-17"><a href="#SquadContext-17"><span class="linenos">17</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
-</span><span id="SquadContext-18"><a href="#SquadContext-18"><span class="linenos">18</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
-</span><span id="SquadContext-19"><a href="#SquadContext-19"><span class="linenos">19</span></a>
-</span><span id="SquadContext-20"><a href="#SquadContext-20"><span class="linenos">20</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">add_agent_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">agent_name</span><span class="p">,</span> <span class="n">output</span><span class="p">):</span>
-</span><span id="SquadContext-21"><a href="#SquadContext-21"><span class="linenos">21</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">agent_outputs</span><span class="p">[</span><span class="n">agent_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">output</span>
-</span><span id="SquadContext-22"><a href="#SquadContext-22"><span class="linenos">22</span></a>
-</span><span id="SquadContext-23"><a href="#SquadContext-23"><span class="linenos">23</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">get_agent_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">agent_name</span><span class="p">):</span>
-</span><span id="SquadContext-24"><a href="#SquadContext-24"><span class="linenos">24</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">agent_outputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">agent_name</span><span class="p">)</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="SquadContext-6"><a href="#SquadContext-6"><span class="linenos"> 6</span></a><span class="k">class</span><span class="w"> </span><span class="nc">SquadContext</span><span class="p">:</span>
+</span><span id="SquadContext-7"><a href="#SquadContext-7"><span class="linenos"> 7</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="SquadContext-8"><a href="#SquadContext-8"><span class="linenos"> 8</span></a><span class="sd">    Shared working state for agents inside a squad.</span>
+</span><span id="SquadContext-9"><a href="#SquadContext-9"><span class="linenos"> 9</span></a><span class="sd">    &quot;&quot;&quot;</span>
+</span><span id="SquadContext-10"><a href="#SquadContext-10"><span class="linenos">10</span></a>
+</span><span id="SquadContext-11"><a href="#SquadContext-11"><span class="linenos">11</span></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">initial_data</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+</span><span id="SquadContext-12"><a href="#SquadContext-12"><span class="linenos">12</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">initial_data</span> <span class="ow">or</span> <span class="p">{}</span>
+</span><span id="SquadContext-13"><a href="#SquadContext-13"><span class="linenos">13</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">agent_outputs</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span id="SquadContext-14"><a href="#SquadContext-14"><span class="linenos">14</span></a>
+</span><span id="SquadContext-15"><a href="#SquadContext-15"><span class="linenos">15</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+</span><span id="SquadContext-16"><a href="#SquadContext-16"><span class="linenos">16</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span>
+</span><span id="SquadContext-17"><a href="#SquadContext-17"><span class="linenos">17</span></a>
+</span><span id="SquadContext-18"><a href="#SquadContext-18"><span class="linenos">18</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+</span><span id="SquadContext-19"><a href="#SquadContext-19"><span class="linenos">19</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+</span><span id="SquadContext-20"><a href="#SquadContext-20"><span class="linenos">20</span></a>
+</span><span id="SquadContext-21"><a href="#SquadContext-21"><span class="linenos">21</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">add_agent_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">agent_name</span><span class="p">,</span> <span class="n">output</span><span class="p">):</span>
+</span><span id="SquadContext-22"><a href="#SquadContext-22"><span class="linenos">22</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">agent_outputs</span><span class="p">[</span><span class="n">agent_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">output</span>
+</span><span id="SquadContext-23"><a href="#SquadContext-23"><span class="linenos">23</span></a>
+</span><span id="SquadContext-24"><a href="#SquadContext-24"><span class="linenos">24</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">get_agent_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">agent_name</span><span class="p">):</span>
+</span><span id="SquadContext-25"><a href="#SquadContext-25"><span class="linenos">25</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">agent_outputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">agent_name</span><span class="p">)</span>
 </span></pre></div>
 
 
@@ -153,9 +154,9 @@
 
     </div>
     <a class="headerlink" href="#SquadContext.__init__"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="SquadContext.__init__-10"><a href="#SquadContext.__init__-10"><span class="linenos">10</span></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">initial_data</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-</span><span id="SquadContext.__init__-11"><a href="#SquadContext.__init__-11"><span class="linenos">11</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">initial_data</span> <span class="ow">or</span> <span class="p">{}</span>
-</span><span id="SquadContext.__init__-12"><a href="#SquadContext.__init__-12"><span class="linenos">12</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">agent_outputs</span> <span class="o">=</span> <span class="p">{}</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="SquadContext.__init__-11"><a href="#SquadContext.__init__-11"><span class="linenos">11</span></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">initial_data</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+</span><span id="SquadContext.__init__-12"><a href="#SquadContext.__init__-12"><span class="linenos">12</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">initial_data</span> <span class="ow">or</span> <span class="p">{}</span>
+</span><span id="SquadContext.__init__-13"><a href="#SquadContext.__init__-13"><span class="linenos">13</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">agent_outputs</span> <span class="o">=</span> <span class="p">{}</span>
 </span></pre></div>
 
 
@@ -195,8 +196,8 @@
 
     </div>
     <a class="headerlink" href="#SquadContext.get"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="SquadContext.get-14"><a href="#SquadContext.get-14"><span class="linenos">14</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-</span><span id="SquadContext.get-15"><a href="#SquadContext.get-15"><span class="linenos">15</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="SquadContext.get-15"><a href="#SquadContext.get-15"><span class="linenos">15</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+</span><span id="SquadContext.get-16"><a href="#SquadContext.get-16"><span class="linenos">16</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span>
 </span></pre></div>
 
 
@@ -214,8 +215,8 @@
 
     </div>
     <a class="headerlink" href="#SquadContext.set"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="SquadContext.set-17"><a href="#SquadContext.set-17"><span class="linenos">17</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
-</span><span id="SquadContext.set-18"><a href="#SquadContext.set-18"><span class="linenos">18</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="SquadContext.set-18"><a href="#SquadContext.set-18"><span class="linenos">18</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+</span><span id="SquadContext.set-19"><a href="#SquadContext.set-19"><span class="linenos">19</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
 </span></pre></div>
 
 
@@ -233,8 +234,8 @@
 
     </div>
     <a class="headerlink" href="#SquadContext.add_agent_output"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="SquadContext.add_agent_output-20"><a href="#SquadContext.add_agent_output-20"><span class="linenos">20</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">add_agent_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">agent_name</span><span class="p">,</span> <span class="n">output</span><span class="p">):</span>
-</span><span id="SquadContext.add_agent_output-21"><a href="#SquadContext.add_agent_output-21"><span class="linenos">21</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">agent_outputs</span><span class="p">[</span><span class="n">agent_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">output</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="SquadContext.add_agent_output-21"><a href="#SquadContext.add_agent_output-21"><span class="linenos">21</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">add_agent_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">agent_name</span><span class="p">,</span> <span class="n">output</span><span class="p">):</span>
+</span><span id="SquadContext.add_agent_output-22"><a href="#SquadContext.add_agent_output-22"><span class="linenos">22</span></a>        <span class="bp">self</span><span class="o">.</span><span class="n">agent_outputs</span><span class="p">[</span><span class="n">agent_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">output</span>
 </span></pre></div>
 
 
@@ -252,8 +253,8 @@
 
     </div>
     <a class="headerlink" href="#SquadContext.get_agent_output"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="SquadContext.get_agent_output-23"><a href="#SquadContext.get_agent_output-23"><span class="linenos">23</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">get_agent_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">agent_name</span><span class="p">):</span>
-</span><span id="SquadContext.get_agent_output-24"><a href="#SquadContext.get_agent_output-24"><span class="linenos">24</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">agent_outputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">agent_name</span><span class="p">)</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="SquadContext.get_agent_output-24"><a href="#SquadContext.get_agent_output-24"><span class="linenos">24</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">get_agent_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">agent_name</span><span class="p">):</span>
+</span><span id="SquadContext.get_agent_output-25"><a href="#SquadContext.get_agent_output-25"><span class="linenos">25</span></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">agent_outputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">agent_name</span><span class="p">)</span>
 </span></pre></div>
 
 

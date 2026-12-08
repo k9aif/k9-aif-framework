@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """Governance by construction: BaseAgent runs governance around every
 execute() without the agent calling anything."""

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """
 K9OpenAIAgentsAdapter: the facade for running OpenAI agents under K9-AIF (1.27.0).

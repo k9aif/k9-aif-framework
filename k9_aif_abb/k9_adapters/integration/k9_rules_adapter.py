@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 
 """Built-in rules adapters: K9RulesAdapter (rules in YAML) and RestRulesAdapter (a decision service)."""

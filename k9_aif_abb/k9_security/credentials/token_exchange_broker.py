@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """
 TokenExchangeCredentialBroker: OAuth 2.0 token exchange, RFC 8693 (1.36.0).

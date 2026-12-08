@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """
 Shield screens text as well as dicts (1.20.1). BaseAgent's egress gate passes the agent's output

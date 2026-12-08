@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """Authenticated caller identity for Zero Trust (1.14): an agent can no longer
 grant itself roles or a trust zone by writing them into the payload -- when

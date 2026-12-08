@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 
 """EventEnvelope — standard wrapper for all events in the K9 enterprise context fabric."""

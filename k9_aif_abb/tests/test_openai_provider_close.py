@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """K9ModelProvider closes the OpenAI clients it opened on the run's own event loop, whether the run ends or fails."""
 

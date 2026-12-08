@@ -67,17 +67,18 @@
                         <label class="view-source-button" for="mod-base_stream_provider-view-source"><span>View Source</span></label>
 
                         <div class="pdoc-code codehilite"><pre><span></span><span id="L-1"><a href="#L-1"><span class="linenos"> 1</span></a><span class="c1"># SPDX-License-Identifier: Apache-2.0</span>
-</span><span id="L-2"><a href="#L-2"><span class="linenos"> 2</span></a><span class="c1"># K9-AIF Framework</span>
-</span><span id="L-3"><a href="#L-3"><span class="linenos"> 3</span></a>
-</span><span id="L-4"><a href="#L-4"><span class="linenos"> 4</span></a><span class="c1"># File: k9_aif_abb/k9_core/streaming/base_stream_provider.py</span>
-</span><span id="L-5"><a href="#L-5"><span class="linenos"> 5</span></a>
-</span><span id="L-6"><a href="#L-6"><span class="linenos"> 6</span></a><span class="k">class</span><span class="w"> </span><span class="nc">BaseStreamProvider</span><span class="p">:</span>
-</span><span id="L-7"><a href="#L-7"><span class="linenos"> 7</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">connect</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span id="L-8"><a href="#L-8"><span class="linenos"> 8</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
-</span><span id="L-9"><a href="#L-9"><span class="linenos"> 9</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">subscribe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">topic</span><span class="p">,</span> <span class="n">group_id</span><span class="p">,</span> <span class="n">on_message</span><span class="p">):</span>
-</span><span id="L-10"><a href="#L-10"><span class="linenos">10</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
-</span><span id="L-11"><a href="#L-11"><span class="linenos">11</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">publish</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">topic</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
-</span><span id="L-12"><a href="#L-12"><span class="linenos">12</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+</span><span id="L-2"><a href="#L-2"><span class="linenos"> 2</span></a><span class="c1"># Copyright 2026 Ravi Natarajan</span>
+</span><span id="L-3"><a href="#L-3"><span class="linenos"> 3</span></a><span class="c1"># K9-AIF Framework</span>
+</span><span id="L-4"><a href="#L-4"><span class="linenos"> 4</span></a>
+</span><span id="L-5"><a href="#L-5"><span class="linenos"> 5</span></a><span class="c1"># File: k9_aif_abb/k9_core/streaming/base_stream_provider.py</span>
+</span><span id="L-6"><a href="#L-6"><span class="linenos"> 6</span></a>
+</span><span id="L-7"><a href="#L-7"><span class="linenos"> 7</span></a><span class="k">class</span><span class="w"> </span><span class="nc">BaseStreamProvider</span><span class="p">:</span>
+</span><span id="L-8"><a href="#L-8"><span class="linenos"> 8</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">connect</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span id="L-9"><a href="#L-9"><span class="linenos"> 9</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+</span><span id="L-10"><a href="#L-10"><span class="linenos">10</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">subscribe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">topic</span><span class="p">,</span> <span class="n">group_id</span><span class="p">,</span> <span class="n">on_message</span><span class="p">):</span>
+</span><span id="L-11"><a href="#L-11"><span class="linenos">11</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+</span><span id="L-12"><a href="#L-12"><span class="linenos">12</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">publish</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">topic</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+</span><span id="L-13"><a href="#L-13"><span class="linenos">13</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></pre></div>
 
 
@@ -93,13 +94,13 @@
 
     </div>
     <a class="headerlink" href="#BaseStreamProvider"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseStreamProvider-7"><a href="#BaseStreamProvider-7"><span class="linenos"> 7</span></a><span class="k">class</span><span class="w"> </span><span class="nc">BaseStreamProvider</span><span class="p">:</span>
-</span><span id="BaseStreamProvider-8"><a href="#BaseStreamProvider-8"><span class="linenos"> 8</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">connect</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span id="BaseStreamProvider-9"><a href="#BaseStreamProvider-9"><span class="linenos"> 9</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
-</span><span id="BaseStreamProvider-10"><a href="#BaseStreamProvider-10"><span class="linenos">10</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">subscribe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">topic</span><span class="p">,</span> <span class="n">group_id</span><span class="p">,</span> <span class="n">on_message</span><span class="p">):</span>
-</span><span id="BaseStreamProvider-11"><a href="#BaseStreamProvider-11"><span class="linenos">11</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
-</span><span id="BaseStreamProvider-12"><a href="#BaseStreamProvider-12"><span class="linenos">12</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">publish</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">topic</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
-</span><span id="BaseStreamProvider-13"><a href="#BaseStreamProvider-13"><span class="linenos">13</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseStreamProvider-8"><a href="#BaseStreamProvider-8"><span class="linenos"> 8</span></a><span class="k">class</span><span class="w"> </span><span class="nc">BaseStreamProvider</span><span class="p">:</span>
+</span><span id="BaseStreamProvider-9"><a href="#BaseStreamProvider-9"><span class="linenos"> 9</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">connect</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span id="BaseStreamProvider-10"><a href="#BaseStreamProvider-10"><span class="linenos">10</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+</span><span id="BaseStreamProvider-11"><a href="#BaseStreamProvider-11"><span class="linenos">11</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">subscribe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">topic</span><span class="p">,</span> <span class="n">group_id</span><span class="p">,</span> <span class="n">on_message</span><span class="p">):</span>
+</span><span id="BaseStreamProvider-12"><a href="#BaseStreamProvider-12"><span class="linenos">12</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+</span><span id="BaseStreamProvider-13"><a href="#BaseStreamProvider-13"><span class="linenos">13</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">publish</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">topic</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+</span><span id="BaseStreamProvider-14"><a href="#BaseStreamProvider-14"><span class="linenos">14</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></pre></div>
 
 
@@ -116,8 +117,8 @@
 
     </div>
     <a class="headerlink" href="#BaseStreamProvider.connect"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseStreamProvider.connect-8"><a href="#BaseStreamProvider.connect-8"><span class="linenos">8</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">connect</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span id="BaseStreamProvider.connect-9"><a href="#BaseStreamProvider.connect-9"><span class="linenos">9</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseStreamProvider.connect-9"><a href="#BaseStreamProvider.connect-9"><span class="linenos"> 9</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">connect</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span id="BaseStreamProvider.connect-10"><a href="#BaseStreamProvider.connect-10"><span class="linenos">10</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></pre></div>
 
 
@@ -135,8 +136,8 @@
 
     </div>
     <a class="headerlink" href="#BaseStreamProvider.subscribe"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseStreamProvider.subscribe-10"><a href="#BaseStreamProvider.subscribe-10"><span class="linenos">10</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">subscribe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">topic</span><span class="p">,</span> <span class="n">group_id</span><span class="p">,</span> <span class="n">on_message</span><span class="p">):</span>
-</span><span id="BaseStreamProvider.subscribe-11"><a href="#BaseStreamProvider.subscribe-11"><span class="linenos">11</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseStreamProvider.subscribe-11"><a href="#BaseStreamProvider.subscribe-11"><span class="linenos">11</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">subscribe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">topic</span><span class="p">,</span> <span class="n">group_id</span><span class="p">,</span> <span class="n">on_message</span><span class="p">):</span>
+</span><span id="BaseStreamProvider.subscribe-12"><a href="#BaseStreamProvider.subscribe-12"><span class="linenos">12</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></pre></div>
 
 
@@ -154,8 +155,8 @@
 
     </div>
     <a class="headerlink" href="#BaseStreamProvider.publish"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseStreamProvider.publish-12"><a href="#BaseStreamProvider.publish-12"><span class="linenos">12</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">publish</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">topic</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
-</span><span id="BaseStreamProvider.publish-13"><a href="#BaseStreamProvider.publish-13"><span class="linenos">13</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="BaseStreamProvider.publish-13"><a href="#BaseStreamProvider.publish-13"><span class="linenos">13</span></a>    <span class="k">def</span><span class="w"> </span><span class="nf">publish</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">topic</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+</span><span id="BaseStreamProvider.publish-14"><a href="#BaseStreamProvider.publish-14"><span class="linenos">14</span></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></pre></div>
 
 

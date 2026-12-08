@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
+# K9-AIF Framework
 from k9_aif_abb.k9_orchestrators.orchestrator_loader import OrchestratorLoader
 from k9_aif_abb.k9_core.orchestration.base_orchestrator import BaseOrchestrator
 

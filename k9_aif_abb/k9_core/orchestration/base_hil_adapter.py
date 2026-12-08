@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 """
 BaseHILAdapter (1.29.0): maps an agent framework's own human-approval pause to K9X HIL, and the decision back.
