@@ -126,6 +126,10 @@ class K9EventRouter(BaseRouter):
           ``strategy``  — "deterministic" or "intent_required"
         """
         event_type = payload.get("event_type", "")
+        # 1.38.0: router.messaging off -> everything runs in this process; the route (router.yaml) names
+        # the orchestrator and it is called directly, no broker (BaseRouter.deliver). On (default): below.
+        if not self.messaging_enabled():
+            return self.deliver(payload)
         topic = self._table.get(event_type)
 
         if topic:

@@ -16,7 +16,7 @@ Detail on each concern: `CLAUDE.md` (rules, gotchas) and `SKILLS.md` (recipes).
 | ABB | OOB | Built by / where |
 |---|---|---|
 | `BaseComponent` | (infra base: logging, monitor, bus) | `k9_core/base_component.py` |
-| `BaseRouter` | `K9EventRouter`, `RouterAgent` | `RouterFactory`; `BaseRouter.admit()` is the auth edge |
+| `BaseRouter` | `K9EventRouter` (1.38.0: `router.messaging: off` calls the routed orchestrator in-process, routes in `router.yaml`, no Kafka; `on`, the default, publishes as before), `RouterAgent` | `RouterFactory`; `BaseRouter.admit()` is the auth edge; `BaseRouter.deliver()` |
 | `BaseOrchestrator` | `IntentOrchestrator`, `GovernanceOrchestrator`, `DiagnosticOrchestrator`, the three framework adapters below | `OrchestrationFactory`, `OrchestratorRegistry` |
 | `BaseHILOrchestrator` | used by `handle_requires_hil()`; 1.30.0: every request follows K9X HIL's task contract `k9x.hil.task/v1` (`build_hil_task_message`, `HILArtifact`) | publishes `hil.requests.<queue>`; see CLAUDE.md HIL |
 | `BaseHILAdapter` | `OpenAIHILAdapter` (1.29.0: the OpenAI Agents SDK's `needs_approval` pause, routed through K9X HIL and resumed after the decision) | `k9_core/orchestration/base_hil_adapter.py`; paused runs in `PausedRunStore` (PostgreSQL schema or SQLite) |

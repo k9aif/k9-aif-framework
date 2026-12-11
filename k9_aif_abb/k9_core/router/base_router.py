@@ -176,6 +176,114 @@ class BaseRouter(ABC):
         self.registry[intent] = orchestrator
         self.logger.info(f"[{self.layer}] Registered orchestrator for intent: {intent}")
 
+    # ------------------------------------------------------------------
+    # 1.38.0: messaging on/off, routes from YAML
+    #
+    # Why: an application whose Router, Orchestrators, Squads and Agents all run in one process has
+    # no reason to put Kafka between the Router and its Orchestrators. With ``router.messaging: off``
+    # the Router calls the Orchestrator the route names, in the same process, and returns its result:
+    # the workflow is driven by YAML (event_type -> orchestrator), and no broker is needed. With
+    # ``messaging: on`` (the default, unchanged behaviour) events travel over the message bus, for
+    # Routers and Orchestrators running in separate processes. Same code either way; only config changes.
+    #
+    # ``messaging`` covers only the Router -> Orchestrator hop. Human review is separate: an orchestrator
+    # that raises for HIL still publishes its request to the app's HIL topic (hil.requests.<queue>, K9X HIL's
+    # k9x.hil.task/v1) over its own message bus, and the reply comes back on hil.replies.*. check_routes()
+    # refuses to start a HIL orchestrator without a message bus, so a review is never silently lost.
+    #
+    #   router:
+    #     messaging: off               # off: direct call in this process | on (default): message bus
+    #     routes:                      # event_type -> orchestrator (registered with register_orchestrator)
+    #       docs.intake:  IntakeOrchestrator
+    #       docs.search:  {orchestrator: SearchOrchestrator, topic: docs.search.in}
+    #     default: IntakeOrchestrator  # optional: any event_type not listed
+    #     file: router.yaml            # optional: read the block above from its own file
+    # ------------------------------------------------------------------
+
+    def router_settings(self) -> Dict[str, Any]:
+        """The ``router:`` block, merged with ``router.file`` when given (the file's keys win).
+        Read once; raises when the file is named but missing (no silent default)."""
+        if getattr(self, "_router_settings_cache", None) is not None:
+            return self._router_settings_cache
+        block = dict((self.config or {}).get("router") or {})
+        path = block.get("file")
+        if path:
+            import os
+            import yaml
+            if not os.path.isfile(path):
+                raise FileNotFoundError(f"[{self.layer}] router.file {path!r} not found")
+            with open(path, "r", encoding="utf-8") as f:
+                data = yaml.safe_load(f) or {}
+            block.update(data.get("router", data))
+        self._router_settings_cache = block
+        return block
+
+    def messaging_enabled(self) -> bool:
+        """``router.messaging`` (YAML ``off`` reads as False). Default True: unchanged behaviour."""
+        value = self.router_settings().get("messaging", True)
+        if isinstance(value, str):
+            return value.strip().lower() not in ("off", "false", "no", "0", "direct")
+        return bool(value)
+
+    def resolve_route(self, event_type: str) -> Dict[str, Any]:
+        """The route for ``event_type``: ``{"orchestrator": name, "topic": ...}``. Falls back to
+        ``router.default``; raises ``LookupError`` when neither matches (an event is never dropped)."""
+        settings = self.router_settings()
+        routes = settings.get("routes") or {}
+        entry = routes.get(event_type, settings.get("default"))
+        if entry is None:
+            raise LookupError(f"[{self.layer}] no route for event_type={event_type!r} and no router.default")
+        return dict(entry) if isinstance(entry, dict) else {"orchestrator": entry}
+
+    def check_routes(self) -> None:
+        """Start-up check (call it once the orchestrators are registered): with messaging off, every
+        route's orchestrator must be registered, and none may need the message bus (a HIL orchestrator
+        publishes review requests over it). Raises instead of failing on the first event."""
+        if self.messaging_enabled():
+            return
+        from k9_aif_abb.k9_core.orchestration.base_hil_orchestrator import BaseHILOrchestrator
+        settings = self.router_settings()
+        targets = [e.get("orchestrator") if isinstance(e, dict) else e
+                   for e in list((settings.get("routes") or {}).values()) + [settings.get("default")] if e]
+        for name in targets:
+            orch = self.registry.get(name)
+            if orch is None:
+                raise LookupError(f"[{self.layer}] router.messaging is off but orchestrator {name!r} "
+                                  "is not registered (register_orchestrator)")
+            if isinstance(orch, BaseHILOrchestrator) and not getattr(orch, "message_bus", None):
+                raise RuntimeError(f"[{self.layer}] {name} is a HIL orchestrator: it publishes review requests "
+                                   "over the message bus. Give it a message_bus, or set router.messaging: on.")
+
+    def deliver(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Deliver an event by its route. Messaging off: call the route's orchestrator here
+        (``execute_flow``) and return its result. Messaging on: publish to the route's ``topic``
+        and return an acknowledgement; the orchestrator consumes it in its own process."""
+        event_type = payload.get("event_type", "")
+        route = self.resolve_route(event_type)
+        if self.messaging_enabled():
+            topic = route.get("topic")
+            if not topic:
+                raise LookupError(f"[{self.layer}] router.messaging is on but the route for "
+                                  f"{event_type!r} names no topic")
+            if not self.message_bus:
+                raise RuntimeError(f"[{self.layer}] router.messaging is on but no message_bus was given")
+            if hasattr(self.message_bus, "publish_to"):
+                self.message_bus.publish_to(topic, payload)
+            else:
+                self.message_bus.publish(payload)
+            return {"routed": True, "topic": topic, "event_type": event_type, "strategy": "messaging"}
+        name = route["orchestrator"]
+        orch = self.registry.get(name)
+        if orch is None:
+            raise LookupError(f"[{self.layer}] orchestrator {name!r} for event_type={event_type!r} "
+                              "is not registered (register_orchestrator)")
+        self.logger.info("[%s] direct: event_type=%r -> %s (messaging off)", self.layer, event_type, name)
+        result = orch.execute_flow(payload)
+        if inspect.isawaitable(result):
+            from k9_aif_abb.k9_utils.async_bridge import run_sync
+            result = run_sync(result)
+        return result
+
     @abstractmethod
     def route(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         raise NotImplementedError("Subclasses must implement route()")

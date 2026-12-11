@@ -51,6 +51,17 @@ Event → K9EventRouter → known event_type → domain topic
 domain topic → Orchestrator → 1+ Squads → 1+ Agents → LLM
 ```
 
+**Messaging off: everything in one process (1.38.0).** When the Router, Orchestrators, Squads and Agents run
+in one process, Kafka between the Router and its Orchestrators adds a broker and nothing else. With
+`router.messaging: off` the workflow is driven by YAML: a route names the orchestrator for each `event_type`
+(`router.routes`, optional `router.default`, optionally in its own file via `router.file: router.yaml`), and
+`K9EventRouter.route()` calls it directly through `BaseRouter.deliver()`, returning its result. Register each
+orchestrator with `register_orchestrator(name, instance)` and call `check_routes()` at start-up. `messaging: on`
+(the default) is unchanged: events go to topics. Requests still enter through the Router (`admit()`), so the
+hierarchy holds either way. `messaging` covers only the Router → Orchestrator hop: a HIL orchestrator still
+publishes to the app's `hil.requests.<queue>` over its own bus, and `check_routes()` refuses to start one
+without a bus. Test: `tests/test_router_messaging_off.py`.
+
 **Three-layer decoupling — never violate:** each layer *knows* only the layer
 directly below it — not just "doesn't import" it. Router references
 Orchestrators only, never Squads or Agents. **An Orchestrator knows only
