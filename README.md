@@ -21,11 +21,11 @@ It gives every request one path (Router → Orchestrator → Squad → Agent) an
 - **Bring existing agents.** CrewAI crews, LangGraph graphs, Claude Agent SDK and OpenAI Agents SDK agents run under
   K9-AIF governance through orchestrator adapters.
 
-## What's new in 1.37
+## What's new in 1.38
 
-**Page images for vision models.** `InferenceRequest.images` carries page images to a model the catalog marks
-`vision` (OpenAI-compatible servers such as vLLM, and Ollama); `DoclingParser` gains Docling Serve's VLM pipeline
-(`pipeline: vlm`). A request with images never reaches a model or backend that can't read them.
+**Router `messaging: off`.** When the Router, Orchestrators, Squads and Agents run in one process, Kafka can be
+bypassed: `router.yaml` names the orchestrator for each `event_type` and the Router calls it directly
+(`messaging: on`, the default, still publishes to topics). `k9aif inspect` now recognises every OOB agent as an agent base.
 Full history: [CHANGELOG](https://github.com/k9aif/k9-aif-framework/blob/main/CHANGELOG.md).
 
 ## Install
