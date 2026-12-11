@@ -10,8 +10,8 @@ license: Apache-2.0
 repository-code: "https://github.com/k9aif/k9-aif-framework"
 url: "https://k9x.ai"
 doi: 10.5281/zenodo.22074053
-version: 1.37.0
-date-released: 2026-12-08
+version: 1.38.0
+date-released: 2026-12-11
 keywords:
   - agentic-ai
   - multi-agent

@@ -4,6 +4,35 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
+## [1.38.0] — 2026-12-11
+
+### Added
+- **Router `messaging: off`: everything in one process, the workflow driven by YAML.** When the Router,
+  Orchestrators, Squads and Agents all run in one process, Kafka between the Router and its Orchestrators adds a
+  broker and nothing else. With `router.messaging: off` a route (`router.routes`: event_type → orchestrator,
+  optional `router.default`, optionally in its own file via `router.file: router.yaml`) names the orchestrator,
+  and the Router calls it directly and returns its result. `messaging: on`, the default, is unchanged: events go
+  to topics. Requests still enter through the Router (`admit()`), so Router → Orchestrator → Squad → Agent holds
+  in both modes.
+  - `BaseRouter` (additive): `deliver()`, `router_settings()`, `messaging_enabled()`, `resolve_route()`,
+    `check_routes()`. An event with no route and no default raises (never dropped); with messaging off an
+    unregistered orchestrator is caught by `check_routes()` at start-up.
+  - `K9EventRouter.route()` delivers directly when messaging is off; its `routing.table` behaviour is unchanged.
+  - HIL is separate: `messaging` covers only the Router → Orchestrator hop. A HIL orchestrator still publishes to
+    the app's `hil.requests.<queue>` over its own bus; `check_routes()` refuses to start one without a bus.
+  - Tests: `tests/test_router_messaging_off.py`.
+
+### Fixed
+- **k9_inspect knows every framework agent.** K9-CON-001 reported a solution agent that extends an OOB agent and
+  defines `execute()` (e.g. `class ReadPagesAgent(DoclingParser)`) as "does not extend a K9-AIF agent ABB": the
+  inspector's agent bases named the ABBs and a few OOB agents only. All OOB agents are now listed;
+  `tests/test_k9_inspect_agent_bases.py` walks the framework source and fails when a `BaseAgent` subclass is missing.
+
+Found building the Docling + Granite example (examples.k9x.ai/docling-granite), which called its orchestrators
+without a Router.
+
+---
+
 ## [1.37.0] — 2026-12-08
 
 ### Added
