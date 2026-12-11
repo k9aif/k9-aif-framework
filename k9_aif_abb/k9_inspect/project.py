@@ -31,7 +31,14 @@ ROLE_BASES: Dict[str, Set[str]] = {
     "agent": {"BaseAgent", "BaseValidationLoopAgent", "K9ValidationLoopAgent", "K9PlanningLoopAgent",
               "BaseCriticActorAgent", "K9CriticActorAgent", "BaseMCPAgent", "BaseIntentAgent", "K9IntentAgent",
               "BaseRulesAgent", "BaseFormatterAgent", "BaseIoTAgent", "BaseLoggingAgent", "BaseMessageAgent",
-              "BaseSecurityAgent", "K9EmbeddingAgent", "K9RetrievalAgent"},
+              "BaseSecurityAgent", "K9EmbeddingAgent", "K9RetrievalAgent",
+              # 1.38.0: every OOB agent, so a solution agent extending one (DoclingParser, ...) is seen as an agent;
+              # before, ReadPagesAgent(DoclingParser) with its own execute() was reported by K9-CON-001.
+              # tests/test_k9_inspect_agent_bases.py fails when a new BaseAgent subclass is missing here.
+              "AsyncAgent", "AuthAgent", "ChatAgentABB", "DoclingParser", "EncryptionAgent", "EnrichmentAgent",
+              "K9ContextSynthesizerAgent", "K9DocPreprocessor", "K9OpenAIAgent", "K9RulesAgent", "MCPClientAgent",
+              "MQTTAgent", "MessageAgent", "ProcessorAgent", "SecretManagerAgent", "WebFormatterAgent",
+              "WebSearchAgent"},
     "squad": {"BaseSquad", "IntentSquad"},
     "orchestrator": {"BaseOrchestrator", "BaseHILOrchestrator", "IntentOrchestrator", "BaseIntegrationAdapter",
                      "CrewAIOrchestratorAdapter", "LangGraphOrchestratorAdapter",
