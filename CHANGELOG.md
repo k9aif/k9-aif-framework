@@ -4,7 +4,7 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
-## [1.39.0] — unreleased
+## [1.39.0] — 2026-12-12
 
 ### Changed
 - **Router `messaging: on`: topics from `router.yaml` first, and checked at start-up.** With messaging on,

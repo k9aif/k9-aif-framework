@@ -21,11 +21,13 @@ It gives every request one path (Router → Orchestrator → Squad → Agent) an
 - **Bring existing agents.** CrewAI crews, LangGraph graphs, Claude Agent SDK and OpenAI Agents SDK agents run under
   K9-AIF governance through orchestrator adapters.
 
-## What's new in 1.38
+## What's new in 1.39
 
-**Router `messaging: off`.** When the Router, Orchestrators, Squads and Agents run in one process, Kafka can be
-bypassed: `router.yaml` names the orchestrator for each `event_type` and the Router calls it directly
-(`messaging: on`, the default, still publishes to topics). `k9aif inspect` now recognises every OOB agent as an agent base.
+**Router routing checked before the first request.** With `router.messaging: on` an event's topic comes from its
+route in `router.yaml` first, then `routing.table`; a route with no topic, or no message bus, stops the Router at
+start-up instead of on the first event. `k9aif inspect` rule K9-RTR-001 finds the same mistake in the YAML before
+the application runs. New in the Developer Guide: 7.3, Configuring Routing (one process with `messaging: off`, or
+Kafka with `messaging: on`).
 Full history: [CHANGELOG](https://github.com/k9aif/k9-aif-framework/blob/main/CHANGELOG.md).
 
 ## Install
