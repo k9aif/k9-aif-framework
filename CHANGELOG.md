@@ -4,6 +4,15 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
+## [Unreleased]
+
+### Changed
+- k9_inspect K9-PAT-001 title: "Agents that call a model repeatedly use a loop agent" (was "Hand-written model
+  loops use a loop ABB", which did not say what it checks). Same check: an agent's `execute()` calling
+  `llm_invoke()` inside a loop is pointed to `K9ValidationLoopAgent` / `K9PlanningLoopAgent`.
+
+---
+
 ## [1.39.0] — 2026-12-12
 
 ### Changed

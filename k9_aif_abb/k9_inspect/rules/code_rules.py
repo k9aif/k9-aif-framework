@@ -423,7 +423,7 @@ class HardcodedAddressRule(BaseInspectionRule):
 @InspectionRuleRegistry.register
 class LoopPatternRule(BaseInspectionRule):
     rule_id = "K9-PAT-001"
-    title = "Hand-written model loops use a loop ABB"
+    title = "Agents that call a model repeatedly use a loop agent"
     category = "Patterns"
     severity = Severity.RECOMMENDATION
     description = ("An execute() that calls llm_invoke() inside a for/while loop re-implements iteration the "
