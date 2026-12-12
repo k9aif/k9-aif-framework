@@ -62,6 +62,15 @@ hierarchy holds either way. `messaging` covers only the Router → Orchestrator 
 publishes to the app's `hil.requests.<queue>` over its own bus, and `check_routes()` refuses to start one
 without a bus. Test: `tests/test_router_messaging_off.py`.
 
+**Messaging on: topics and start-up checks (1.39.0).** An event's topic is, in order, its route's `topic:` in the
+`router:` block (`router.yaml`), then `routing.table[event_type]` (config.yaml), then `router.default`'s `topic:`
+(`BaseRouter.topic_for`); none → `routing.intent_topic`. `router.yaml` stays optional: an app with only
+`routing.table` is unchanged. `K9EventRouter.__init__` runs `check_messaging()`: with messaging on, a declared route
+(or `router.default`) with no topic in either place, or declared routes and no `message_bus`, refuse to start.
+`K9EventRouter.route()` runs `check_routes()` once if the app never called it. k9_inspect **K9-RTR-001** finds a
+route with no topic, or a missing `router.file`, in the YAML before the app runs. Developer Guide 7.3. Tests:
+`tests/test_router_messaging_on_1_39.py`, `test_k9_inspect.py`.
+
 **Three-layer decoupling — never violate:** each layer *knows* only the layer
 directly below it — not just "doesn't import" it. Router references
 Orchestrators only, never Squads or Agents. **An Orchestrator knows only

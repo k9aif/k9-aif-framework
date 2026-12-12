@@ -64,7 +64,7 @@ k9_aif_abb/
 ├── k9_security        k9x_Shield vulnerability checks (ShieldGovernance), Zero Trust,
 │                      identity, tool-result guard, security capability catalog
 ├── k9_governance      Guardian, chained and profanity governance
-├── k9_inspect         static conformance inspection (28 rules; `k9aif inspect <folder>`)
+├── k9_inspect         static conformance inspection (35 rules; `k9aif inspect <folder>`)
 ├── k9_mcp             MCP client connectors and server ABBs
 ├── k9_data            vector DB adapters, embedding, retrieval
 ├── k9_storage         file, database and object storage; RoutingStateStore

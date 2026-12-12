@@ -4,6 +4,37 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
+## [1.39.0] — unreleased
+
+### Changed
+- **Router `messaging: on`: topics from `router.yaml` first, and checked at start-up.** With messaging on,
+  `K9EventRouter.route()` took an event's topic only from `routing.table` in config.yaml, while
+  `BaseRouter.deliver()` used the route's `topic:` in the `router:` block (`router.yaml`); a topic written in
+  `router.yaml` was ignored by the Router most applications use, and the two places could disagree. Both now use
+  `BaseRouter.topic_for(event_type)`: the route's `topic:` in the `router:` block, then `routing.table`, then
+  `router.default`'s `topic:`; none → `routing.intent_topic` as before. `router.yaml` stays optional.
+  - `BaseRouter.check_messaging()` (additive), run by `K9EventRouter.__init__`: with messaging on, a declared route
+    (or `router.default`) with no topic in either place raises `LookupError`, and declared routes with no
+    `message_bus` raise `RuntimeError`, at start-up instead of on the first event. A missing `router.file` now
+    raises when the Router is built.
+  - `check_routes()` runs `check_messaging()` when messaging is on, and `K9EventRouter.route()` runs
+    `check_routes()` once if the application never called it.
+  - **Behaviour change:** an application with messaging on, a `router:` block whose routes lack topics, or no
+    message bus, now refuses to start. Applications with only `routing.table` are unchanged.
+  - Tests: `tests/test_router_messaging_on_1_39.py`.
+
+### Added
+- **k9_inspect K9-RTR-001: with router messaging on, every route has a topic.** Reads `config.yaml` and its
+  `router.file`; reports a declared route with no topic in `router.yaml` or `routing.table`, and a `router.file`
+  that does not exist, before the application runs. 35 rules. Tests: `test_k9_inspect.py`.
+- **Developer Guide 7.3, Configuring Routing:** where the routes live, messaging off and on, the topic order, and
+  the three checks.
+
+Found splitting the Docling + Granite example's Router into its own module (`router.py`): with Kafka on, the
+topics in its `router.yaml` would not have been used.
+
+---
+
 ## [1.38.0] — 2026-12-11
 
 ### Added

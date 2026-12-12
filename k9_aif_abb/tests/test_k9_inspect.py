@@ -407,3 +407,37 @@ def test_agent_publishing_status_is_still_reported(tmp_path):
                     return {"output": ""}
     """)
     assert "K9-LLM-002" in ids(K9Inspector().inspect(tmp_path))
+
+
+def _rtr(tmp_path):
+    return [f for f in K9Inspector().inspect(tmp_path).findings if f.rule_id == "K9-RTR-001"]
+
+
+def test_router_messaging_on_route_without_a_topic_is_reported(tmp_path):
+    clean(tmp_path)
+    write(tmp_path, "config/config.yaml", CLEAN_CONFIG + "router: {file: config/router.yaml}\n")
+    write(tmp_path, "config/router.yaml", """
+        router:
+          messaging: on
+          routes:
+            docs.find: FindOrchestrator
+            docs.index: {orchestrator: IndexOrchestrator, topic: docs.index.in}
+    """)
+    found = _rtr(tmp_path)
+    assert len(found) == 1 and "docs.find" in found[0].message and found[0].file == "config/router.yaml"
+    assert found[0].line == 5
+
+
+def test_router_topics_from_routing_table_or_messaging_off_pass(tmp_path):
+    clean(tmp_path)
+    write(tmp_path, "config/config.yaml", CLEAN_CONFIG +
+          "routing: {table: {docs.find: docs.find.in}}\nrouter: {messaging: on, routes: {docs.find: Find}}\n")
+    assert _rtr(tmp_path) == []
+    write(tmp_path, "config/config.yaml", CLEAN_CONFIG + "router: {messaging: off, routes: {docs.find: Find}}\n")
+    assert _rtr(tmp_path) == []
+
+
+def test_router_file_missing_is_reported(tmp_path):
+    clean(tmp_path)
+    write(tmp_path, "config/config.yaml", CLEAN_CONFIG + "router: {file: config/nope.yaml}\n")
+    assert "not found" in _rtr(tmp_path)[0].message

@@ -639,3 +639,67 @@ class DuplicateYamlKeyRule(BaseInspectionRule):
                                         f"the block at line {first} is ignored", d.rel, again,
                                         d.text.splitlines()[again - 1].strip() if again <= len(d.text.splitlines()) else ""))
         return out
+
+
+def _messaging_on(value: Any) -> bool:
+    """router.messaging as BaseRouter.messaging_enabled() reads it: default on; off/false/no/0/direct is off."""
+    if value is None:
+        return True
+    if isinstance(value, str):
+        return value.strip().lower() not in ("off", "false", "no", "0", "direct")
+    return bool(value)
+
+
+@InspectionRuleRegistry.register
+class RouterTopicsRule(BaseInspectionRule):
+    rule_id = "K9-RTR-001"
+    title = "With router messaging on, every route has a topic"
+    category = "Routing"
+    severity = Severity.VIOLATION
+    description = ("With router.messaging on (the default), the Router publishes each event to its route's topic: "
+                   "the route's topic in the router: block (router.yaml), else routing.table in config.yaml. A "
+                   "declared route with neither cannot be delivered; K9EventRouter refuses to start (1.39.0). This "
+                   "rule finds it in the YAML, before the application runs.")
+    fix = ("Give the route a topic (docs.find: {orchestrator: FindOrchestrator, topic: docs.find.in}) or add it to "
+           "routing.table; or set router.messaging: off when the Router and its orchestrators run in one process.")
+
+    def _router_file(self, project: SolutionProject, doc: YamlDoc, name: str) -> Optional[Path]:
+        for base in (project.root, doc.path.parent, doc.path.parent.parent):
+            p = (base / name).resolve()
+            if p.is_file():
+                return p
+        return None
+
+    def inspect(self, project: SolutionProject) -> List[Finding]:
+        out: List[Finding] = []
+        for doc in project.config_docs():
+            block = doc.data.get("router")
+            if not isinstance(block, dict):
+                continue
+            settings, where, text = dict(block), doc.rel, doc.text
+            if block.get("file"):
+                path = self._router_file(project, doc, str(block["file"]))
+                if path is None:
+                    out.append(self.finding(f"router.file {block['file']!r} not found; the Router refuses to start",
+                                            doc.rel, _line_of(doc, "file:"),
+                                            fix="Point router.file at the routes file, relative to the app folder."))
+                    continue
+                text = path.read_text(errors="replace")
+                data = yaml.safe_load(text) or {}
+                settings.update(data.get("router", data) if isinstance(data, dict) else {})
+                where = project.rel(path) if path.is_relative_to(project.root) else str(path)
+            if not _messaging_on(settings.get("messaging")):
+                continue
+            table = _get(doc.data, "routing", "table") or {}
+            missing = []
+            for event_type, entry in (settings.get("routes") or {}).items():
+                if not (isinstance(entry, dict) and entry.get("topic")) and not table.get(event_type):
+                    missing.append(event_type)
+            default = settings.get("default")
+            if default is not None and not (isinstance(default, dict) and default.get("topic")):
+                missing.append("default")
+            for name in missing:
+                line = next((i for i, ln in enumerate(text.splitlines(), 1) if ln.strip().startswith(f"{name}:")), 0)
+                out.append(self.finding(f"router.messaging is on but route {name!r} names no topic "
+                                        "(router: block or routing.table)", where, line))
+        return out

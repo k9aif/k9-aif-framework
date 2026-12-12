@@ -93,9 +93,9 @@ def test_routes_read_from_router_yaml(tmp_path):
 
 
 def test_missing_router_yaml_raises(tmp_path):
-    r = _router({"file": str(tmp_path / "nope.yaml")}, tmp_path=tmp_path)
+    # 1.39.0: at construction (check_messaging reads the router settings), not on the first event
     with pytest.raises(FileNotFoundError):
-        r.messaging_enabled()
+        _router({"file": str(tmp_path / "nope.yaml")}, tmp_path=tmp_path)
 
 
 def test_hil_orchestrator_without_bus_refused_with_messaging_off(tmp_path):

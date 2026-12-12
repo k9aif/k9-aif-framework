@@ -1169,7 +1169,7 @@ except Exception as exc:
 
 ### 7.1 Intent Routing
 
-The router is the framework entry point. In a Kafka-based deployment, it consumes from the primary event topic and publishes to domain-specific topics. In a direct-call deployment, it selects and invokes the correct orchestrator.
+The router is the framework entry point. In a Kafka-based deployment (`router.messaging: on`), it publishes each event to its domain topic and the orchestrator consumes it there. In a one-process deployment (`router.messaging: off`), it calls the routed orchestrator directly and returns its result. Section 7.3 shows how to configure both.
 
 The router's decision logic should be deterministic where possible:
 
@@ -1187,7 +1187,65 @@ The router's decision logic should be deterministic where possible:
 | Event publishing | Publish routing decision for audit trail |
 | Payload normalization | Stamp common fields (`correlation_id`, `intent`) |
 
-### 7.3 Implementing a Router
+### 7.3 Configuring Routing
+
+Most applications use the out-of-the-box `K9EventRouter` and configure it; they do not write a router class (7.4 is for custom routing logic). The configuration answers two questions: which orchestrator handles each `event_type`, and whether events travel over Kafka to reach it.
+
+**Where the routes live.** The `router:` block in the application's `config.yaml`, or in its own file named by `router.file`. Both forms are equivalent; the file keeps the routes in one place for a reader.
+
+```yaml
+# config/config.yaml
+router:
+  file: config/router.yaml        # optional: the block below in its own file (the file's keys win)
+```
+
+```yaml
+# config/router.yaml
+router:
+  messaging: off                  # off: call the orchestrator in this process | on (default): publish to a topic
+  routes:                         # event_type -> orchestrator
+    docs.intake:  IntakeOrchestrator
+    docs.search:  {orchestrator: SearchOrchestrator, topic: docs.search.in}   # topic: used when messaging is on
+  default: IntakeOrchestrator     # optional: any event_type not listed
+```
+
+**Messaging off (one process, 1.38.0).** When the Router, Orchestrators, Squads and Agents run in one process, Kafka between the Router and its Orchestrators adds a broker and nothing else. The Router calls the orchestrator the route names and returns its result. Register each orchestrator under the name the route uses, then check the routes at start-up:
+
+```python
+from k9_aif_abb.k9_core.router.k9_event_router import K9EventRouter
+
+router = K9EventRouter(config=config, governance=governance)
+router.register_orchestrator("IntakeOrchestrator", intake_orchestrator)
+router.register_orchestrator("SearchOrchestrator", search_orchestrator)
+router.check_routes()             # every route's orchestrator registered, or refuse to start
+
+result = router.route(router.admit({"event_type": "docs.search", "question": "..."}))
+```
+
+Keep this wiring in its own module (for example `router.py`) so the Router layer is as visible in the code as the orchestrators and squads. The reference application is `docling-granite` in the K9-AIF examples repository.
+
+**Messaging on (separate services, the default).** The Router publishes each event to a topic and returns an acknowledgement, not the result; each orchestrator runs in its own process, subscribes to its topic (`K9EventBus.subscribe(callback)`) and calls its own `execute_flow()` from the callback. The application returns results to its caller in its own way, for example through a results topic or a store. The Router finds an event's topic in this order (1.39.0):
+
+| Order | Where | Example |
+|---|---|---|
+| 1 | the route's `topic:` in the `router:` block (`router.yaml`) | `docs.search: {orchestrator: SearchOrchestrator, topic: docs.search.in}` |
+| 2 | `routing.table` in `config.yaml` (the form before 1.38) | `routing: {table: {docs.search: docs.search.in}}` |
+| 3 | `router.default`'s `topic:` | `default: {orchestrator: IntakeOrchestrator, topic: docs.in}` |
+| none | `routing.intent_topic` (default `intent.in`): `IntentOrchestrator` classifies the request | |
+
+With messaging on, `router.yaml` is optional: an application that only has `routing.table` keeps working as before.
+
+**Checks, so a routing mistake stops the application before the first request (1.39.0).**
+
+| When | Check | What it refuses |
+|---|---|---|
+| Before a push or deploy | `k9aif inspect <app>`, rule K9-RTR-001 | messaging on and a declared route (or `router.default`) with no topic in either place; a `router.file` that does not exist |
+| Router built | `K9EventRouter.__init__` runs `check_messaging()` | messaging on and a declared route with no topic; messaging on, routes declared and no `message_bus`; a missing `router.file` |
+| Orchestrators registered | `check_routes()` (call it at start-up; the Router also runs it on its first `route()`) | messaging off and a route whose orchestrator is not registered; a HIL orchestrator without a message bus |
+
+**Human review is separate.** `messaging` covers only the Router to Orchestrator hop. An orchestrator that raises for human review still publishes the request to `hil.requests.<queue>` over its own message bus, in both modes.
+
+### 7.4 Implementing a Router
 
 ```python
 class MyRouter(BaseRouter):
@@ -1225,7 +1283,7 @@ class MyRouter(BaseRouter):
         self.register_orchestrator("fraud_alert", FraudOrchestrator(self.config))
 ```
 
-### 7.4 Kafka Event Topology
+### 7.5 Kafka Event Topology
 
 In a Kafka-based deployment:
 
@@ -1243,7 +1301,7 @@ Client → eoc-events topic
 
 **Kafka ownership rule:** The Router is the only publisher of domain topics. The Orchestrator is the only consumer of domain topics and publisher of results. Agents never publish to Kafka in a standard K9-AIF solution.
 
-### 7.5 Router-to-Orchestrator Handoff
+### 7.6 Router-to-Orchestrator Handoff
 
 The handoff is a method call (synchronous) or Kafka topic publish (async). In both cases, the payload contains:
 

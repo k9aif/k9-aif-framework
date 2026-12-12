@@ -11,8 +11,10 @@ routing table) or delegated to the IntentOrchestrator via the intent topic.
 
 Routing logic
 -------------
-1. ``event_type`` found in ``routing.table`` config  →  publish to domain topic
-2. ``event_type`` not found                          →  publish to ``intent.in``
+1. ``event_type`` has a topic  →  publish to that domain topic. The topic comes from (1.39.0, in order)
+   the route's ``topic`` in the ``router:`` block (``router.yaml``), ``routing.table`` in config.yaml,
+   ``router.default``'s ``topic`` (``BaseRouter.topic_for``)
+2. no topic                     →  publish to ``intent.in``
    IntentOrchestrator picks it up, classifies intent, re-publishes to the
    correct domain topic (or sends a "please clarify" response).
 
@@ -26,6 +28,16 @@ Configuration (``config.yaml``)
         claims_submitted: claims.in
         fraud_alert:      fraud.in
         doc_uploaded:     documents.in
+
+or, 1.38.0+, in the ``router:`` block (its own file with ``router.file: router.yaml``)::
+
+    router:
+      messaging: on                    # off: call the orchestrator in this process, no Kafka
+      routes:
+        claims_submitted: {orchestrator: ClaimsOrchestrator, topic: claims.in}
+
+With messaging on, the Router refuses to start when a declared route has no topic in either place,
+or when it has no message bus (1.39.0, ``BaseRouter.check_messaging``).
 
 SBB override
 ------------
@@ -89,6 +101,9 @@ class K9EventRouter(BaseRouter):
             "[%s] routing table: %d entries | intent_topic=%s | hil_reply_pattern=%s",
             self.layer, len(self._table), self._intent_topic, self._hil_reply_pattern,
         )
+        # 1.39.0: with router.messaging on, every declared route must have a topic and the Router a bus:
+        # refuse here, at start-up, instead of on the first event (BaseRouter.check_messaging).
+        self.check_messaging()
 
     @staticmethod
     def _bootstrap_state_store(config: Dict[str, Any]):
@@ -128,9 +143,12 @@ class K9EventRouter(BaseRouter):
         event_type = payload.get("event_type", "")
         # 1.38.0: router.messaging off -> everything runs in this process; the route (router.yaml) names
         # the orchestrator and it is called directly, no broker (BaseRouter.deliver). On (default): below.
+        if not getattr(self, "_routes_checked", False):
+            self.check_routes()          # 1.39.0: once, for an application that never called it
         if not self.messaging_enabled():
             return self.deliver(payload)
-        topic = self._table.get(event_type)
+        # 1.39.0: the route's topic in router.yaml first, then routing.table, then router.default's topic
+        topic = self.topic_for(event_type)
 
         if topic:
             log.info("[%s] deterministic: event_type=%r → %s", self.layer, event_type, topic)

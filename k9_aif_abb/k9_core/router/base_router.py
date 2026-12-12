@@ -198,6 +198,10 @@ class BaseRouter(ABC):
     #       docs.search:  {orchestrator: SearchOrchestrator, topic: docs.search.in}
     #     default: IntakeOrchestrator  # optional: any event_type not listed
     #     file: router.yaml            # optional: read the block above from its own file
+    #
+    # 1.39.0, messaging on: a route's topic is its ``topic:`` here, else ``routing.table[event_type]``
+    # (config.yaml), else ``router.default``'s ``topic`` (topic_for). check_messaging() refuses to start
+    # when a declared route has none, or when the Router has no message bus.
     # ------------------------------------------------------------------
 
     def router_settings(self) -> Dict[str, Any]:
@@ -235,11 +239,56 @@ class BaseRouter(ABC):
             raise LookupError(f"[{self.layer}] no route for event_type={event_type!r} and no router.default")
         return dict(entry) if isinstance(entry, dict) else {"orchestrator": entry}
 
+    def topic_for(self, event_type: str) -> Optional[str]:
+        """1.39.0: the topic an event is published to when ``router.messaging`` is on, in this order:
+        the route's ``topic`` in the ``router:`` block (router.yaml), then ``routing.table[event_type]``
+        (config.yaml, the pre-1.38 table), then ``router.default``'s ``topic``. None when none names one
+        (K9EventRouter then sends the event to ``routing.intent_topic``)."""
+        settings = self.router_settings()
+        entry = (settings.get("routes") or {}).get(event_type)
+        if isinstance(entry, dict) and entry.get("topic"):
+            return entry["topic"]
+        table = ((self.config or {}).get("routing") or {}).get("table") or {}
+        if table.get(event_type):
+            return table[event_type]
+        default = settings.get("default")
+        if isinstance(default, dict) and default.get("topic"):
+            return default["topic"]
+        return None
+
+    def check_messaging(self) -> None:
+        """1.39.0 start-up check for ``router.messaging: on`` (K9EventRouter runs it when it is built):
+        every route declared in the ``router:`` block (and ``router.default``) must resolve to a topic
+        (``topic_for``), and a Router with declared routes must have a ``message_bus``. Raises instead of
+        failing on the first event. Nothing declared (only ``routing.table``, the pre-1.38 form): nothing to
+        check here; a missing bus still raises on the first publish, as before."""
+        if not self.messaging_enabled():
+            return
+        settings = self.router_settings()
+        routes = settings.get("routes") or {}
+        missing = [et for et in routes if not self.topic_for(et)]
+        default = settings.get("default")
+        if default is not None and not (isinstance(default, dict) and default.get("topic")):
+            missing.append("router.default")
+        if missing:
+            raise LookupError(
+                f"[{self.layer}] router.messaging is on but these routes name no topic: {', '.join(missing)}. "
+                "Give each a topic in the router: block (docs.search: {orchestrator: Search, topic: docs.search.in}) "
+                "or in routing.table, or set router.messaging: off to call the orchestrators in this process.")
+        if (routes or default is not None) and not self.message_bus:
+            raise RuntimeError(f"[{self.layer}] router.messaging is on but no message_bus was given: the routes "
+                               "publish to topics. Pass message_bus= (K9EventBus or MessageFactory.create(config)), "
+                               "or set router.messaging: off.")
+
     def check_routes(self) -> None:
         """Start-up check (call it once the orchestrators are registered): with messaging off, every
         route's orchestrator must be registered, and none may need the message bus (a HIL orchestrator
-        publishes review requests over it). Raises instead of failing on the first event."""
+        publishes review requests over it). With messaging on, runs ``check_messaging()`` (every route has a
+        topic, a bus is given). Raises instead of failing on the first event. 1.39.0: K9EventRouter also runs
+        it once, on its first ``route()``, for an application that does not call it."""
+        self._routes_checked = True
         if self.messaging_enabled():
+            self.check_messaging()
             return
         from k9_aif_abb.k9_core.orchestration.base_hil_orchestrator import BaseHILOrchestrator
         settings = self.router_settings()
@@ -261,10 +310,10 @@ class BaseRouter(ABC):
         event_type = payload.get("event_type", "")
         route = self.resolve_route(event_type)
         if self.messaging_enabled():
-            topic = route.get("topic")
+            topic = self.topic_for(event_type)        # 1.39.0: router.yaml, then routing.table, then default
             if not topic:
                 raise LookupError(f"[{self.layer}] router.messaging is on but the route for "
-                                  f"{event_type!r} names no topic")
+                                  f"{event_type!r} names no topic (router: block or routing.table)")
             if not self.message_bus:
                 raise RuntimeError(f"[{self.layer}] router.messaging is on but no message_bus was given")
             if hasattr(self.message_bus, "publish_to"):

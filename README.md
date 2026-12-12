@@ -53,6 +53,7 @@ pytest k9_aif_abb/tests/
 | Learn it step by step, and get certified | [K9X Certification](https://certification.k9x.ai): modules and exam |
 | Working code | [examples/](https://github.com/k9aif/k9-aif-framework/tree/main/examples) and [k9-aif-examples](https://github.com/k9aif/examples) |
 | Full detail for building on it | [Developer Guide](https://github.com/k9aif/k9-aif-framework/blob/main/docs/developers/Developer-guide.md) (also on [k9x.ai](https://k9x.ai/developer_guide.html) and as a [PDF](https://k9x.ai/assets/Developer-guide.pdf)) |
+| Configure routing: which orchestrator handles each event, with Kafka or in one process | [Developer Guide 7.3](https://github.com/k9aif/k9-aif-framework/blob/main/docs/developers/Developer-guide.md#73-configuring-routing) |
 | See what already exists before building | [CAPABILITIES.md](https://github.com/k9aif/k9-aif-framework/blob/main/CAPABILITIES.md): every ABB, its implementations, its factory |
 | Step-by-step recipes | [SKILLS.md](https://github.com/k9aif/k9-aif-framework/blob/main/SKILLS.md) |
 | Work with Claude Code or another coding assistant | [CLAUDE.md](https://github.com/k9aif/k9-aif-framework/blob/main/CLAUDE.md) (rules and gotchas), with SKILLS.md and CAPABILITIES.md |
