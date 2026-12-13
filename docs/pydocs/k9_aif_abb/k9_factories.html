@@ -177,7 +177,7 @@ while preserving strict separation between ABB contracts and SBB implementations
 </span><span id="L-2"><a href="#L-2"><span class="linenos">  2</span></a><span class="c1"># Copyright 2026 Ravi Natarajan</span>
 </span><span id="L-3"><a href="#L-3"><span class="linenos">  3</span></a><span class="c1"># K9-AIF Framework</span>
 </span><span id="L-4"><a href="#L-4"><span class="linenos">  4</span></a>
-</span><span id="L-5"><a href="#L-5"><span class="linenos">  5</span></a><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="L-5"><a href="#L-5"><span class="linenos">  5</span></a><span class="sd">"""</span>
 </span><span id="L-6"><a href="#L-6"><span class="linenos">  6</span></a><span class="sd">K9-AIF Factories Package</span>
 </span><span id="L-7"><a href="#L-7"><span class="linenos">  7</span></a>
 </span><span id="L-8"><a href="#L-8"><span class="linenos">  8</span></a><span class="sd">The `k9_factories` package provides factory components responsible for</span>
@@ -237,11 +237,11 @@ while preserving strict separation between ABB contracts and SBB implementations
 </span><span id="L-62"><a href="#L-62"><span class="linenos"> 62</span></a>
 </span><span id="L-63"><a href="#L-63"><span class="linenos"> 63</span></a><span class="sd">    # Example configuration</span>
 </span><span id="L-64"><a href="#L-64"><span class="linenos"> 64</span></a><span class="sd">    config = {</span>
-</span><span id="L-65"><a href="#L-65"><span class="linenos"> 65</span></a><span class="sd">        &quot;persistence&quot;: {</span>
-</span><span id="L-66"><a href="#L-66"><span class="linenos"> 66</span></a><span class="sd">            &quot;backend&quot;: &quot;sqlite&quot;</span>
+</span><span id="L-65"><a href="#L-65"><span class="linenos"> 65</span></a><span class="sd">        "persistence": {</span>
+</span><span id="L-66"><a href="#L-66"><span class="linenos"> 66</span></a><span class="sd">            "backend": "sqlite"</span>
 </span><span id="L-67"><a href="#L-67"><span class="linenos"> 67</span></a><span class="sd">        },</span>
-</span><span id="L-68"><a href="#L-68"><span class="linenos"> 68</span></a><span class="sd">        &quot;router&quot;: {</span>
-</span><span id="L-69"><a href="#L-69"><span class="linenos"> 69</span></a><span class="sd">            &quot;type&quot;: &quot;default&quot;</span>
+</span><span id="L-68"><a href="#L-68"><span class="linenos"> 68</span></a><span class="sd">        "router": {</span>
+</span><span id="L-69"><a href="#L-69"><span class="linenos"> 69</span></a><span class="sd">            "type": "default"</span>
 </span><span id="L-70"><a href="#L-70"><span class="linenos"> 70</span></a><span class="sd">        }</span>
 </span><span id="L-71"><a href="#L-71"><span class="linenos"> 71</span></a><span class="sd">    }</span>
 </span><span id="L-72"><a href="#L-72"><span class="linenos"> 72</span></a>
@@ -252,7 +252,7 @@ while preserving strict separation between ABB contracts and SBB implementations
 </span><span id="L-77"><a href="#L-77"><span class="linenos"> 77</span></a><span class="sd">    router = RouterFactory.create(config)</span>
 </span><span id="L-78"><a href="#L-78"><span class="linenos"> 78</span></a>
 </span><span id="L-79"><a href="#L-79"><span class="linenos"> 79</span></a><span class="sd">    # Use components</span>
-</span><span id="L-80"><a href="#L-80"><span class="linenos"> 80</span></a><span class="sd">    route = router.route({&quot;input&quot;: &quot;sample payload&quot;})</span>
+</span><span id="L-80"><a href="#L-80"><span class="linenos"> 80</span></a><span class="sd">    route = router.route({"input": "sample payload"})</span>
 </span><span id="L-81"><a href="#L-81"><span class="linenos"> 81</span></a>
 </span><span id="L-82"><a href="#L-82"><span class="linenos"> 82</span></a>
 </span><span id="L-83"><a href="#L-83"><span class="linenos"> 83</span></a><span class="sd">## Architectural Note</span>
@@ -260,16 +260,16 @@ while preserving strict separation between ABB contracts and SBB implementations
 </span><span id="L-85"><a href="#L-85"><span class="linenos"> 85</span></a><span class="sd">Factories are primarily consumed by SBB components (agents, orchestrators,</span>
 </span><span id="L-86"><a href="#L-86"><span class="linenos"> 86</span></a><span class="sd">retrievers) rather than directly by end users. They enable runtime flexibility</span>
 </span><span id="L-87"><a href="#L-87"><span class="linenos"> 87</span></a><span class="sd">while preserving strict separation between ABB contracts and SBB implementations.</span>
-</span><span id="L-88"><a href="#L-88"><span class="linenos"> 88</span></a><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="L-88"><a href="#L-88"><span class="linenos"> 88</span></a><span class="sd">"""</span>
 </span><span id="L-89"><a href="#L-89"><span class="linenos"> 89</span></a>
 </span><span id="L-90"><a href="#L-90"><span class="linenos"> 90</span></a><span class="k">def</span><span class="w"> </span><span class="nf">reset_all</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="L-91"><a href="#L-91"><span class="linenos"> 91</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Forget every configured object the factories hold for this process.</span>
+</span><span id="L-91"><a href="#L-91"><span class="linenos"> 91</span></a><span class="w">    </span><span class="sd">"""Forget every configured object the factories hold for this process.</span>
 </span><span id="L-92"><a href="#L-92"><span class="linenos"> 92</span></a>
 </span><span id="L-93"><a href="#L-93"><span class="linenos"> 93</span></a><span class="sd">    The model factory, model router, message bus and orchestrator singletons keep one</span>
 </span><span id="L-94"><a href="#L-94"><span class="linenos"> 94</span></a><span class="sd">    configuration per process (K9-AIF runs one application per process), and refuse a</span>
 </span><span id="L-95"><a href="#L-95"><span class="linenos"> 95</span></a><span class="sd">    second, different one. Tests that use several configurations in one run call this</span>
 </span><span id="L-96"><a href="#L-96"><span class="linenos"> 96</span></a><span class="sd">    between them. Registrations (name -&gt; class) are kept.</span>
-</span><span id="L-97"><a href="#L-97"><span class="linenos"> 97</span></a><span class="sd">    &quot;&quot;&quot;</span>
+</span><span id="L-97"><a href="#L-97"><span class="linenos"> 97</span></a><span class="sd">    """</span>
 </span><span id="L-98"><a href="#L-98"><span class="linenos"> 98</span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_factories.llm_factory</span><span class="w"> </span><span class="kn">import</span> <span class="n">LLMFactory</span>
 </span><span id="L-99"><a href="#L-99"><span class="linenos"> 99</span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_factories.message_factory</span><span class="w"> </span><span class="kn">import</span> <span class="n">MessageFactory</span>
 </span><span id="L-100"><a href="#L-100"><span class="linenos">100</span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_factories.model_router_factory</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelRouterFactory</span>
@@ -284,7 +284,7 @@ while preserving strict separation between ABB contracts and SBB implementations
 </span><span id="L-109"><a href="#L-109"><span class="linenos">109</span></a>    <span class="n">CredentialBrokerFactory</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>   <span class="c1"># on_behalf_of (1.36.0)</span>
 </span><span id="L-110"><a href="#L-110"><span class="linenos">110</span></a>
 </span><span id="L-111"><a href="#L-111"><span class="linenos">111</span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_governance.guardian_governance</span><span class="w"> </span><span class="kn">import</span> <span class="n">clear_safe_cache</span>
-</span><span id="L-112"><a href="#L-112"><span class="linenos">112</span></a>    <span class="n">clear_safe_cache</span><span class="p">()</span>          <span class="c1"># Guardian&#39;s process-wide cache of chunks judged SAFE (1.34.0)</span>
+</span><span id="L-112"><a href="#L-112"><span class="linenos">112</span></a>    <span class="n">clear_safe_cache</span><span class="p">()</span>          <span class="c1"># Guardian's process-wide cache of chunks judged SAFE (1.34.0)</span>
 </span></pre></div>
 
 
@@ -301,13 +301,13 @@ while preserving strict separation between ABB contracts and SBB implementations
     </div>
     <a class="headerlink" href="#reset_all"></a>
             <div class="pdoc-code codehilite"><pre><span></span><span id="reset_all-91"><a href="#reset_all-91"><span class="linenos"> 91</span></a><span class="k">def</span><span class="w"> </span><span class="nf">reset_all</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="reset_all-92"><a href="#reset_all-92"><span class="linenos"> 92</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Forget every configured object the factories hold for this process.</span>
+</span><span id="reset_all-92"><a href="#reset_all-92"><span class="linenos"> 92</span></a><span class="w">    </span><span class="sd">"""Forget every configured object the factories hold for this process.</span>
 </span><span id="reset_all-93"><a href="#reset_all-93"><span class="linenos"> 93</span></a>
 </span><span id="reset_all-94"><a href="#reset_all-94"><span class="linenos"> 94</span></a><span class="sd">    The model factory, model router, message bus and orchestrator singletons keep one</span>
 </span><span id="reset_all-95"><a href="#reset_all-95"><span class="linenos"> 95</span></a><span class="sd">    configuration per process (K9-AIF runs one application per process), and refuse a</span>
 </span><span id="reset_all-96"><a href="#reset_all-96"><span class="linenos"> 96</span></a><span class="sd">    second, different one. Tests that use several configurations in one run call this</span>
 </span><span id="reset_all-97"><a href="#reset_all-97"><span class="linenos"> 97</span></a><span class="sd">    between them. Registrations (name -&gt; class) are kept.</span>
-</span><span id="reset_all-98"><a href="#reset_all-98"><span class="linenos"> 98</span></a><span class="sd">    &quot;&quot;&quot;</span>
+</span><span id="reset_all-98"><a href="#reset_all-98"><span class="linenos"> 98</span></a><span class="sd">    """</span>
 </span><span id="reset_all-99"><a href="#reset_all-99"><span class="linenos"> 99</span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_factories.llm_factory</span><span class="w"> </span><span class="kn">import</span> <span class="n">LLMFactory</span>
 </span><span id="reset_all-100"><a href="#reset_all-100"><span class="linenos">100</span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_factories.message_factory</span><span class="w"> </span><span class="kn">import</span> <span class="n">MessageFactory</span>
 </span><span id="reset_all-101"><a href="#reset_all-101"><span class="linenos">101</span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_factories.model_router_factory</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelRouterFactory</span>
@@ -322,7 +322,7 @@ while preserving strict separation between ABB contracts and SBB implementations
 </span><span id="reset_all-110"><a href="#reset_all-110"><span class="linenos">110</span></a>    <span class="n">CredentialBrokerFactory</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>   <span class="c1"># on_behalf_of (1.36.0)</span>
 </span><span id="reset_all-111"><a href="#reset_all-111"><span class="linenos">111</span></a>
 </span><span id="reset_all-112"><a href="#reset_all-112"><span class="linenos">112</span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_governance.guardian_governance</span><span class="w"> </span><span class="kn">import</span> <span class="n">clear_safe_cache</span>
-</span><span id="reset_all-113"><a href="#reset_all-113"><span class="linenos">113</span></a>    <span class="n">clear_safe_cache</span><span class="p">()</span>          <span class="c1"># Guardian&#39;s process-wide cache of chunks judged SAFE (1.34.0)</span>
+</span><span id="reset_all-113"><a href="#reset_all-113"><span class="linenos">113</span></a>    <span class="n">clear_safe_cache</span><span class="p">()</span>          <span class="c1"># Guardian's process-wide cache of chunks judged SAFE (1.34.0)</span>
 </span></pre></div>
 
 

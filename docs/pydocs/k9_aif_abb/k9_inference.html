@@ -130,7 +130,7 @@ and supports pluggable integration with multiple model providers.</p>
 </span><span id="L-2"><a href="#L-2"><span class="linenos"> 2</span></a><span class="c1"># Copyright 2026 Ravi Natarajan</span>
 </span><span id="L-3"><a href="#L-3"><span class="linenos"> 3</span></a><span class="c1"># K9-AIF Framework</span>
 </span><span id="L-4"><a href="#L-4"><span class="linenos"> 4</span></a>
-</span><span id="L-5"><a href="#L-5"><span class="linenos"> 5</span></a><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="L-5"><a href="#L-5"><span class="linenos"> 5</span></a><span class="sd">"""</span>
 </span><span id="L-6"><a href="#L-6"><span class="linenos"> 6</span></a><span class="sd">K9-AIF Inference Package</span>
 </span><span id="L-7"><a href="#L-7"><span class="linenos"> 7</span></a>
 </span><span id="L-8"><a href="#L-8"><span class="linenos"> 8</span></a><span class="sd">The `k9_inference` package provides inference-related components within</span>
@@ -173,13 +173,13 @@ and supports pluggable integration with multiple model providers.</p>
 </span><span id="L-45"><a href="#L-45"><span class="linenos">45</span></a><span class="sd">from k9_aif_abb.k9_factories.model_router_factory import ModelRouterFactory</span>
 </span><span id="L-46"><a href="#L-46"><span class="linenos">46</span></a>
 </span><span id="L-47"><a href="#L-47"><span class="linenos">47</span></a><span class="sd">config = {</span>
-</span><span id="L-48"><a href="#L-48"><span class="linenos">48</span></a><span class="sd">    &quot;model_router&quot;: {</span>
-</span><span id="L-49"><a href="#L-49"><span class="linenos">49</span></a><span class="sd">        &quot;type&quot;: &quot;default&quot;</span>
+</span><span id="L-48"><a href="#L-48"><span class="linenos">48</span></a><span class="sd">    "model_router": {</span>
+</span><span id="L-49"><a href="#L-49"><span class="linenos">49</span></a><span class="sd">        "type": "default"</span>
 </span><span id="L-50"><a href="#L-50"><span class="linenos">50</span></a><span class="sd">    },</span>
-</span><span id="L-51"><a href="#L-51"><span class="linenos">51</span></a><span class="sd">    &quot;models&quot;: {</span>
-</span><span id="L-52"><a href="#L-52"><span class="linenos">52</span></a><span class="sd">        &quot;general&quot;: {</span>
-</span><span id="L-53"><a href="#L-53"><span class="linenos">53</span></a><span class="sd">            &quot;provider&quot;: &quot;ollama&quot;,</span>
-</span><span id="L-54"><a href="#L-54"><span class="linenos">54</span></a><span class="sd">            &quot;model&quot;: &quot;llama3.2:1b&quot;</span>
+</span><span id="L-51"><a href="#L-51"><span class="linenos">51</span></a><span class="sd">    "models": {</span>
+</span><span id="L-52"><a href="#L-52"><span class="linenos">52</span></a><span class="sd">        "general": {</span>
+</span><span id="L-53"><a href="#L-53"><span class="linenos">53</span></a><span class="sd">            "provider": "ollama",</span>
+</span><span id="L-54"><a href="#L-54"><span class="linenos">54</span></a><span class="sd">            "model": "llama3.2:1b"</span>
 </span><span id="L-55"><a href="#L-55"><span class="linenos">55</span></a><span class="sd">        }</span>
 </span><span id="L-56"><a href="#L-56"><span class="linenos">56</span></a><span class="sd">    }</span>
 </span><span id="L-57"><a href="#L-57"><span class="linenos">57</span></a><span class="sd">}</span>
@@ -187,14 +187,14 @@ and supports pluggable integration with multiple model providers.</p>
 </span><span id="L-59"><a href="#L-59"><span class="linenos">59</span></a><span class="sd">router = ModelRouterFactory.create(config)</span>
 </span><span id="L-60"><a href="#L-60"><span class="linenos">60</span></a>
 </span><span id="L-61"><a href="#L-61"><span class="linenos">61</span></a><span class="sd">response = router.route({</span>
-</span><span id="L-62"><a href="#L-62"><span class="linenos">62</span></a><span class="sd">    &quot;task&quot;: &quot;general&quot;,</span>
-</span><span id="L-63"><a href="#L-63"><span class="linenos">63</span></a><span class="sd">    &quot;prompt&quot;: &quot;Explain K9-AIF in one sentence&quot;</span>
+</span><span id="L-62"><a href="#L-62"><span class="linenos">62</span></a><span class="sd">    "task": "general",</span>
+</span><span id="L-63"><a href="#L-63"><span class="linenos">63</span></a><span class="sd">    "prompt": "Explain K9-AIF in one sentence"</span>
 </span><span id="L-64"><a href="#L-64"><span class="linenos">64</span></a><span class="sd">})</span>
 </span><span id="L-65"><a href="#L-65"><span class="linenos">65</span></a>
 </span><span id="L-66"><a href="#L-66"><span class="linenos">66</span></a><span class="sd">print(response)</span>
 </span><span id="L-67"><a href="#L-67"><span class="linenos">67</span></a>
 </span><span id="L-68"><a href="#L-68"><span class="linenos">68</span></a>
-</span><span id="L-69"><a href="#L-69"><span class="linenos">69</span></a><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="L-69"><a href="#L-69"><span class="linenos">69</span></a><span class="sd">"""</span>
 </span></pre></div>
 
 

@@ -114,7 +114,7 @@ sync agent into worker threads and parallel squads.</p>
                         <div class="pdoc-code codehilite"><pre><span></span><span id="L-1"><a href="#L-1"><span class="linenos"> 1</span></a><span class="c1"># SPDX-License-Identifier: Apache-2.0</span>
 </span><span id="L-2"><a href="#L-2"><span class="linenos"> 2</span></a><span class="c1"># Copyright 2026 Ravi Natarajan</span>
 </span><span id="L-3"><a href="#L-3"><span class="linenos"> 3</span></a><span class="c1"># K9-AIF Framework</span>
-</span><span id="L-4"><a href="#L-4"><span class="linenos"> 4</span></a><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="L-4"><a href="#L-4"><span class="linenos"> 4</span></a><span class="sd">"""</span>
 </span><span id="L-5"><a href="#L-5"><span class="linenos"> 5</span></a><span class="sd">Who the current call acts for, and which agent is making it (1.36.0).</span>
 </span><span id="L-6"><a href="#L-6"><span class="linenos"> 6</span></a>
 </span><span id="L-7"><a href="#L-7"><span class="linenos"> 7</span></a><span class="sd">- ``ACTIVE_CALLER``: the verified caller of the flow this code runs in. Set by</span>
@@ -122,12 +122,12 @@ sync agent into worker threads and parallel squads.</p>
 </span><span id="L-9"><a href="#L-9"><span class="linenos"> 9</span></a><span class="sd">  when ``security.on_behalf_of.enabled``. Never set from self-declared payload</span>
 </span><span id="L-10"><a href="#L-10"><span class="linenos">10</span></a><span class="sd">  fields.</span>
 </span><span id="L-11"><a href="#L-11"><span class="linenos">11</span></a><span class="sd">- ``ACTIVE_AGENT``: the agent whose governed ``execute()`` this code runs in.</span>
-</span><span id="L-12"><a href="#L-12"><span class="linenos">12</span></a><span class="sd">  Set by the ``BaseAgent`` wrapper. Used for the audit record (&quot;agent X, acting</span>
-</span><span id="L-13"><a href="#L-13"><span class="linenos">13</span></a><span class="sd">  for John, called the AP MCP server&quot;).</span>
+</span><span id="L-12"><a href="#L-12"><span class="linenos">12</span></a><span class="sd">  Set by the ``BaseAgent`` wrapper. Used for the audit record ("agent X, acting</span>
+</span><span id="L-13"><a href="#L-13"><span class="linenos">13</span></a><span class="sd">  for John, called the AP MCP server").</span>
 </span><span id="L-14"><a href="#L-14"><span class="linenos">14</span></a>
-</span><span id="L-15"><a href="#L-15"><span class="linenos">15</span></a><span class="sd">Thread bridges in the framework copy the caller&#39;s context, so both follow a</span>
+</span><span id="L-15"><a href="#L-15"><span class="linenos">15</span></a><span class="sd">Thread bridges in the framework copy the caller's context, so both follow a</span>
 </span><span id="L-16"><a href="#L-16"><span class="linenos">16</span></a><span class="sd">sync agent into worker threads and parallel squads.</span>
-</span><span id="L-17"><a href="#L-17"><span class="linenos">17</span></a><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="L-17"><a href="#L-17"><span class="linenos">17</span></a><span class="sd">"""</span>
 </span><span id="L-18"><a href="#L-18"><span class="linenos">18</span></a>
 </span><span id="L-19"><a href="#L-19"><span class="linenos">19</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 </span><span id="L-20"><a href="#L-20"><span class="linenos">20</span></a>
@@ -136,17 +136,17 @@ sync agent into worker threads and parallel squads.</p>
 </span><span id="L-23"><a href="#L-23"><span class="linenos">23</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
 </span><span id="L-24"><a href="#L-24"><span class="linenos">24</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span>
 </span><span id="L-25"><a href="#L-25"><span class="linenos">25</span></a>
-</span><span id="L-26"><a href="#L-26"><span class="linenos">26</span></a><span class="n">ACTIVE_CALLER</span><span class="p">:</span> <span class="n">contextvars</span><span class="o">.</span><span class="n">ContextVar</span> <span class="o">=</span> <span class="n">contextvars</span><span class="o">.</span><span class="n">ContextVar</span><span class="p">(</span><span class="s2">&quot;k9_active_caller&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-</span><span id="L-27"><a href="#L-27"><span class="linenos">27</span></a><span class="n">ACTIVE_AGENT</span><span class="p">:</span> <span class="n">contextvars</span><span class="o">.</span><span class="n">ContextVar</span> <span class="o">=</span> <span class="n">contextvars</span><span class="o">.</span><span class="n">ContextVar</span><span class="p">(</span><span class="s2">&quot;k9_active_agent&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</span><span id="L-26"><a href="#L-26"><span class="linenos">26</span></a><span class="n">ACTIVE_CALLER</span><span class="p">:</span> <span class="n">contextvars</span><span class="o">.</span><span class="n">ContextVar</span> <span class="o">=</span> <span class="n">contextvars</span><span class="o">.</span><span class="n">ContextVar</span><span class="p">(</span><span class="s2">"k9_active_caller"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</span><span id="L-27"><a href="#L-27"><span class="linenos">27</span></a><span class="n">ACTIVE_AGENT</span><span class="p">:</span> <span class="n">contextvars</span><span class="o">.</span><span class="n">ContextVar</span> <span class="o">=</span> <span class="n">contextvars</span><span class="o">.</span><span class="n">ContextVar</span><span class="p">(</span><span class="s2">"k9_active_agent"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </span><span id="L-28"><a href="#L-28"><span class="linenos">28</span></a>
 </span><span id="L-29"><a href="#L-29"><span class="linenos">29</span></a>
 </span><span id="L-30"><a href="#L-30"><span class="linenos">30</span></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </span><span id="L-31"><a href="#L-31"><span class="linenos">31</span></a><span class="k">class</span><span class="w"> </span><span class="nc">CallerContext</span><span class="p">:</span>
-</span><span id="L-32"><a href="#L-32"><span class="linenos">32</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;The verified person (or service) a flow acts for.</span>
+</span><span id="L-32"><a href="#L-32"><span class="linenos">32</span></a><span class="w">    </span><span class="sd">"""The verified person (or service) a flow acts for.</span>
 </span><span id="L-33"><a href="#L-33"><span class="linenos">33</span></a>
-</span><span id="L-34"><a href="#L-34"><span class="linenos">34</span></a><span class="sd">    ``subject_token_ref`` points at the caller&#39;s own token in the subject token</span>
+</span><span id="L-34"><a href="#L-34"><span class="linenos">34</span></a><span class="sd">    ``subject_token_ref`` points at the caller's own token in the subject token</span>
 </span><span id="L-35"><a href="#L-35"><span class="linenos">35</span></a><span class="sd">    store; None when the caller was authenticated without a bearer token (an</span>
-</span><span id="L-36"><a href="#L-36"><span class="linenos">36</span></a><span class="sd">    API key), in which case nothing can be exchanged for them.&quot;&quot;&quot;</span>
+</span><span id="L-36"><a href="#L-36"><span class="linenos">36</span></a><span class="sd">    API key), in which case nothing can be exchanged for them."""</span>
 </span><span id="L-37"><a href="#L-37"><span class="linenos">37</span></a>    <span class="n">principal_id</span><span class="p">:</span> <span class="nb">str</span>
 </span><span id="L-38"><a href="#L-38"><span class="linenos">38</span></a>    <span class="n">principal_type</span><span class="p">:</span> <span class="nb">str</span>
 </span><span id="L-39"><a href="#L-39"><span class="linenos">39</span></a>    <span class="n">roles</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
@@ -221,11 +221,11 @@ sync agent into worker threads and parallel squads.</p>
     <a class="headerlink" href="#CallerContext"></a>
             <div class="pdoc-code codehilite"><pre><span></span><span id="CallerContext-31"><a href="#CallerContext-31"><span class="linenos">31</span></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </span><span id="CallerContext-32"><a href="#CallerContext-32"><span class="linenos">32</span></a><span class="k">class</span><span class="w"> </span><span class="nc">CallerContext</span><span class="p">:</span>
-</span><span id="CallerContext-33"><a href="#CallerContext-33"><span class="linenos">33</span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;The verified person (or service) a flow acts for.</span>
+</span><span id="CallerContext-33"><a href="#CallerContext-33"><span class="linenos">33</span></a><span class="w">    </span><span class="sd">"""The verified person (or service) a flow acts for.</span>
 </span><span id="CallerContext-34"><a href="#CallerContext-34"><span class="linenos">34</span></a>
-</span><span id="CallerContext-35"><a href="#CallerContext-35"><span class="linenos">35</span></a><span class="sd">    ``subject_token_ref`` points at the caller&#39;s own token in the subject token</span>
+</span><span id="CallerContext-35"><a href="#CallerContext-35"><span class="linenos">35</span></a><span class="sd">    ``subject_token_ref`` points at the caller's own token in the subject token</span>
 </span><span id="CallerContext-36"><a href="#CallerContext-36"><span class="linenos">36</span></a><span class="sd">    store; None when the caller was authenticated without a bearer token (an</span>
-</span><span id="CallerContext-37"><a href="#CallerContext-37"><span class="linenos">37</span></a><span class="sd">    API key), in which case nothing can be exchanged for them.&quot;&quot;&quot;</span>
+</span><span id="CallerContext-37"><a href="#CallerContext-37"><span class="linenos">37</span></a><span class="sd">    API key), in which case nothing can be exchanged for them."""</span>
 </span><span id="CallerContext-38"><a href="#CallerContext-38"><span class="linenos">38</span></a>    <span class="n">principal_id</span><span class="p">:</span> <span class="nb">str</span>
 </span><span id="CallerContext-39"><a href="#CallerContext-39"><span class="linenos">39</span></a>    <span class="n">principal_type</span><span class="p">:</span> <span class="nb">str</span>
 </span><span id="CallerContext-40"><a href="#CallerContext-40"><span class="linenos">40</span></a>    <span class="n">roles</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
