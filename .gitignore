@@ -6,6 +6,7 @@ runtime/
 .env
 *.egg-info/
 .venv/
+.venv-docs/
 .chroma/
 
 k9_projects/
