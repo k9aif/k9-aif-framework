@@ -774,7 +774,7 @@ Shield alone and is blocked with `text_normalize` on (`tests/test_filters_1_32.p
   deliverable (a formatter agent; a planned `deliver` filter will call one).
 - Design: `docs/roadmap/k9x-filters-design.md`. Recipe: `SKILLS.md` Skill 17.
 
-## Trace events and K9X Signals sinks (planned 1.40.0)
+## Trace events and K9X Signals sinks (1.40.0)
 
 **Property:** an application can attach any number of receivers to the trace bus without displacing the one it
 has, and an attached sink can rebuild what a request did, Router to Agent, how each layer ended and when it went

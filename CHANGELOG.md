@@ -4,10 +4,10 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
-## [Unreleased]
+## [1.40.0] — 2026-12-23
 
 ### Added
-- **Trace sinks, Lifecycle and HIL trace events (planned 1.40.0, step 1 and 2 of K9X Signals).** The trace bus
+- **Trace sinks, Lifecycle and HIL trace events (step 1 and 2 of K9X Signals).** The trace bus
   held one callback, so an application's UI feed and a store could not both receive events, and nothing recorded
   which routers, orchestrators, squads and agents ran or when a flow went to a person.
   - `add_trace_sink(fn, name)` / `remove_trace_sink(name)` / `trace_sinks()` / `clear_trace_sinks()`: any number
@@ -25,7 +25,7 @@ All notable changes to K9-AIF are documented here.
   - `BaseRouter.route()` now opens the trace scope from the payload's `trace_id` / `correlation_id` / `job_id`, so
     events emitted while routing carry the request's id; `handle_requires_hil()` and the HIL resume do the same.
   - No config switch for event types, by design. Tests: `tests/test_trace_sinks_1_40.py`. Developer Guide 15.4.
-- **`BaseSignalSink` ABB and K9X Signals sinks (planned 1.40.0, step 3).** Events are recorded with one config
+- **`BaseSignalSink` ABB and K9X Signals sinks (step 3 of K9X Signals).** Events are recorded with one config
   block and no code: `signals: {enabled, app, sink, capture}`, attached by `BaseRouter` and `BaseOrchestrator`
   through `SignalSinkFactory` (one configuration per process).
   - OOB: `JsonlSignalSink`, `KafkaSignalSink` (topic `k9x.signals.<app>`, `K9EventBus`), `OTelSignalSink`

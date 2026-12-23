@@ -21,13 +21,15 @@ It gives every request one path (Router → Orchestrator → Squad → Agent) an
 - **Bring existing agents.** CrewAI crews, LangGraph graphs, Claude Agent SDK and OpenAI Agents SDK agents run under
   K9-AIF governance through orchestrator adapters.
 
-## What's new in 1.39
+## What's new in 1.40
 
-**Router routing checked before the first request.** With `router.messaging: on` an event's topic comes from its
-route in `router.yaml` first, then `routing.table`; a route with no topic, or no message bus, stops the Router at
-start-up instead of on the first event. `k9aif inspect` rule K9-RTR-001 finds the same mistake in the YAML before
-the application runs. New in the Developer Guide: 7.3, Configuring Routing (one process with `messaging: off`, or
-Kafka with `messaging: on`).
+**Record what every request did, with one config block.** `signals: {enabled: true, app: my-app, sink: kafka}`
+records each request's path (Router → Orchestrator → Squad → Agent: start, end, or how it failed: an error, a
+governance block, a person needed), its model calls, governance decisions and human reviews (raised, decided, how
+long it waited), all under one trace id. Sinks: Kafka (`k9x.signals.<app>`), OpenTelemetry spans with the GenAI
+attributes, or a JSON-lines file; your own extends `BaseSignalSink`. Recording never slows a request, keeps no
+prompt or answer text, and an existing `register_trace_callback` sees the same events as before; several sinks
+can now be attached (`add_trace_sink`). Developer Guide 15.4.
 Full history: [CHANGELOG](https://github.com/k9aif/k9-aif-framework/blob/main/CHANGELOG.md).
 
 ## Install
