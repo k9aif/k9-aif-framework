@@ -25,6 +25,11 @@ def _fresh_factories():
     """Each test starts with no configured factories: they keep one configuration per process
     and refuse a different one, so one test's configuration must not leak into the next."""
     from k9_aif_abb.k9_factories import reset_all
+    from k9_aif_abb.k9_utils.trace_events import clear_trace_sinks, set_trace_app
     reset_all()
+    clear_trace_sinks()          # trace sinks are per process too (1.40.0)
+    set_trace_app(None)
     yield
     reset_all()
+    clear_trace_sinks()
+    set_trace_app(None)

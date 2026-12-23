@@ -55,12 +55,30 @@ Extend and override ``route()`` for custom routing logic::
 import asyncio
 import logging
 import re
+from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
 from k9_aif_abb.k9_core.messaging.delivery import PermanentMessageError
 from k9_aif_abb.k9_core.router.base_router import BaseRouter
+from k9_aif_abb.k9_utils.trace_events import emit_hil_event, trace_id_from, trace_scope
 
 log = logging.getLogger(__name__)
+
+
+def _wait_ms(pending: Dict[str, Any]) -> Optional[int]:
+    """Milliseconds from the HIL request being recorded (hil_pending.created_at, stored as naive UTC)
+    to now, or None if the row has no usable time."""
+    created = pending.get("created_at")
+    if isinstance(created, str):
+        try:
+            created = datetime.fromisoformat(created)
+        except ValueError:
+            return None
+    if not isinstance(created, datetime):
+        return None
+    if created.tzinfo is None:
+        created = created.replace(tzinfo=timezone.utc)
+    return max(int((datetime.now(timezone.utc) - created).total_seconds() * 1000), 0)
 
 
 class K9EventRouter(BaseRouter):
@@ -231,11 +249,19 @@ class K9EventRouter(BaseRouter):
         resumed_payload = {**(pending.get("payload") or {}), "hil_decision": decision}
         log.info("[%s] HIL reply correlation_id=%s resolved -> re-routing event_type=%r",
                  self.layer, correlation_id, resumed_payload.get("event_type"))
-        try:
-            self.route(resumed_payload)
-        except Exception:
-            self.state_store.release_hil_resume(correlation_id)
-            raise
+        with trace_scope(trace_id_from(pending.get("payload"))):   # the run's id, as when it paused
+            # Trace event (1.40.0): the person's decision, never their comment (content)
+            emit_hil_event(
+                "resumed", correlation_id,
+                decision=decision.get("action") or decision.get("decision") or decision.get("status"),
+                actor=decision.get("actor"), actor_role=decision.get("actor_role"),
+                task_id=decision.get("task_id"), wait_ms=_wait_ms(pending),
+            )
+            try:
+                self.route(resumed_payload)
+            except Exception:
+                self.state_store.release_hil_resume(correlation_id)
+                raise
         self.state_store.finish_hil_resume(correlation_id)
 
     async def _on_hil_reply(self, message: Dict[str, Any]) -> None:

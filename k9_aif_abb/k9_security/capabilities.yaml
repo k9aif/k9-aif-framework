@@ -462,11 +462,11 @@ capabilities:
     kind: component
     component: k9_aif_abb.k9_utils.trace_events.trace_scope
     stage: all
-    mechanism: every trace event (LLMCall, ShieldChain, Guardian, ToolResultScreen, ZeroTrust, Origin, LiveContext, ModelIntegrity, EventGate) emitted during an orchestrator's execute_squads() or an orchestration adapter's execute_flow() carries one trace_id, taken from the payload's trace_id / correlation_id / job_id so the path continues across processes; parallel squads share it (1.18.6)
+    mechanism: every trace event (LLMCall, ShieldChain, Guardian, ToolResultScreen, ZeroTrust, Origin, LiveContext, ModelIntegrity, EventGate, Lifecycle, HIL) emitted during a Router's route(), an orchestrator's execute_squads() or an orchestration adapter's execute_flow() carries one trace_id, taken from the payload's trace_id / correlation_id / job_id so the path continues across processes; parallel squads share it (1.18.6; route() and HIL raise/resume 1.40.0). Lifecycle (start / end / error per router, orchestrator, squad and agent run, with how it ended, failure, blocked or hil) and HIL (raised, resumed with the decision and wait) events go to named sinks (1.40.0)
     enabled_by_default: true
     covers: {ASI10: partial}
     summary: One request's inputs, model calls, checks, tool results and decisions can be stitched into a single execution path for audit and incident response.
-    limits: Events reach a sink only if the application registers one (register_trace_callback); correlating events into multi-step attack detection is left to that sink (SIEM). Agents called outside an orchestrator get an id only if the entry point opens a trace_scope.
+    limits: Events reach a receiver only if the application attaches one (register_trace_callback, add_trace_sink); nothing is stored by the framework itself yet; correlating events into multi-step attack detection is left to that sink (SIEM). Agents called outside a Router or orchestrator get an id only if the entry point opens a trace_scope. A request whose payload has no id, routed over messaging, gets one id at the Router and another at the orchestrator. execute_stream() agents emit no Lifecycle events.
 
   - id: hil.requires_hil
     kind: component

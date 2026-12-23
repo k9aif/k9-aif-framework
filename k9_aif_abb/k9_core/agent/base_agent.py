@@ -46,6 +46,7 @@ def _warn_publish_event_deprecated(agent) -> None:
 
 
 from k9_aif_abb.k9_utils.async_bridge import resolve as _resolve_sync  # noqa: E402  (one bridge, 1.31.0)
+from k9_aif_abb.k9_utils.trace_events import traced as _traced  # noqa: E402  (Lifecycle events, 1.40.0)
 from k9_aif_abb.k9_core.filters.base_filter import (  # noqa: E402  (K9X Filters, 1.32.0)
     FilterChain as _FilterChain,
     begin_filters as _begin_filters,
@@ -334,8 +335,15 @@ def _governed_execute(fn, *, pre_post: bool):
                 _ACTIVE_AGENT.reset(agent_token)
                 _GOVERNING.reset(token)
 
+    wrapper = _with_lifecycle(wrapper)
     wrapper._k9_governed = True
     return wrapper
+
+
+# Lifecycle start/end/error trace events (1.40.0) around one governed agent call, governance included,
+# so a block or a person needed shows as the agent's outcome. A call already inside the same agent's
+# call (``super().execute()``) is part of that run and emits nothing.
+_with_lifecycle = _traced("agent", lambda a: getattr(a, "name", None) or type(a).__name__)
 
 
 class BaseAgent(ABC):

@@ -2,6 +2,7 @@
 # Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
 
+import functools
 import inspect
 import logging
 import uuid
@@ -10,6 +11,7 @@ from typing import Any, Dict, Optional
 
 from k9_aif_abb.k9_core.governance.pipeline import NoopGovernance, is_permissive_env, require_governance
 from k9_aif_abb.k9_utils.config_flags import config_flag
+from k9_aif_abb.k9_utils.trace_events import trace_id_from, trace_scope, traced
 
 try:
     from k9_aif_abb.k9_security.zero_trust.context import (
@@ -43,6 +45,33 @@ except ImportError as _zt_import_error:
     ZERO_TRUST_IMPORT_ERROR = repr(_zt_import_error)
 
 
+def _event_type_of(router, payload=None, *args, **kwargs):
+    payload = payload if payload is not None else kwargs.get("payload")
+    return {"event_type": payload.get("event_type")} if isinstance(payload, dict) else {}
+
+
+def _traced_route(fn):
+    """Lifecycle trace events (1.40.0) around a Router's route(), under the request's trace id (taken
+    from the payload's trace_id, correlation_id or job_id, as the orchestrators do), so the Router's
+    events join the rest of the request's path. Lifecycle events are emitted only when a trace sink is
+    attached; the trace scope is always opened."""
+    if getattr(fn, "_k9_traced", False):
+        return fn
+    inner = traced("router", lambda r: r.layer, _event_type_of)(fn)
+    if inspect.iscoroutinefunction(fn):
+        @functools.wraps(fn)
+        async def wrapper(self, *args, **kwargs):
+            with trace_scope(trace_id_from(args[0] if args else kwargs.get("payload"))):
+                return await inner(self, *args, **kwargs)
+    else:
+        @functools.wraps(fn)
+        def wrapper(self, *args, **kwargs):
+            with trace_scope(trace_id_from(args[0] if args else kwargs.get("payload"))):
+                return inner(self, *args, **kwargs)
+    wrapper._k9_traced = True
+    return wrapper
+
+
 class BaseRouter(ABC):
     """
     BaseRouter
@@ -54,9 +83,17 @@ class BaseRouter(ABC):
     - governance pre/post hooks
     - optional Zero Trust execution enforcement
     - optional session management (K9SessionManager)
+
+    Every subclass's ``route()`` emits Lifecycle trace events (1.40.0) when a trace sink is attached.
     """
 
     layer: str = "Router Base"
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        fn = cls.__dict__.get("route")
+        if fn is not None and not getattr(fn, "__isabstractmethod__", False):
+            cls.route = _traced_route(fn)
 
     def __init__(
         self,

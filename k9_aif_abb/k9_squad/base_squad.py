@@ -9,8 +9,13 @@ import time
 from k9_aif_abb.k9_core.orchestration.hil_signal import RequiresHIL
 from k9_aif_abb.k9_utils.async_bridge import resolve as _resolve
 from k9_aif_abb.k9_utils.step_outputs import resolve_path as _resolve_step_path
+from k9_aif_abb.k9_utils.trace_events import traced as _traced
 
 log = logging.getLogger(__name__)
+
+# Lifecycle trace events (1.40.0) around execute(), for BaseSquad and every subclass that overrides it
+# (IntentSquad). Nothing is emitted unless a trace sink is attached.
+_traced_execute = _traced("squad", lambda s: getattr(s, "squad_id", None) or type(s).__name__)
 
 
 def _resolve_path(key: str, ctx: dict):
@@ -89,6 +94,12 @@ class BaseSquad:
     Each step specifies which agent to call, what key to store its result under,
     and any static context overrides to merge before the call.
     """
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        fn = cls.__dict__.get("execute")
+        if fn is not None:
+            cls.execute = _traced_execute(fn)
 
     def __init__(self, squad_id, agents, orchestrator=None, monitor=None):
         self.squad_id = squad_id
@@ -283,3 +294,6 @@ class BaseSquad:
     def run(self, payload):
         """Delegates to execute() — kept for backwards compatibility."""
         return self.execute(payload)
+
+
+BaseSquad.execute = _traced_execute(BaseSquad.execute)

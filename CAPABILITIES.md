@@ -134,5 +134,6 @@ filters on its output before governance post (the `BaseAgent` wrapper, so every 
 | ABB | OOB | Built by / where |
 |---|---|---|
 | `BaseMonitor` | `ConsoleMonitor`, `PrometheusMonitor`, `OTelMonitor`, `CloudWatchMonitor`, `MonitorServer` | `MonitorFactory` |
+| (functions) | the trace bus: `emit_trace_event`, `trace_scope`, `register_trace_callback` (one default callback), `add_trace_sink` / `remove_trace_sink` (planned 1.40.0: any number of sinks; Lifecycle and HIL events reach sinks only) | `k9_utils/trace_events.py`; CLAUDE.md "Trace events" |
 | `BaseUI` | `ConsoleUI`, `WebUI` | |
 | `BaseInspectionRule` | K9-DEC-001/002, K9-KAF-001, `DirectModelAccessRule`, `EgressCoverageRule`, `AgentContractRule`, ... | `InspectionRuleRegistry`; `k9aif inspect` |

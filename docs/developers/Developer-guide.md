@@ -2764,19 +2764,43 @@ Documents the Router stores on purpose are a separate, explicit path: `store_doc
 | BaseValidationLoopAgent | `loop_started`, `loop_continued`, `loop_finalized`, `loop_escalated`, `loop_failed` | Loop lifecycle |
 | BaseValidationLoopAgent | `hypothesis_generated`, `validation_tool_invoked`, `observation_evaluated` | Per-iteration |
 | BaseCriticActorAgent | `loop_started`, `draft_generated`, `draft_refined`, `critique_produced`, `loop_accepted`, `loop_rejected`, `loop_escalated`, `loop_failed` | Round lifecycle |
-| llm_invoke | `LLMCall` | Per inference call (via trace callback) |
+| llm_invoke | `LLMCall` | Per inference call (trace event) |
+| Router, Orchestrator, Squad, Agent | `Lifecycle` | Start, end or error of each `route()`, `execute_squads()`, squad `execute()` and agent call (trace event, sinks only, 1.40.0) |
+| HIL orchestrator, Router | `HIL` | A request raised for a person; the flow resumed on their decision (trace event, sinks only, 1.40.0) |
 
-### 15.4 LLM Trace Callback
+### 15.4 Trace Events, Callback and Sinks
+
+Every trace event goes through `k9_aif_abb.k9_utils.trace_events`. Nothing is kept unless the application attaches
+a receiver. There are two kinds:
 
 ```python
-from k9_aif_abb.k9_utils.llm_invoke import register_trace_callback
+from k9_aif_abb.k9_utils.trace_events import add_trace_sink, register_trace_callback, set_trace_app
 
-def my_trace_handler(event: Dict[str, Any]) -> None:
-    # event: {type, agent, task_type, model, provider, latency_ms, tokens_in, tokens_out}
-    metrics_client.record(event)
+# The default callback: one per process, replaced by a second call. It receives what it received before
+# 1.40.0 (LLMCall, ShieldChain, ZeroTrust, FilterApplied, ...), never Lifecycle or HIL.
+register_trace_callback(ui_progress)
 
-register_trace_callback(my_trace_handler)
+# Named sinks (1.40.0): any number, each receiving every event, Lifecycle and HIL included.
+add_trace_sink(signals_sink, "signals")
+set_trace_app("das")          # or $K9_APP_NAME: the `app` field on every event
 ```
+
+- A callback or sink that raises is logged and counted (`trace_sink_failures()`); the request continues and the
+  other receivers still get the event. Each receiver gets its own copy.
+- Every event carries `ts` (UTC, ISO 8601), `app` when the application is named, and `trace_id` inside a
+  trace scope: `Router.route()`, `execute_squads()` and the orchestration adapters' `execute_flow()` open one from
+  the payload's `trace_id`, `correlation_id` or `job_id`.
+- `Lifecycle`: `{level: router|orchestrator|squad|agent, name, phase: start|end|error, duration_ms}`; an error
+  also has `kind` (`failure`, `blocked` by governance, `hil` when a person is needed), `error_type` and `error`
+  (first 300 characters). The exception propagates unchanged. A subclass calling `super().execute()` is one run.
+  `route()`, squad `execute()` and agent `execute()` are wrapped when the class is defined, so overrides are
+  covered; `execute_stream()` is not yet.
+- `HIL`: `raised` (`correlation_id`, `queue`, `source_orchestrator`, `reason`, `priority`, `task_type`,
+  `published`) from `BaseHILOrchestrator.execute_flow()`, and `resumed` (`decision`, `actor`, `actor_role`,
+  `task_id`, `wait_ms`) from `K9EventRouter` before it re-routes. The reviewer's comment is never included.
+- Lifecycle and HIL events cost nothing when no sink is attached: they are not built.
+- There is no switch for event types: what is configurable is where events go and how much of each is kept
+  (K9X Signals sinks, next release).
 
 ### 15.5 BaseMonitor
 

@@ -6,6 +6,26 @@ All notable changes to K9-AIF are documented here.
 
 ## [Unreleased]
 
+### Added
+- **Trace sinks, Lifecycle and HIL trace events (planned 1.40.0, step 1 and 2 of K9X Signals).** The trace bus
+  held one callback, so an application's UI feed and a store could not both receive events, and nothing recorded
+  which routers, orchestrators, squads and agents ran or when a flow went to a person.
+  - `add_trace_sink(fn, name)` / `remove_trace_sink(name)` / `trace_sinks()` / `clear_trace_sinks()`: any number
+    of named sinks beside the default callback. A receiver that raises is logged and counted
+    (`trace_sink_failures()`) and never breaks the request; each receiver gets its own copy.
+  - Every event carries `ts` (UTC) and `app` (`set_trace_app()` or `$K9_APP_NAME`) besides `trace_id`.
+  - `Lifecycle` events, start / end / error with `duration_ms`, and on error `kind` (`failure`, `blocked`,
+    `hil`), `error_type`, `error`: `BaseRouter.route()`, `BaseOrchestrator.execute_squads()`,
+    `BaseSquad.execute()`, every agent call (the `BaseAgent` wrapper). Overrides are covered; `super().execute()`
+    is one run. Not yet for `execute_stream()`.
+  - `HIL` events: `raised` from `BaseHILOrchestrator.execute_flow()`, `resumed` from `K9EventRouter` with the
+    decision, who decided and `wait_ms` (the reviewer's comment is never included).
+  - `register_trace_callback` is unchanged for its callers: it never receives `Lifecycle` or `HIL`, so an
+    existing callback sees no new traffic. Lifecycle and HIL events are not built when no sink is attached.
+  - `BaseRouter.route()` now opens the trace scope from the payload's `trace_id` / `correlation_id` / `job_id`, so
+    events emitted while routing carry the request's id; `handle_requires_hil()` and the HIL resume do the same.
+  - No config switch for event types, by design. Tests: `tests/test_trace_sinks_1_40.py`. Developer Guide 15.4.
+
 ### Changed
 - k9_inspect K9-PAT-001 title: "Agents that call a model repeatedly use a loop agent" (was "Hand-written model
   loops use a loop ABB", which did not say what it checks). Same check: an agent's `execute()` calling

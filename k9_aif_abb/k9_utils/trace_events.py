@@ -4,16 +4,28 @@
 """
 trace_events — shared observability event bus.
 
-One registered callback, called for every LLM call, Shield chain run,
-Guardian check, and Zero Trust decision across the framework. An
-application registers a sink at startup (e.g. to build a per-request UI
-trace, push to Kafka, or export metrics) — nothing is captured or
-retained anywhere if no callback is registered.
+Every LLM call, Shield chain run, Guardian check, Zero Trust decision and
+filter across the framework is emitted here. Nothing is captured or retained
+anywhere unless an application attaches something to receive it:
+
+- ``register_trace_callback(fn)``: the default callback, one per process
+  (e.g. a per-request UI trace). Registering again replaces it; ``None``
+  clears it. It receives the event types it received before 1.40.0, not the
+  Lifecycle and HIL events (``SINK_ONLY_TYPES``), so an existing callback
+  sees no new traffic.
+- ``add_trace_sink(fn, name)`` (1.40.0): any number of named sinks (K9X
+  Signals, a file, OTel), each receiving every event, Lifecycle and HIL
+  included. ``remove_trace_sink(name)`` detaches one.
+
+A callback or sink that raises is logged and counted
+(``trace_sink_failures()``) and never breaks the request. Every event carries
+``ts`` (UTC, ISO 8601) and, when the application is named (``set_trace_app()``
+or ``$K9_APP_NAME``), ``app`` (1.40.0).
 
 llm_invoke.py originally had a private, LLM-call-only version of this
 (``register_trace_callback`` there). This module generalizes it so
 ShieldGovernance/GuardianGovernance/apply_zero_trust can emit through the
-same sink — llm_invoke.py now re-exports these two functions for backward
+same bus — llm_invoke.py now re-exports these two functions for backward
 compatibility with existing callers.
 
 Event shapes (``type`` discriminates):
@@ -23,6 +35,11 @@ Event shapes (``type`` discriminates):
                             "checks": [{"check", "status", "message", "severity"}, ...],
                             "blocked_by": str|None}
     {"type": "ZeroTrust",  "agent", "decision", "allowed", "risk", "reason"}
+    {"type": "Lifecycle",  "level": "router"|"orchestrator"|"squad"|"agent", "name",
+                            "phase": "start"|"end"|"error", "duration_ms"? (end, error),
+                            "kind"? (error: "failure"|"blocked"|"hil"), "error_type"?, "error"?}
+    {"type": "HIL",        "phase": "raised"|"resumed", "correlation_id", "queue"?,
+                            "reason"? (raised), "decision"?, "actor"?, "wait_ms"? (resumed)}
 
 Every event emitted inside a ``trace_scope()`` also carries ``trace_id`` (1.18.6), so a sink can
 stitch one request's model calls, Shield/Guardian checks, tool-result screens, Zero Trust
@@ -36,14 +53,34 @@ copy of the caller's context, so they share the id.
 from __future__ import annotations
 
 import contextvars
+import functools
+import inspect
 import logging
+import os
+import threading
+import time
 import uuid
 from contextlib import contextmanager
-from typing import Any, Callable, Dict, Iterator, Optional
+from datetime import datetime, timezone
+from typing import Any, Callable, Dict, Iterator, List, Optional
 
 log = logging.getLogger(__name__)
 
-_trace_callback: Optional[Callable[[Dict[str, Any]], None]] = None
+TraceSink = Callable[[Dict[str, Any]], None]
+
+# The default callback (register_trace_callback). Tests and older code set this attribute directly.
+_trace_callback: Optional[TraceSink] = None
+# Named sinks (add_trace_sink, 1.40.0), in the order they were added.
+_sinks: Dict[str, TraceSink] = {}
+_failures: Dict[str, int] = {}
+_lock = threading.Lock()
+_app: Optional[str] = None
+
+DEFAULT_CALLBACK = "default"
+# Event types only named sinks receive: the default callback gets what it got before 1.40.0.
+SINK_ONLY_TYPES = frozenset({"Lifecycle", "HIL"})
+_ERROR_TEXT_MAX = 300
+
 _TRACE_ID: contextvars.ContextVar = contextvars.ContextVar("k9_trace_id", default=None)
 
 _PAYLOAD_ID_KEYS = ("trace_id", "correlation_id", "job_id")
@@ -80,23 +117,202 @@ def trace_scope(trace_id: Optional[str] = None) -> Iterator[str]:
         _TRACE_ID.reset(token)
 
 
-def register_trace_callback(fn: Callable[[Dict[str, Any]], None]) -> None:
-    """Register a callback that receives every trace event. Call once at
-    application startup. Fire-and-forget: exceptions are caught and logged
-    so a failing callback never breaks the caller."""
+def register_trace_callback(fn: Optional[TraceSink]) -> None:
+    """Set the default callback: one per process, replaced by a second call, cleared by ``None``.
+    It receives every event except ``SINK_ONLY_TYPES`` (Lifecycle, HIL), as before 1.40.0. To
+    receive those, or to attach more than one receiver, use ``add_trace_sink()``. A failing
+    callback is logged and counted, and never breaks the caller."""
     global _trace_callback
     _trace_callback = fn
-    log.info("[trace_events] callback registered: %s", fn)
+    log.info("[trace_events] default callback %s: %s", "registered" if fn else "cleared", fn)
+
+
+def add_trace_sink(fn: TraceSink, name: Optional[str] = None) -> str:
+    """Attach a sink that receives every event, Lifecycle and HIL included (1.40.0). Returns its
+    name (``name``, or one made from ``fn``). A name already attached is refused: remove it first.
+    The default callback is separate and unaffected."""
+    if not callable(fn):
+        raise TypeError(f"trace sink must be callable, got {type(fn).__name__}")
+    name = name or getattr(fn, "__qualname__", None) or repr(fn)
+    if name == DEFAULT_CALLBACK:
+        raise ValueError(f"{DEFAULT_CALLBACK!r} names the default callback (register_trace_callback)")
+    with _lock:
+        if name in _sinks:
+            raise ValueError(f"a trace sink named {name!r} is already attached; remove_trace_sink() it first")
+        _sinks[name] = fn
+    log.info("[trace_events] sink added: %s", name)
+    return name
+
+
+def remove_trace_sink(name: str) -> bool:
+    """Detach a named sink. Returns whether one was attached under that name."""
+    with _lock:
+        removed = _sinks.pop(name, None) is not None
+    if removed:
+        log.info("[trace_events] sink removed: %s", name)
+    return removed
+
+
+def clear_trace_sinks() -> None:
+    """Detach every named sink and forget failure counts (tests, shutdown). The default callback stays."""
+    with _lock:
+        _sinks.clear()
+        _failures.clear()
+
+
+def trace_sinks() -> List[str]:
+    """Names of the attached sinks, in order (the default callback not included)."""
+    return list(_sinks)
+
+
+def has_trace_sinks() -> bool:
+    """Whether any named sink is attached: emitters of sink-only events skip the work when not."""
+    return bool(_sinks)
+
+
+def trace_sink_failures() -> Dict[str, int]:
+    """How many times each receiver raised, by name (``default`` for the default callback)."""
+    return dict(_failures)
+
+
+def set_trace_app(name: Optional[str]) -> None:
+    """Name the application on every event (``app``). ``None`` falls back to ``$K9_APP_NAME``."""
+    global _app
+    _app = name or None
+
+
+def _app_name() -> Optional[str]:
+    return _app or os.environ.get("K9_APP_NAME") or None
+
+
+def _deliver(name: str, fn: TraceSink, event: Dict[str, Any]) -> None:
+    try:
+        fn(event)
+    except Exception as exc:
+        with _lock:
+            _failures[name] = _failures.get(name, 0) + 1
+            count = _failures[name]
+        log.warning("[trace_events] %s failed on a %s event (%d failures so far): %s",
+                    name, event.get("type"), count, exc)
 
 
 def emit_trace_event(event: Dict[str, Any]) -> None:
-    """Push one event to the registered callback, if any. Never raises."""
-    if _trace_callback is None:
+    """Push one event to the default callback and every attached sink. Never raises.
+    Each receiver gets its own copy, stamped with ``trace_id`` (inside a trace_scope()), ``ts``
+    and ``app``; a value the emitter set is kept."""
+    callback = _trace_callback
+    sinks = tuple(_sinks.items())
+    to_default = callback is not None and event.get("type") not in SINK_ONLY_TYPES
+    if not to_default and not sinks:
         return
+    stamped = dict(event)
     tid = _TRACE_ID.get()
-    if tid and "trace_id" not in event:
-        event = {**event, "trace_id": tid}
+    if tid:
+        stamped.setdefault("trace_id", tid)
+    stamped.setdefault("ts", datetime.now(timezone.utc).isoformat(timespec="milliseconds"))
+    app = _app_name()
+    if app:
+        stamped.setdefault("app", app)
+    if to_default:
+        _deliver(DEFAULT_CALLBACK, callback, dict(stamped))
+    for name, fn in sinks:
+        _deliver(name, fn, dict(stamped))
+
+
+# ── Lifecycle and HIL events (1.40.0): emitted only when a named sink is attached ─────────────
+
+def _error_kind(exc: BaseException) -> str:
+    from k9_aif_abb.k9_core.orchestration.hil_signal import RequiresHIL
+    if isinstance(exc, RequiresHIL):
+        return "hil"
+    if isinstance(exc, PermissionError):
+        return "blocked"
+    return "failure"
+
+
+@contextmanager
+def lifecycle(level: str, name: str, **fields: Any) -> Iterator[None]:
+    """Emit ``Lifecycle`` start, then end or error, around the block (router, orchestrator, squad,
+    agent). The error event says how the block ended (``kind``: ``failure``, ``blocked`` by
+    governance, or ``hil``, a person needed) and the exception propagates unchanged. Nothing is
+    emitted, and nothing timed, when no sink is attached as the block starts."""
+    if not _sinks:
+        yield
+        return
+    base = {"type": "Lifecycle", "level": level, "name": name, **fields}
+    emit_trace_event({**base, "phase": "start"})
+    t0 = time.monotonic()
     try:
-        _trace_callback(event)
-    except Exception as exc:
-        log.warning("[trace_events] callback failed: %s", exc)
+        yield
+    except BaseException as exc:
+        emit_trace_event({**base, "phase": "error", "duration_ms": int((time.monotonic() - t0) * 1000),
+                          "kind": _error_kind(exc), "error_type": type(exc).__name__,
+                          "error": str(exc)[:_ERROR_TEXT_MAX]})
+        raise
+    emit_trace_event({**base, "phase": "end", "duration_ms": int((time.monotonic() - t0) * 1000)})
+
+
+# Objects whose traced method is running on this call path: a subclass calling super() is one run.
+_IN_LIFECYCLE: contextvars.ContextVar = contextvars.ContextVar("k9_in_lifecycle", default=frozenset())
+
+
+def traced(level: str, name_of: Callable[[Any], str],
+           fields_of: Optional[Callable[..., Dict[str, Any]]] = None):
+    """Decorator for the framework's entry methods (``BaseRouter.route``, ``BaseSquad.execute``,
+    the ``BaseAgent`` wrapper): Lifecycle events around each run, sync or async. A call made while
+    the same object's traced method is already running (``super().execute()``) is part of that run
+    and emits nothing. Applied when a class is defined, so an override is traced too.
+    ``fields_of(self, *args, **kwargs)`` adds fields to the events (e.g. the router's ``event_type``)."""
+    def _fields(obj, args, kwargs):
+        if fields_of is None or not _sinks:
+            return {}
+        try:
+            return fields_of(obj, *args, **kwargs) or {}
+        except Exception as exc:          # a field we could not read never stops the call
+            log.warning("[trace_events] %s fields not read: %s", level, exc)
+            return {}
+
+    def decorate(fn):
+        if getattr(fn, "_k9_traced", False):
+            return fn
+
+        def _enter(obj):
+            running = _IN_LIFECYCLE.get()
+            key = (level, id(obj))
+            return None if key in running else _IN_LIFECYCLE.set(running | {key})
+
+        if inspect.iscoroutinefunction(fn):
+            @functools.wraps(fn)
+            async def wrapper(self, *args, **kwargs):
+                token = _enter(self)
+                if token is None:
+                    return await fn(self, *args, **kwargs)
+                try:
+                    with lifecycle(level, name_of(self), **_fields(self, args, kwargs)):
+                        return await fn(self, *args, **kwargs)
+                finally:
+                    _IN_LIFECYCLE.reset(token)
+        else:
+            @functools.wraps(fn)
+            def wrapper(self, *args, **kwargs):
+                token = _enter(self)
+                if token is None:
+                    return fn(self, *args, **kwargs)
+                try:
+                    with lifecycle(level, name_of(self), **_fields(self, args, kwargs)):
+                        return fn(self, *args, **kwargs)
+                finally:
+                    _IN_LIFECYCLE.reset(token)
+        wrapper._k9_traced = True
+        return wrapper
+    return decorate
+
+
+def emit_hil_event(phase: str, correlation_id: Optional[str], **fields: Any) -> None:
+    """Emit a ``HIL`` event (``raised``, ``resumed``) when a named sink is attached. Fields that are
+    ``None`` are left out."""
+    if not _sinks:
+        return
+    event = {"type": "HIL", "phase": phase, "correlation_id": correlation_id}
+    event.update({k: v for k, v in fields.items() if v is not None})
+    emit_trace_event(event)

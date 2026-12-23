@@ -86,9 +86,14 @@ is tested explicitly in test_governance_by_construction.py.</p>
 </span><span id="L-25"><a href="#L-25"><span class="linenos">25</span></a><span class="w">    </span><span class="sd">"""Each test starts with no configured factories: they keep one configuration per process</span>
 </span><span id="L-26"><a href="#L-26"><span class="linenos">26</span></a><span class="sd">    and refuse a different one, so one test's configuration must not leak into the next."""</span>
 </span><span id="L-27"><a href="#L-27"><span class="linenos">27</span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_factories</span><span class="w"> </span><span class="kn">import</span> <span class="n">reset_all</span>
-</span><span id="L-28"><a href="#L-28"><span class="linenos">28</span></a>    <span class="n">reset_all</span><span class="p">()</span>
-</span><span id="L-29"><a href="#L-29"><span class="linenos">29</span></a>    <span class="k">yield</span>
-</span><span id="L-30"><a href="#L-30"><span class="linenos">30</span></a>    <span class="n">reset_all</span><span class="p">()</span>
+</span><span id="L-28"><a href="#L-28"><span class="linenos">28</span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_utils.trace_events</span><span class="w"> </span><span class="kn">import</span> <span class="n">clear_trace_sinks</span><span class="p">,</span> <span class="n">set_trace_app</span>
+</span><span id="L-29"><a href="#L-29"><span class="linenos">29</span></a>    <span class="n">reset_all</span><span class="p">()</span>
+</span><span id="L-30"><a href="#L-30"><span class="linenos">30</span></a>    <span class="n">clear_trace_sinks</span><span class="p">()</span>          <span class="c1"># trace sinks are per process too (1.40.0)</span>
+</span><span id="L-31"><a href="#L-31"><span class="linenos">31</span></a>    <span class="n">set_trace_app</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+</span><span id="L-32"><a href="#L-32"><span class="linenos">32</span></a>    <span class="k">yield</span>
+</span><span id="L-33"><a href="#L-33"><span class="linenos">33</span></a>    <span class="n">reset_all</span><span class="p">()</span>
+</span><span id="L-34"><a href="#L-34"><span class="linenos">34</span></a>    <span class="n">clear_trace_sinks</span><span class="p">()</span>
+</span><span id="L-35"><a href="#L-35"><span class="linenos">35</span></a>    <span class="n">set_trace_app</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
 </span></pre></div>
 
 

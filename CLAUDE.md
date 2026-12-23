@@ -774,6 +774,29 @@ Shield alone and is blocked with `text_normalize` on (`tests/test_filters_1_32.p
   deliverable (a formatter agent; a planned `deliver` filter will call one).
 - Design: `docs/roadmap/k9x-filters-design.md`. Recipe: `SKILLS.md` Skill 17.
 
+## Trace events (planned 1.40.0: sinks, Lifecycle, HIL)
+
+**Property:** an application can attach any number of receivers to the trace bus without displacing the one it
+has, and an attached sink can rebuild what a request did, Router to Agent, how each layer ended and when it went
+to a person and came back, under one trace id; an application that attaches no sink sees what it saw before.
+**Test:** `tests/test_trace_sinks_1_40.py`.
+
+- One bus, `k9_utils/trace_events.py`; never add a second. `register_trace_callback(fn)` is the default
+  callback (one, replaced by a second call); it never receives `Lifecycle` or `HIL` (`SINK_ONLY_TYPES`), so an
+  existing callback (DAS's UI progress feed) gets no new traffic. `add_trace_sink(fn, name)` attaches any number
+  of named sinks that get every event. A receiver that raises is logged and counted (`trace_sink_failures()`),
+  never breaks the request. Each receiver gets its own copy stamped with `ts`, `app` (`set_trace_app()` /
+  `$K9_APP_NAME`) and `trace_id`.
+- `Lifecycle` start/end/error: `BaseRouter.route()`, `BaseOrchestrator.execute_squads()`, `BaseSquad.execute()`
+  and the `BaseAgent` wrapper (governance included, so a Shield block is the agent's `kind: blocked`). Router,
+  squad and agent are wrapped at class definition (`traced()`), so overrides are covered and `super().execute()`
+  is one run. `route()` always opens the trace scope from the payload, like `execute_squads()`.
+- `HIL` raised: `BaseHILOrchestrator.execute_flow()` (under the run's trace id: `handle_requires_hil()` opens the
+  scope). Resumed: `K9EventRouter._resume()`, with the decision, who and `wait_ms`; never the reviewer's comment.
+- No config switch for event types, by decision: a switch would leave gaps in the record. Configuration is where
+  events go and how much of each is kept (`signals:` sinks, next step). Not yet: `execute_stream()` Lifecycle.
+- Consumer: K9X Signals (`k9x-ecosystem/k9x_signals`, design.md). Developer Guide 15.4.
+
 ## Pre-Push Checklist
 
 - Every new `.py` file starts with the three-line header

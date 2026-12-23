@@ -16,7 +16,7 @@ from typing import Any, Coroutine, Dict, Optional
 from k9_aif_abb.k9_core.governance.pipeline import NoopGovernance, is_permissive_env, require_governance
 from k9_aif_abb.k9_core.identity.caller_context import CallerContext, caller_scope
 from k9_aif_abb.k9_core.orchestration.hil_signal import RequiresHIL
-from k9_aif_abb.k9_utils.trace_events import emit_trace_event, trace_id_from, trace_scope
+from k9_aif_abb.k9_utils.trace_events import emit_trace_event, lifecycle, trace_id_from, trace_scope
 from k9_aif_abb.k9_utils.config_flags import config_flag
 
 
@@ -194,8 +194,11 @@ class BaseOrchestrator(ABC):
         if not squads:
             return {}
         with trace_scope(trace_id_from(payload)):   # one id across every squad, agent and check of this run
-            with caller_scope(self._acting_for(payload)):   # on_behalf_of (1.36.0); None when off
-                return self._execute_squads(squads, payload, parallel)
+            # Lifecycle events (1.40.0): one orchestrator run per execute_squads() call
+            with lifecycle("orchestrator", self.layer, squads=[getattr(s, "squad_id", None) for s in squads],
+                           parallel=bool(parallel and len(squads) > 1)):
+                with caller_scope(self._acting_for(payload)):   # on_behalf_of (1.36.0); None when off
+                    return self._execute_squads(squads, payload, parallel)
 
     def _acting_for(self, payload: Dict[str, Any]):
         """The verified caller this flow acts for (on_behalf_of, 1.36.0), or None.
@@ -518,7 +521,8 @@ class BaseOrchestrator(ABC):
             # 1.30.0: K9X HIL task fields (title, task_type, artifacts, required_role, ...)
             "task": exc.task_fields() if hasattr(exc, "task_fields") else {},
         }
-        return hil_orchestrator.execute_flow(hil_payload)
+        with trace_scope(trace_id_from(payload)):   # the HIL trace event joins the run's path (1.40.0)
+            return hil_orchestrator.execute_flow(hil_payload)
 
     def resume_tool_call(self, payload: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         """Resume branch for a tool call the tool gate held for review (1.25.0).

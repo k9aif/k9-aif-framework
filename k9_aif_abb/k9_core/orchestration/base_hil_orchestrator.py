@@ -40,6 +40,7 @@ from typing import Any, Dict, Optional
 
 from k9_aif_abb.k9_core.orchestration.base_orchestrator import BaseOrchestrator
 from k9_aif_abb.k9_core.orchestration.hil_task import build_hil_task_message
+from k9_aif_abb.k9_utils.trace_events import emit_hil_event
 
 log = logging.getLogger(__name__)
 
@@ -150,6 +151,15 @@ class BaseHILOrchestrator(BaseOrchestrator):
             "queue": queue,
             "reply_to": reply_topic,
         })
+        # Trace event (1.40.0), for trace sinks: published says whether the request went out on the bus
+        emit_hil_event(
+            "raised", correlation_id, queue=queue,
+            source_orchestrator=payload.get("source_orchestrator"),
+            reason=(payload.get("reason") or "")[:300] or None,
+            priority=payload.get("priority") or "medium",
+            task_type=task.get("task_type"),
+            published=bool(self.message_bus and hasattr(self.message_bus, "publish_to")),
+        )
 
         return {
             "status": "pending_hil",
