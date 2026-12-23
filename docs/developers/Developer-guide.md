@@ -2289,6 +2289,30 @@ inference:
       cost_tier: premium
 ```
 
+#### What each model call records (1.41.0)
+
+Every call through `llm_invoke()` emits an `LLMCall` trace event with the token counts the model server reported
+(`tokens_in`, `tokens_out`; null when the backend is not told them, never estimated), `finish_reason` (`length`:
+the model stopped at its token limit), `attempts`, and how the router chose the model: `router`, `route_strategy`
+(`rules`, `learned`, or `default` when no rule matched), `route_score`, `route_rationale`,
+`route_required_capabilities`, `route_eligible` and `route_rule_scores`. Nothing in it is prompt or answer text.
+
+A catalog entry with a price adds the call's cost. The price is yours to state; a model without one (a local
+model) has no cost on its events:
+
+```yaml
+  model_catalog:
+    models:
+      extract:
+        provider: openai
+        llm_ref: extract
+        capabilities: [extraction]
+        pricing: {input_per_million: 2.50, output_per_million: 10.00, currency: USD}
+```
+
+A backend written for your own provider returns `LLMText(text, tokens_in=..., tokens_out=..., finish_reason=...)`
+from `generate()` (`k9_core/inference/llm_text.py`); it is a `str`, so nothing else changes.
+
 #### Local and hosted models side by side (1.18.8)
 
 Each model alias can name its own backend; the rest use the factory-wide one. Resolution order: the alias's
@@ -2764,7 +2788,7 @@ Documents the Router stores on purpose are a separate, explicit path: `store_doc
 | BaseValidationLoopAgent | `loop_started`, `loop_continued`, `loop_finalized`, `loop_escalated`, `loop_failed` | Loop lifecycle |
 | BaseValidationLoopAgent | `hypothesis_generated`, `validation_tool_invoked`, `observation_evaluated` | Per-iteration |
 | BaseCriticActorAgent | `loop_started`, `draft_generated`, `draft_refined`, `critique_produced`, `loop_accepted`, `loop_rejected`, `loop_escalated`, `loop_failed` | Round lifecycle |
-| llm_invoke | `LLMCall` | Per inference call (trace event) |
+| llm_invoke | `LLMCall` | Per inference call (trace event); 1.41.0: token counts the server reported, how the router chose the model, attempts, finish reason, cost with catalog pricing |
 | Router, Orchestrator, Squad, Agent | `Lifecycle` | Start, end or error of each `route()`, `execute_squads()`, squad `execute()` and agent call (trace event, sinks only, 1.40.0) |
 | HIL orchestrator, Router | `HIL` | A request raised for a person; the flow resumed on their decision (trace event, sinks only, 1.40.0) |
 

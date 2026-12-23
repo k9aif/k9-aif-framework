@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Ravi Natarajan
-# K9-AIF Framework — CLI entry point
+# K9-AIF Framework
+# CLI entry point
 """
 k9aif — command line interface for K9-AIF framework.
 

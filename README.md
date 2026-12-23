@@ -21,9 +21,16 @@ It gives every request one path (Router → Orchestrator → Squad → Agent) an
 - **Bring existing agents.** CrewAI crews, LangGraph graphs, Claude Agent SDK and OpenAI Agents SDK agents run under
   K9-AIF governance through orchestrator adapters.
 
-## What's new in 1.40
+## What's new in 1.41
 
-**Record what every request did, with one config block.** `signals: {enabled: true, app: my-app, sink: kafka}`
+**Every model call says what it cost and why that model.** Each model call now records the token counts the model
+server reported (Ollama, OpenAI, Azure OpenAI, watsonx.ai, Granite Guardian), whether the model stopped at its token
+limit, how many attempts it took, and how the router chose it: the capabilities the request required, the models
+that had them, each one's score and the router's reasoning. Give a model a price in the catalog
+(`pricing: {input_per_million, output_per_million}`) and each call carries its cost. All of it reaches
+OpenTelemetry and K9X Signals; none of it is prompt or answer text.
+
+**1.40: record what every request did, with one config block.** `signals: {enabled: true, app: my-app, sink: kafka}`
 records each request's path (Router → Orchestrator → Squad → Agent: start, end, or how it failed: an error, a
 governance block, a person needed), its model calls, governance decisions and human reviews (raised, decided, how
 long it waited), all under one trace id. Sinks: Kafka (`k9x.signals.<app>`), OpenTelemetry spans with the GenAI

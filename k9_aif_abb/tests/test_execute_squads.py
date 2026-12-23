@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Ravi Natarajan
-# K9-AIF Framework — Tests for BaseOrchestrator.execute_squads()
+# K9-AIF Framework
+# Tests for BaseOrchestrator.execute_squads()
 
 import unittest
 from typing import Any, Dict

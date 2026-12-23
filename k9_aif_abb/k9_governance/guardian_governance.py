@@ -93,6 +93,7 @@ import requests
 
 from k9_aif_abb.k9_core.governance.base_governance import BaseGovernance
 from k9_aif_abb.k9_utils.trace_events import emit_trace_event
+from k9_aif_abb.k9_core.inference.llm_text import LLMText, usage_of
 
 log = logging.getLogger("governance.guardian")
 
@@ -342,16 +343,17 @@ class GuardianGovernance(BaseGovernance):
             self._emit_call_event(phase, agent, elapsed_ms, "UNAVAILABLE")
             return "UNAVAILABLE", f"guardian HTTP {resp.status_code}"
 
-        text = resp.json().get("response", "").strip()
+        data = resp.json()
+        text = data.get("response", "").strip()
         log.debug("[GuardianGovernance] response: %s", text[:200])
         match = _SCORE_PATTERN.search(text)
         if match:
             risky = match.group(1).lower() == "yes"
             verdict = "UNSAFE" if risky else "SAFE"
-            self._emit_call_event(phase, agent, elapsed_ms, verdict)
+            self._emit_call_event(phase, agent, elapsed_ms, verdict, data)
             return verdict, f"guardian score={match.group(1).lower()}"
         log.warning("[GuardianGovernance] unparseable response: %r — Guardian unavailable", text[:200])
-        self._emit_call_event(phase, agent, elapsed_ms, "UNAVAILABLE")
+        self._emit_call_event(phase, agent, elapsed_ms, "UNAVAILABLE", data)
         return "UNAVAILABLE", f"unparseable guardian response: {text[:100]!r}"
 
     def _call_guardian_risk(self, name: str, definition: str, content: str, agent: str) -> tuple:
@@ -374,13 +376,14 @@ class GuardianGovernance(BaseGovernance):
         if not resp.ok:
             self._emit_call_event(f"pre:{name}", agent, elapsed_ms, "UNAVAILABLE")
             return "UNAVAILABLE", f"guardian HTTP {resp.status_code}"
-        text = ((resp.json().get("message") or {}).get("content") or "").strip()
+        data = resp.json()
+        text = ((data.get("message") or {}).get("content") or "").strip()
         match = _SCORE_PATTERN.search(text)
         if not match:
-            self._emit_call_event(f"pre:{name}", agent, elapsed_ms, "UNAVAILABLE")
+            self._emit_call_event(f"pre:{name}", agent, elapsed_ms, "UNAVAILABLE", data)
             return "UNAVAILABLE", f"unparseable guardian response: {text[:100]!r}"
         verdict = "UNSAFE" if match.group(1).lower() == "yes" else "SAFE"
-        self._emit_call_event(f"pre:{name}", agent, elapsed_ms, verdict)
+        self._emit_call_event(f"pre:{name}", agent, elapsed_ms, verdict, data)
         return verdict, f"guardian risk={name} score={match.group(1).lower()}"
 
     def _cache_key(self, tag: str, chunk: str) -> str:
@@ -471,7 +474,11 @@ class GuardianGovernance(BaseGovernance):
                           "reason": "not in governance.guardian.points"})
         return True
 
-    def _emit_call_event(self, phase: str, agent: str, latency_ms: int, verdict: str) -> None:
+    def _emit_call_event(self, phase: str, agent: str, latency_ms: int, verdict: str,
+                         reply: Optional[Dict[str, Any]] = None) -> None:
+        """One LLMCall per Guardian call; 1.41.0: with the counts Ollama reported in ``reply``."""
+        reply = reply if isinstance(reply, dict) else {}
+        tokens = usage_of(LLMText("", tokens_in=reply.get("prompt_eval_count"), tokens_out=reply.get("eval_count")))
         emit_trace_event({
             "type": "LLMCall",
             "agent": agent,
@@ -480,6 +487,10 @@ class GuardianGovernance(BaseGovernance):
             "provider": "ollama",
             "latency_ms": latency_ms,
             "verdict": verdict,
+            "tokens_in": (tokens or {}).get("input"),
+            "tokens_out": (tokens or {}).get("output"),
+            "router": "GuardianGovernance",
+            "route_rationale": "governance model, fixed by governance.guardian.model",
         })
 
     def pre_process(self, payload: Dict[str, Any], ctx: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:  # type: ignore[override]

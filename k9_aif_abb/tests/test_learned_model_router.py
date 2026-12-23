@@ -154,7 +154,7 @@ def test_same_words_different_task_type_is_not_evidence():
         r.record_feedback(f"A chat task about claims {i}.", "smart", 99, task_type="chat")
         r.record_feedback(f"A chat task about claims {i}.", "secure", 10, task_type="chat")
     d = r.route(InferenceRequest(prompt="A code task about claims 1.", task_type="code"))
-    assert d.strategy == "rules" and d.predictions is None
+    assert d.strategy in ("rules", "default") and d.predictions is None   # not learned (1.41.0 names "default")
 
 
 # ---------------------------------------------------------------------------

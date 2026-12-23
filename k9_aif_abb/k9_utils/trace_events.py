@@ -30,7 +30,12 @@ compatibility with existing callers.
 
 Event shapes (``type`` discriminates):
     {"type": "LLMCall",    "agent", "task_type", "model", "provider",
-                            "latency_ms", "tokens_in"?, "tokens_out"?}
+                            "latency_ms", "tokens_in"?, "tokens_out"?,
+                            1.41.0 (llm_invoke): "attempts", "total_ms", "finish_reason"?, "sensitivity"?,
+                            "images"? (count), "router", "route_strategy"?, "route_score"?,
+                            "route_rationale"?, "route_required_capabilities"?, "route_eligible"?,
+                            "route_rule_scores"?, "route_predicted_quality"?, "route_predictions"?,
+                            "cost"?, "currency"? (only with catalog pricing and the counts it needs)}
     {"type": "ShieldChain", "gate": "ingress"|"egress", "agent",
                             "checks": [{"check", "status", "message", "severity"}, ...],
                             "blocked_by": str|None}

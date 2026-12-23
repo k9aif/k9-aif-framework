@@ -7,6 +7,7 @@
 import logging
 from typing import Any, Optional
 from k9_aif_abb.k9_core.inference.base_llm import BaseLLM
+from k9_aif_abb.k9_core.inference.llm_text import LLMText
 
 
 class AzureOpenAILLM(BaseLLM):
@@ -89,7 +90,12 @@ class AzureOpenAILLM(BaseLLM):
             text = response.choices[0].message.content or ""
             text = text.strip()
             await self.log(f"Azure OpenAI responded ({len(text)} chars)", "INFO")
-            return text or "[WARN] No response from model."
+            if not text:
+                return "[WARN] No response from model."
+            usage = getattr(response, "usage", None)          # 1.41.0: the counts the API reports
+            return LLMText(text, tokens_in=getattr(usage, "prompt_tokens", None),
+                           tokens_out=getattr(usage, "completion_tokens", None),
+                           finish_reason=getattr(response.choices[0], "finish_reason", None))
         except Exception as e:
             msg = f"Azure OpenAI request failed: {e}"
             await self.log(msg, "ERROR")

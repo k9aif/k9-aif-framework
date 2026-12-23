@@ -15,6 +15,11 @@ BaseLLM
     Keeping the system prompt separate enables prompt caching — the system portion is stable
     across calls and cacheable independently of per-request user content.
 
+LLMText (1.41.0)
+    What ``generate()`` returns when the server reported token counts: a ``str`` with ``tokens_in``,
+    ``tokens_out`` and ``finish_reason``. The router puts them on ``InferenceResponse.token_usage`` and the
+    ``LLMCall`` trace event; counts are never estimated.
+
 OllamaLLM
     OOB adapter for Ollama. Passes ``system_prompt`` as the Ollama API's ``system`` field,
     keeping it separate from the user ``prompt``.

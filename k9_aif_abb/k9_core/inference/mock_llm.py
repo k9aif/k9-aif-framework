@@ -8,6 +8,7 @@ import logging
 from typing import Any, Optional
 
 from k9_aif_abb.k9_core.inference.base_llm import BaseLLM
+from k9_aif_abb.k9_core.inference.llm_text import LLMText
 
 
 class MockLLM(BaseLLM):
@@ -51,9 +52,11 @@ class MockLLM(BaseLLM):
         """Generate a deterministic mock response (system_prompt accepted, as the router always passes it)."""
         self._safe_log(f"MockLLM generating mock response for prompt: {prompt}", level="DEBUG")
         self.last_images = list(images or [])
-        if images:
-            return f"[MOCK RESPONSE for: {prompt} | images={len(images)}]"
-        return f"[MOCK RESPONSE for: {prompt}]"
+        text = (f"[MOCK RESPONSE for: {prompt} | images={len(images)}]" if images
+                else f"[MOCK RESPONSE for: {prompt}]")
+        # 1.41.0: the mock is its own server, so it reports its own counts (words), like a real backend does
+        prompt_words = len(prompt.split()) + len((system_prompt or "").split())
+        return LLMText(text, tokens_in=prompt_words, tokens_out=len(text.split()), finish_reason="stop")
 
     def __call__(self, prompt: str) -> str:
         """Allow direct function-style invocation."""

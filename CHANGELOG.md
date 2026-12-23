@@ -4,6 +4,49 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
+## [1.41.0] — 2026-12-23
+
+### Added
+- **Token counts from every model backend.** `BaseLLM.generate()` returned plain text, so the counts each server
+  sends were dropped: `InferenceResponse.token_usage` was always empty and every `LLMCall` had `tokens_in` /
+  `tokens_out` null, for every application.
+  - `LLMText` (`k9_core/inference/llm_text.py`): a `str` subclass carrying `tokens_in`, `tokens_out` and
+    `finish_reason`, so every caller that treats the reply as text is unchanged. `usage_of()` and
+    `finish_reason_of()` read it.
+  - `OllamaLLM` (`prompt_eval_count`, `eval_count`, `done_reason`), `OpenAILLM` and `AzureOpenAILLM`
+    (`usage.prompt_tokens`, `usage.completion_tokens`, `finish_reason`), `WatsonxLLM` (`input_token_count`,
+    `generated_token_count`, `stop_reason`) return it; `MockLLM` reports its own word counts.
+  - `K9ModelRouter.invoke()` / `ainvoke()` fill `InferenceResponse.token_usage` (`input`, `output`, `total`) and
+    the new `finish_reason`. Counts are what the server reported, never estimated: a backend that is not told them
+    returns plain text and the event says null.
+  - `GuardianGovernance`'s model calls report Ollama's counts too.
+- **How the model was chosen, on every `LLMCall`.** `RouteDecision` gains `required_capabilities`, `eligible` and
+  `rule_scores`; `InferenceResponse.route` carries the decision (`route_summary()`), and `llm_invoke()` puts it on
+  the event: `router`, `route_strategy`, `route_score`, `route_rationale`, `route_required_capabilities`,
+  `route_eligible`, `route_rule_scores` and, with learned routing, `route_predicted_quality` and
+  `route_predictions`. The rationale holds model aliases and numbers, never prompt text.
+- **More on `LLMCall`:** `attempts` (retries counted), `total_ms` (including retries), `finish_reason`
+  (`length` means the model stopped at its token limit), `sensitivity`, `images` (count).
+- **Cost per call from the model catalog.** `inference.model_catalog.models.<alias>.pricing: {input_per_million,
+  output_per_million, currency}` (currency defaults to USD) adds `cost` and `currency` to the event (`call_cost()`
+  in `llm_invoke.py`). A price is the solution's to state: a model without one, or a call without the counts the
+  price needs, has no cost rather than a made-up one; a pricing block that is not numbers raises `ValueError`.
+- `OTelSignalSink`: `gen_ai.response.finish_reasons` on model-call spans.
+- Tests: `tests/test_llm_call_details_1_41.py`.
+
+### Changed
+- `K9ModelRouter`: a request no rule matched reports `strategy: "default"` (was `"rules"`) and says so in the
+  rationale ("no rule matched: default model"). The model chosen is unchanged.
+- Every source file's header is exactly the three lines (`# SPDX-License-Identifier: Apache-2.0` /
+  `# Copyright 2026 Ravi Natarajan` / `# K9-AIF Framework`): 36 files had extra text on the third line, no third
+  line, or a second, older header below the first. `tests/test_license_headers.py` now checks all three lines and
+  refuses a second header.
+
+### Not yet
+- Streamed calls (`llm_invoke_stream()`) still emit `LLMCall` without counts or routing.
+
+---
+
 ## [1.40.0] — 2026-12-23
 
 ### Added

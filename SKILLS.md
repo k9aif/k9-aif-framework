@@ -1346,6 +1346,7 @@ The only changes are: (1) the `BaseLLM` + `BaseProviderAdapter` pair, (2) `confi
 - **Credentials from env only** — never from `config.yaml`. `api_key_env` naming the variable is preferred over a raw value.
 - **Timeout must be configurable** — production LLMs with large prompts can take minutes. Never hardcode.
 - **`generate()` must accept `system_prompt: Optional[str] = None`** — every existing adapter does; a new one that doesn't will break under `K9ModelRouter`.
+- **Return the server's token counts (1.41.0)** — `return LLMText(text, tokens_in=..., tokens_out=..., finish_reason=...)` (`k9_core/inference/llm_text.py`), with the numbers from the provider's response, never estimated. It is a `str`, so nothing else changes; the router puts the counts on `InferenceResponse.token_usage` and the `LLMCall` event. Return plain `str` when the provider does not report them, and the event says null.
 - **Error handling** — return a `[WARN]`-prefixed string on failure (same convention every OOB adapter already follows), never raise from inside `generate()` itself. `llm_invoke()` is what turns that into a `RuntimeError`, one layer up — don't duplicate that decision inside the adapter.
 - **Async `generate()`** — `BaseLLM.generate()` can be sync or async. `K9ModelRouter.invoke()` handles both via `_run_coro_sync()`.
 

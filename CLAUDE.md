@@ -495,6 +495,15 @@ plus `confidential` for a confidential request; none eligible →
 `NoEligibleModelError` (fail closed, not retried). Before 1.13 confidential
 was only +2; 1.13–1.20 fell back to every model when none was cleared.
 
+**What a model call records (1.41.0).** Backends return `LLMText` (a `str` with `tokens_in`, `tokens_out`,
+`finish_reason` from the server), so `InferenceResponse.token_usage` is filled and every `LLMCall` carries the
+counts; a new backend should do the same (plain `str` still works, the counts are then null, never estimated).
+`RouteDecision` carries `required_capabilities`, `eligible` and `rule_scores`; `llm_invoke()` puts the decision on
+the event (`router`, `route_strategy` `rules` | `learned` | `default`, `route_score`, `route_rationale`,
+`route_eligible`, ...), with `attempts`, `total_ms`, `finish_reason`. Cost: `pricing: {input_per_million,
+output_per_million, currency}` on a `model_catalog` entry adds `cost` / `currency`; no price, or a missing count
+the price needs, means no cost, never a guessed one. Test: `tests/test_llm_call_details_1_41.py`.
+
 **Images (1.37.0).** `InferenceRequest.images` (data URLs or http(s) URLs) adds `vision` to the required
 capabilities, so only a catalog model marked `vision` is eligible; its backend must set `BaseLLM.supports_images`
 (`OpenAILLM`, `OllamaLLM`, `MockLLM`) or the call is refused (`ImageInputUnsupportedError`, not retried), never
@@ -811,6 +820,8 @@ records a request's whole path, and no content).
   publish.
 - No config switch for event types, by decision: a switch would leave gaps in the record. Configuration is where
   events go and how much of each is kept. Not yet: `execute_stream()` Lifecycle.
+- `LLMCall` (1.41.0) also carries the token counts the server reported, how the router chose the model, attempts,
+  `finish_reason` and, with catalog pricing, cost (Model routers, "What a model call records").
 - Consumer: K9X Signals (`k9x-ecosystem/k9x_signals`, design.md). Developer Guide 15.4, `SKILLS.md` Skill 19.
 
 ## Pre-Push Checklist
@@ -889,7 +900,9 @@ sudo podman logs eoc-app-backend
   `asyncio.run()` raises, and a broad `except Exception` upstream will
   silently swallow it and fall back to stub output.
 - Any new `BaseLLM.generate()` implementation must accept
-  `system_prompt=None` — `K9ModelRouter` always passes it as a kwarg.
+  `system_prompt=None` — `K9ModelRouter` always passes it as a kwarg. Return
+  `LLMText(text, tokens_in=..., tokens_out=..., finish_reason=...)` with the server's counts (1.41.0), and
+  read them before `.strip()` or slicing, which return plain `str`.
 - `persistence.enabled: false` / `provider: memory` must still resolve to a
   SQLAlchemy-capable store — `RoutingStateStore` needs `.metadata`/`.engine`,
   which plain `MemoryPersistence` doesn't provide. Resolves to

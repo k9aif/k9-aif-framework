@@ -25,6 +25,7 @@ from .base_model_router import BaseModelRouter
 from k9_aif_abb.k9_utils.async_bridge import run_sync as _run_coro_sync  # noqa: E402  (one bridge, 1.31.0)
 
 from k9_aif_abb.k9_factories.llm_factory import LLMFactory
+from k9_aif_abb.k9_core.inference.llm_text import finish_reason_of, usage_of
 from k9_aif_abb.k9_storage.routing_state_store import RoutingStateStore
 from ..learning import Example, KNNQualityPredictor, build_embedder, utility
 
@@ -43,6 +44,19 @@ class ImageInputUnsupportedError(NoEligibleModelError):
     The catalog marks the model ``vision`` but its backend class doesn't set
     ``BaseLLM.supports_images``. A refusal like NoEligibleModelError: the call
     fails instead of sending the prompt without its images, and is not retried."""
+
+
+def route_summary(router: Any, decision: RouteDecision) -> Dict[str, Any]:
+    """How the model was chosen, for the LLMCall trace event (1.41.0): router class, strategy (rules or
+    learned), score, rationale (aliases and numbers only, never prompt text), required capabilities,
+    the eligible models and their rule scores, and the learned predictions when there were any."""
+    summary: Dict[str, Any] = {"router": type(router).__name__, "strategy": decision.strategy,
+                               "score": decision.score, "rationale": (decision.rationale or "")[:300] or None,
+                               "required_capabilities": decision.required_capabilities,
+                               "eligible": decision.eligible, "rule_scores": decision.rule_scores,
+                               "predicted_quality": decision.predicted_quality,
+                               "predictions": decision.predictions}
+    return {k: v for k, v in summary.items() if v is not None}
 
 
 def _required_capabilities(request: InferenceRequest) -> set:
@@ -320,6 +334,7 @@ class K9ModelRouter(BaseModelRouter):
 
         # Fall back to default when nothing matched (best_score == 0 means
         # no capability/sensitivity/latency/cost signals fired at all)
+        fell_back = best_alias is None
         if best_alias is None:
             best_alias = self.catalog.get_default_model()
             best_score = 0.0
@@ -333,6 +348,8 @@ class K9ModelRouter(BaseModelRouter):
         rationale_parts = ["K9 weighted-score routing"]
         if best_score > 0:
             rationale_parts.append(f"score={best_score:.1f}")
+        if fell_back:
+            rationale_parts.append("no rule matched: default model")   # 1.41.0: say so in the trace
         if request.latency_budget:
             rationale_parts.append(f"latency={request.latency_budget}")
         if request.cost_profile:
@@ -340,7 +357,7 @@ class K9ModelRouter(BaseModelRouter):
         if tripped:
             rationale_parts.append("skipped (failing): " + ", ".join(sorted(tripped)))
 
-        chosen, strategy = best_alias, "rules"
+        chosen, strategy = best_alias, ("default" if fell_back else "rules")   # 1.41.0: "default" named
         predicted: Optional[float] = None
         predictions: Optional[Dict[str, float]] = None
         predicted_latency: Optional[int] = None
@@ -371,6 +388,9 @@ class K9ModelRouter(BaseModelRouter):
             strategy=strategy,
             predicted_quality=predicted,
             predictions=predictions,
+            required_capabilities=sorted(_required_capabilities(request)) or None,
+            eligible=list(scores),
+            rule_scores=dict(scores),
         )
 
     # ------------------------------------------------------------------
@@ -549,6 +569,9 @@ class K9ModelRouter(BaseModelRouter):
             model_alias=decision.model_alias,
             provider=model_info.get("provider"),
             latency_ms=latency,
+            token_usage=usage_of(result),
+            finish_reason=finish_reason_of(result),
+            route=route_summary(self, decision),
         )
 
     # ------------------------------------------------------------------
@@ -599,6 +622,9 @@ class K9ModelRouter(BaseModelRouter):
             model_alias=decision.model_alias,
             provider=model_info.get("provider"),
             latency_ms=latency,
+            token_usage=usage_of(result),
+            finish_reason=finish_reason_of(result),
+            route=route_summary(self, decision),
         )
 
     # ------------------------------------------------------------------

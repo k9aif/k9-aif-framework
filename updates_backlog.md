@@ -15,7 +15,7 @@ Behaviour changes ship opt-in, in a minor version.
 | Session | `session_id` keeps turns in one session; the session's model wins only on an exact score tie | `K9ModelRouter._affinity` |
 | Request | `prompt` and `system_prompt`; conversation history is assembled by the agent | `k9_inference/models/inference_request.py` |
 | Caching | No response cache, no semantic cache, no deliberate use of provider prompt caching (no `prompt_cache_key`, no Ollama `keep_alive`) | `k9_core/inference/` |
-| Token usage | `InferenceResponse.token_usage` exists; no backend fills it | `k9_inference/models/inference_response.py` |
+| Token usage | Filled from every OOB backend since 1.41.0 (`LLMText`), with cost from catalog `pricing`; cached prompt tokens not yet separated | `k9_core/inference/llm_text.py`, `k9_utils/llm_invoke.py` |
 
 Learned routers such as NotDiamond start from a meta-model trained on large evaluation sets and improve from
 customer-supplied graded data. K9ModelRouter has the learning part; what it lacks is a source of grades in
@@ -26,8 +26,9 @@ production and a better cold start.
 1. **Automatic grading from signals the framework already produces.** A HIL approve or reject, a validation
    loop's confidence, a `json_output` filter pass or failure, a Shield block on output: each becomes a
    `record_feedback()` outcome for the model that produced the answer. Builds on `record_feedback()`.
-2. **Token usage from every backend**, including OpenAI's cached prompt tokens, in `token_usage`. Cost scoring
-   then uses measured numbers instead of tiers. Builds on the `BaseLLM` implementations.
+2. **Cost scoring from measured numbers.** Token usage from every backend shipped in 1.41.0 (`LLMText`, catalog
+   `pricing`); still to do: OpenAI's cached prompt tokens as their own count, and routing on measured cost
+   instead of tiers. Builds on `token_usage` and `call_cost()`.
 3. **Cache-aware session stickiness.** Staying on the session's model becomes a configurable score bonus, not only
    a tie-breaker: switching models mid-conversation discards the provider's warm prompt cache.
    Builds on `K9ModelRouter._affinity`.

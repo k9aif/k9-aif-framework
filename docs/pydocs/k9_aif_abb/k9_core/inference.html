@@ -34,6 +34,7 @@
                     <li><a href="inference/base_embedding_service.html">base_embedding_service</a></li>
                     <li><a href="inference/base_llm.html">base_llm</a></li>
                     <li><a href="inference/base_provider_adapter.html">base_provider_adapter</a></li>
+                    <li><a href="inference/llm_text.html">llm_text</a></li>
                     <li><a href="inference/mock_llm.html">mock_llm</a></li>
                     <li><a href="inference/mock_provider_adapter.html">mock_provider_adapter</a></li>
                     <li><a href="inference/model_integrity.html">model_integrity</a></li>
@@ -73,6 +74,11 @@
 across calls and cacheable independently of per-request user content.
 </code></pre>
 
+<p>LLMText (1.41.0)
+    What <code>generate()</code> returns when the server reported token counts: a <code>str</code> with <code>tokens_in</code>,
+    <code>tokens_out</code> and <code>finish_reason</code>. The router puts them on <code>InferenceResponse.token_usage</code> and the
+    <code>LLMCall</code> trace event; counts are never estimated.</p>
+
 <p>OllamaLLM
     OOB adapter for Ollama. Passes <code>system_prompt</code> as the Ollama API's <code>system</code> field,
     keeping it separate from the user <code>prompt</code>.</p>
@@ -99,10 +105,15 @@ across calls and cacheable independently of per-request user content.
 </span><span id="L-15"><a href="#L-15"><span class="linenos">15</span></a><span class="sd">    Keeping the system prompt separate enables prompt caching — the system portion is stable</span>
 </span><span id="L-16"><a href="#L-16"><span class="linenos">16</span></a><span class="sd">    across calls and cacheable independently of per-request user content.</span>
 </span><span id="L-17"><a href="#L-17"><span class="linenos">17</span></a>
-</span><span id="L-18"><a href="#L-18"><span class="linenos">18</span></a><span class="sd">OllamaLLM</span>
-</span><span id="L-19"><a href="#L-19"><span class="linenos">19</span></a><span class="sd">    OOB adapter for Ollama. Passes ``system_prompt`` as the Ollama API's ``system`` field,</span>
-</span><span id="L-20"><a href="#L-20"><span class="linenos">20</span></a><span class="sd">    keeping it separate from the user ``prompt``.</span>
-</span><span id="L-21"><a href="#L-21"><span class="linenos">21</span></a><span class="sd">"""</span>
+</span><span id="L-18"><a href="#L-18"><span class="linenos">18</span></a><span class="sd">LLMText (1.41.0)</span>
+</span><span id="L-19"><a href="#L-19"><span class="linenos">19</span></a><span class="sd">    What ``generate()`` returns when the server reported token counts: a ``str`` with ``tokens_in``,</span>
+</span><span id="L-20"><a href="#L-20"><span class="linenos">20</span></a><span class="sd">    ``tokens_out`` and ``finish_reason``. The router puts them on ``InferenceResponse.token_usage`` and the</span>
+</span><span id="L-21"><a href="#L-21"><span class="linenos">21</span></a><span class="sd">    ``LLMCall`` trace event; counts are never estimated.</span>
+</span><span id="L-22"><a href="#L-22"><span class="linenos">22</span></a>
+</span><span id="L-23"><a href="#L-23"><span class="linenos">23</span></a><span class="sd">OllamaLLM</span>
+</span><span id="L-24"><a href="#L-24"><span class="linenos">24</span></a><span class="sd">    OOB adapter for Ollama. Passes ``system_prompt`` as the Ollama API's ``system`` field,</span>
+</span><span id="L-25"><a href="#L-25"><span class="linenos">25</span></a><span class="sd">    keeping it separate from the user ``prompt``.</span>
+</span><span id="L-26"><a href="#L-26"><span class="linenos">26</span></a><span class="sd">"""</span>
 </span></pre></div>
 
 

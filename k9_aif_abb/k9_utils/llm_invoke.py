@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Ravi Natarajan
-# K9-AIF Framework — k9_utils/llm_invoke.py
+# K9-AIF Framework
+# k9_utils/llm_invoke.py
 #
 # Framework-level LLM invocation utility.
 #
@@ -151,8 +152,10 @@ def llm_invoke(
 
     resp = None
     last_error: Optional[Exception] = None
+    attempts = 0
     t0 = time.monotonic()
     for attempt in range(1, max(1, max_retries) + 1):
+        attempts = attempt
         last_error = None
         try:
             resp = router.invoke(request)
@@ -206,7 +209,9 @@ def llm_invoke(
         real_model = catalog_entry
     else:
         real_model = None
-    emit_trace_event({
+    tokens_in = tokens.get("prompt", tokens.get("input"))
+    tokens_out = tokens.get("completion", tokens.get("output"))
+    event: Dict[str, Any] = {
         "type":       "LLMCall",
         "agent":      (request.metadata or {}).get("agent", "unknown"),
         "task_type":  request.task_type or "general",
@@ -214,9 +219,25 @@ def llm_invoke(
         "model_alias": resp.model_alias,
         "provider":   resp.provider or "unknown",
         "latency_ms": resp.latency_ms or elapsed_ms,
-        "tokens_in":  tokens.get("prompt", tokens.get("input")),
-        "tokens_out": tokens.get("completion", tokens.get("output")),
-    })
+        "tokens_in":  tokens_in,
+        "tokens_out": tokens_out,
+        # 1.41.0: the rest of what is known about the call, never its content
+        "attempts":   attempts,
+        "total_ms":   elapsed_ms,
+    }
+    # a solution's own router may return a response without these (1.41.0 fields): optional
+    finish_reason = getattr(resp, "finish_reason", None)
+    if isinstance(finish_reason, str) and finish_reason:
+        event["finish_reason"] = finish_reason
+    if request.sensitivity:
+        event["sensitivity"] = request.sensitivity
+    if request.images:
+        event["images"] = len(request.images)
+    route = getattr(resp, "route", None)
+    for key, value in (route if isinstance(route, dict) else {}).items():
+        event["router" if key == "router" else f"route_{key}"] = value
+    event.update(call_cost(entry, tokens_in, tokens_out))
+    emit_trace_event(event)
 
     log.info(
         "[llm_invoke] agent=%s task=%s model=%s latency_ms=%d",
@@ -228,6 +249,29 @@ def llm_invoke(
     if governance is not None:
         resp.output = _check_output(governance, request, resp.output)
     return resp
+
+
+def call_cost(catalog_entry: Any, tokens_in: Optional[int], tokens_out: Optional[int]) -> Dict[str, Any]:
+    """``{"cost", "currency"}`` for one call from the catalog entry's ``pricing`` (1.41.0), else {}.
+
+    ``inference.model_catalog.models.<alias>.pricing: {input_per_million, output_per_million, currency}``
+    (currency defaults to USD). A price is the solution's to state: a local model has none, and the event
+    then has no cost rather than a made-up one. Cost needs every count the price uses; a count the server
+    did not report leaves the cost out. A pricing block that is not numbers raises ``ValueError``."""
+    pricing = catalog_entry.get("pricing") if isinstance(catalog_entry, dict) else None
+    if not pricing:
+        return {}
+    if not isinstance(pricing, dict):
+        raise ValueError(f"inference.model_catalog pricing must be a mapping, got {pricing!r}")
+    try:
+        rate_in = float(pricing.get("input_per_million", 0) or 0)
+        rate_out = float(pricing.get("output_per_million", 0) or 0)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"inference.model_catalog pricing is not numeric: {pricing!r}") from exc
+    if (rate_in and tokens_in is None) or (rate_out and tokens_out is None):
+        return {}
+    cost = (rate_in * (tokens_in or 0) + rate_out * (tokens_out or 0)) / 1_000_000
+    return {"cost": round(cost, 8), "currency": str(pricing.get("currency") or "USD")}
 
 
 def llm_route(config: Dict[str, Any], request: InferenceRequest) -> Dict[str, Any]:

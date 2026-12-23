@@ -11,6 +11,7 @@ from typing import Any, Optional
 import aiohttp
 
 from k9_aif_abb.k9_core.inference.base_llm import BaseLLM
+from k9_aif_abb.k9_core.inference.llm_text import LLMText
 
 _IAM_TOKEN_URL = "https://iam.cloud.ibm.com/identity/token"
 _DEFAULT_WATSONX_URL = "https://us-south.ml.cloud.ibm.com"
@@ -128,7 +129,12 @@ class WatsonxLLM(BaseLLM):
                     results = data.get("results") or []
                     text = (results[0].get("generated_text", "") if results else "").strip()
                     await self.log(f"watsonx.ai responded ({len(text)} chars)", "INFO")
-                    return text or "[WARN] No response from model."
+                    if not text:
+                        return "[WARN] No response from model."
+                    first = results[0]                       # 1.41.0: the counts watsonx.ai reports
+                    return LLMText(text, tokens_in=first.get("input_token_count"),
+                                   tokens_out=first.get("generated_token_count"),
+                                   finish_reason=first.get("stop_reason"))
 
         except Exception as e:
             msg = f"watsonx.ai request failed: {e}"

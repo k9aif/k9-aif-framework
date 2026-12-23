@@ -38,9 +38,9 @@ Detail on each concern: `CLAUDE.md` (rules, gotchas) and `SKILLS.md` (recipes).
 
 | ABB | OOB | Built by / where |
 |---|---|---|
-| `BaseLLM` | `OllamaLLM`, `OpenAILLM`, `AzureOpenAILLM`, `WatsonxLLM`, `K9XLiteLLMBridgeAdapter`, `MockLLM` (1.37.0: `supports_images`; OpenAI, Ollama and Mock take page images) | `LLMFactory`; agents call only `llm_invoke()` |
+| `BaseLLM` | `OllamaLLM`, `OpenAILLM`, `AzureOpenAILLM`, `WatsonxLLM`, `K9XLiteLLMBridgeAdapter`, `MockLLM` (1.37.0: `supports_images`; OpenAI, Ollama and Mock take page images; 1.41.0: replies are `LLMText`, a `str` with the server's token counts and finish reason) | `LLMFactory`; agents call only `llm_invoke()` |
 | `BaseProviderAdapter` | Ollama, OpenAI, Azure OpenAI, watsonx, Mock | `ProviderAdapterRegistry` |
-| `BaseModelRouter` | `K9ModelRouter` (learned routing, eligibility first; 1.37.0: a request with images needs a `vision` model), `DefaultModelRouter` | `ModelRouterFactory` |
+| `BaseModelRouter` | `K9ModelRouter` (learned routing, eligibility first; 1.37.0: a request with images needs a `vision` model; 1.41.0: the decision, token usage and catalog-priced cost on every model-call trace event), `DefaultModelRouter` | `ModelRouterFactory` |
 | `BaseEmbeddingService` | `OllamaEmbeddingService` | `EmbeddingServiceFactory` |
 | `BasePromptEvaluator` | `K9PromptEvaluator` | `EvaluationFactory` |
 

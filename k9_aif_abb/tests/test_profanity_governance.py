@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Ravi Natarajan
+# K9-AIF Framework
 """
 Tests for ProfanityGovernance — now a re-export of the real GuardianGovernance
 (see k9_governance/profanity_governance.py's own docstring for why).

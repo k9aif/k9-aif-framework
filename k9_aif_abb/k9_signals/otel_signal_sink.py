@@ -18,7 +18,7 @@ Mapping:
   ``k9.kind`` (``failure``, ``blocked``, ``hil``).
 - ``LLMCall`` becomes a child span ``"chat <model>"`` with the OpenTelemetry GenAI attributes
   (``gen_ai.request.model``, ``gen_ai.system``, ``gen_ai.usage.input_tokens`` /
-  ``output_tokens``), timed by ``latency_ms``.
+  ``output_tokens``, 1.41.0: ``gen_ai.response.finish_reasons``), timed by ``latency_ms``.
 - Every other event (``ShieldChain``, ``ZeroTrust``, ``HIL``, ...) becomes a span event on the
   innermost open span of its request, or a zero-length span when none is open.
 - Every span carries ``k9.trace_id`` (the framework's id) and the service name is the application.
@@ -164,6 +164,8 @@ class OTelSignalSink(BaseSignalSink):
             attrs["gen_ai.usage.input_tokens"] = event["tokens_in"]
         if isinstance(event.get("tokens_out"), int):
             attrs["gen_ai.usage.output_tokens"] = event["tokens_out"]
+        if event.get("finish_reason"):                       # 1.41.0
+            attrs["gen_ai.response.finish_reasons"] = [str(event["finish_reason"])]
         span = self.tracer.start_span(f"chat {model}", context=self._parent(tid), start_time=start,
                                       attributes=attrs)
         span.end(end_time=end)

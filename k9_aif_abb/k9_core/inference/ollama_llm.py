@@ -11,6 +11,7 @@ import asyncio
 from typing import Any, Optional
 from k9_aif_abb.k9_core.inference.base_llm import BaseLLM
 from k9_aif_abb.k9_core.inference.model_integrity import DigestPin
+from k9_aif_abb.k9_core.inference.llm_text import LLMText
 
 
 class OllamaLLM(BaseLLM):
@@ -119,7 +120,11 @@ class OllamaLLM(BaseLLM):
                     data = await resp.json()
                     text = data.get("response", "").strip()
                     await self.log(f"Ollama responded ({len(text)} chars)", "INFO")
-                    return text or "[WARN] No response from model."
+                    if not text:
+                        return "[WARN] No response from model."
+                    # 1.41.0: the counts Ollama reports (prompt_eval_count is absent when the prompt was cached)
+                    return LLMText(text, tokens_in=data.get("prompt_eval_count"),
+                                   tokens_out=data.get("eval_count"), finish_reason=data.get("done_reason"))
 
         except Exception as e:
             msg = f"Ollama request failed: {e}"

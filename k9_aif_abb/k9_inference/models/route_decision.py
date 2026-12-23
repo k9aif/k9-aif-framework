@@ -3,7 +3,7 @@
 # K9-AIF Framework
 
 from pydantic import BaseModel
-from typing import Dict, Optional
+from typing import Dict, List, Optional
 
 
 class RouteDecision(BaseModel):
@@ -16,8 +16,14 @@ class RouteDecision(BaseModel):
 
     rationale: Optional[str] = None
 
-    # Learned routing (K9ModelRouter): "rules" or "learned", the chosen
+    # Learned routing (K9ModelRouter): "rules", "learned" or (1.41.0) "default" when no rule matched, the chosen
     # model's predicted quality (0-100), and every candidate's prediction.
     strategy: Optional[str] = None
     predicted_quality: Optional[float] = None
     predictions: Optional[Dict[str, float]] = None
+
+    # 1.41.0: what the choice was made from, for the LLMCall trace event: the capabilities the request
+    # required (vision and confidential included), the models that had them, and each one's rule score.
+    required_capabilities: Optional[List[str]] = None
+    eligible: Optional[List[str]] = None
+    rule_scores: Optional[Dict[str, float]] = None
