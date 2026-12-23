@@ -12,7 +12,7 @@ k9_filters: the out-of-the-box K9X Filters (1.32.0). The contract is
 | ``json_output`` | K9JsonOutputFilter | out | JSON from the model's text, validated, or a failure |
 | ``provenance`` | K9ProvenanceFilter | in + out | ``sources`` from the k9x Origin answers the agent was given |
 
-Governance decides, filters transform. Design: ``docs/roadmap/k9x-filters-design.md``.
+Governance decides, filters transform. Design: ``docs/design/k9x-filters-design.md``.
 """
 
 from k9_aif_abb.k9_filters.attention import K9AttentionFilter, wrap_untrusted

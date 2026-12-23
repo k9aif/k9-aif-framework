@@ -1,6 +1,6 @@
 # Acting for the caller on outbound calls (1.36.0)
 
-Status: built, opt-in (`security.on_behalf_of`). Not released.
+Status: built in k9-aif 1.36.0, opt-in (`security.on_behalf_of`).
 
 ## Problem
 
@@ -95,13 +95,11 @@ kwargs:
 Verify by hand before wiring: exchange a clerk's and a controller's token with curl and compare
 `resource_access.ap-mcp.roles`.
 
-## Not yet
+## Not covered
 
-- `HttpApiAdapter` and `SqlDataAdapter` (role-mapped credentials via `BaseSecretManager` for backends without OAuth).
-- The agent in the token (`act` claim or per-agent clients): when agents run in separate containers.
-- HIL resume: a tool call resumed after review has no caller; a connector acting for the caller refuses it.
-  Decide whom the resumed call acts for (the approver, or a service identity with the recorded decision),
-  never the original person's stale token.
-- Revocation between exchanges: bounded by token lifetimes (short access tokens; the exchanged-token cache
+- `HttpApiAdapter` and `SqlDataAdapter`.
+- The token names the application acting for the person, not the agent; which agent made the call is in the
+  `OnBehalfOf` log line and trace event.
+- A tool call resumed after HIL review has no caller, so a connector acting for the caller refuses it.
+- Revocation between exchanges is bounded by token lifetimes (short access tokens; the exchanged-token cache
   expires 30 seconds before the token).
-- Unattended batch (no person): a service-account client with only the intake roles.

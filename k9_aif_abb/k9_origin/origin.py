@@ -33,7 +33,7 @@ class BaseOrigin(ABC):
     """
     ABB contract for k9x Origin. Agents get three read operations and nothing else; every
     answer carries ``as_of``, ``source``, ``version`` and flags. Origin states facts and makes
-    no business decisions (rules do). See ``docs/roadmap/k9x-origin-design.md``.
+    no business decisions (rules do). See ``docs/design/k9x-origin-design.md``.
     """
 
     @abstractmethod

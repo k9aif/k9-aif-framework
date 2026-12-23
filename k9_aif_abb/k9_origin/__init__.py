@@ -10,7 +10,7 @@ answers from live state (streams), reads through to the system of record when ne
 before irreversible steps, flags quarantine and conflicts, and screens requests and answers
 with k9x Shield. It states facts; business rules (``K9RulesAgent``) decide.
 
-Design: docs/roadmap/k9x-origin-design.md. Configure in config/config.yaml (``origin:``) and
+Design: docs/design/k9x-origin-design.md. Configure in config/config.yaml (``origin:``) and
 config/origin.yaml. Build with ``OriginFactory.create(config)``.
 """
 

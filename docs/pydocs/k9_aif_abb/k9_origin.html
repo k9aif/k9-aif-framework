@@ -296,7 +296,7 @@ answers from live state (streams), reads through to the system of record when ne
 before irreversible steps, flags quarantine and conflicts, and screens requests and answers
 with k9x Shield. It states facts; business rules (<code>K9RulesAgent</code>) decide.</p>
 
-<p>Design: docs/roadmap/k9x-origin-design.md. Configure in config/config.yaml (<code>origin:</code>) and
+<p>Design: docs/design/k9x-origin-design.md. Configure in config/config.yaml (<code>origin:</code>) and
 config/origin.yaml. Build with <code>OriginFactory.create(config)</code>.</p>
 </div>
 
@@ -316,7 +316,7 @@ config/origin.yaml. Build with <code>OriginFactory.create(config)</code>.</p>
 </span><span id="L-10"><a href="#L-10"><span class="linenos">10</span></a><span class="sd">before irreversible steps, flags quarantine and conflicts, and screens requests and answers</span>
 </span><span id="L-11"><a href="#L-11"><span class="linenos">11</span></a><span class="sd">with k9x Shield. It states facts; business rules (``K9RulesAgent``) decide.</span>
 </span><span id="L-12"><a href="#L-12"><span class="linenos">12</span></a>
-</span><span id="L-13"><a href="#L-13"><span class="linenos">13</span></a><span class="sd">Design: docs/roadmap/k9x-origin-design.md. Configure in config/config.yaml (``origin:``) and</span>
+</span><span id="L-13"><a href="#L-13"><span class="linenos">13</span></a><span class="sd">Design: docs/design/k9x-origin-design.md. Configure in config/config.yaml (``origin:``) and</span>
 </span><span id="L-14"><a href="#L-14"><span class="linenos">14</span></a><span class="sd">config/origin.yaml. Build with ``OriginFactory.create(config)``.</span>
 </span><span id="L-15"><a href="#L-15"><span class="linenos">15</span></a><span class="sd">"""</span>
 </span><span id="L-16"><a href="#L-16"><span class="linenos">16</span></a>
@@ -348,7 +348,7 @@ config/origin.yaml. Build with <code>OriginFactory.create(config)</code>.</p>
 </span><span id="BaseOrigin-34"><a href="#BaseOrigin-34"><span class="linenos">34</span></a><span class="w">    </span><span class="sd">"""</span>
 </span><span id="BaseOrigin-35"><a href="#BaseOrigin-35"><span class="linenos">35</span></a><span class="sd">    ABB contract for k9x Origin. Agents get three read operations and nothing else; every</span>
 </span><span id="BaseOrigin-36"><a href="#BaseOrigin-36"><span class="linenos">36</span></a><span class="sd">    answer carries ``as_of``, ``source``, ``version`` and flags. Origin states facts and makes</span>
-</span><span id="BaseOrigin-37"><a href="#BaseOrigin-37"><span class="linenos">37</span></a><span class="sd">    no business decisions (rules do). See ``docs/roadmap/k9x-origin-design.md``.</span>
+</span><span id="BaseOrigin-37"><a href="#BaseOrigin-37"><span class="linenos">37</span></a><span class="sd">    no business decisions (rules do). See ``docs/design/k9x-origin-design.md``.</span>
 </span><span id="BaseOrigin-38"><a href="#BaseOrigin-38"><span class="linenos">38</span></a><span class="sd">    """</span>
 </span><span id="BaseOrigin-39"><a href="#BaseOrigin-39"><span class="linenos">39</span></a>
 </span><span id="BaseOrigin-40"><a href="#BaseOrigin-40"><span class="linenos">40</span></a>    <span class="nd">@abstractmethod</span>
@@ -374,7 +374,7 @@ config/origin.yaml. Build with <code>OriginFactory.create(config)</code>.</p>
 
             <div class="docstring"><p>ABB contract for k9x Origin. Agents get three read operations and nothing else; every
 answer carries <code>as_of</code>, <code>source</code>, <code>version</code> and flags. Origin states facts and makes
-no business decisions (rules do). See <code>docs/roadmap/k9x-origin-design.md</code>.</p>
+no business decisions (rules do). See <code>docs/design/k9x-origin-design.md</code>.</p>
 </div>
 
 

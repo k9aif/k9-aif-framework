@@ -1,6 +1,6 @@
 # K9X Filters: design
 
-Status: version 1 built in k9-aif 1.32.0 (opt-in, off by default). Later versions listed at the end.
+Status: built in k9-aif 1.32.0 (opt-in, off by default).
 
 ## The idea in one line
 
@@ -68,13 +68,12 @@ caller → [filters IN] → Shield/Guardian pre → agent.execute() → [filters
 Not covered in version 1: the orchestrator adapters' own model calls (OpenAI Agents SDK, Claude
 Agent SDK, CrewAI, LangGraph). `K9OpenAIAgent` is a `BaseAgent`, so it is covered.
 
-### Why not inside llm_invoke() (yet)
+### Why not inside llm_invoke()
 
 At the model call the agent has already built its prompt: `InferenceRequest.prompt` is one string,
 and nothing can tell the policy from the retrieved text from the untrusted email, so nothing can be
 reordered. And `llm_invoke()` has no point between choosing the model and calling it; both happen in
-`router.invoke()`. The model-call point is a later version (below), together with labelled prompt
-parts on `InferenceRequest`.
+`router.invoke()`.
 
 ## The contract
 
@@ -199,19 +198,12 @@ fails the agent with the reason. No fallback to the raw text.
 In: notes every k9x Origin answer in the payload. Out: adds `sources` to the result: entity, id,
 `source`, `as_of`, `version` and any flag that is set, for each one. The output itself is unchanged.
 
-### Planned: `deliver` (K9DeliverFilter), out
-
-Calls a formatter agent (Markdown, PDF, JSON) on the output, stores the file in object storage and
-adds `artifacts: [{uri, media_type, title}]` (the HIL artifact shape) to the result. Configured only
-on the step that produces the deliverable, never in the application-wide chain. Waits for the
-formatter agents (`BaseFormatterAgent`, `WebFormatterAgent`) to become real: they are stubs today.
-
 ### Not filters
 
 - PII masking stays in Zero Trust (`SensitiveDataLossGuard`): one masker, not two.
 - Blocking stays in Shield.
 - Summarising a squad's earlier results stays in squad `synthesis:` (`K9ContextSynthesizerAgent`).
-- Rendering a deliverable is a formatter agent's job; a filter may call one (`deliver`).
+- Rendering a deliverable is a formatter agent's job.
 
 ## Writing a filter (SBB)
 
@@ -234,18 +226,3 @@ class TicketIdFilter(BaseFilter):
 
 Add it to `filters.chain` with `class:` and `module:`, or `FilterFactory.register("ticket_ids",
 TicketIdFilter)` at start-up. Recipe and test template: SKILLS.md, "Write a custom filter".
-
-## Later versions
-
-- **Model-call point** in `llm_invoke()`: route, then shape for the chosen model, then call (a router
-  method that calls the model for a decision already made), with labelled prompt parts on
-  `InferenceRequest`. That is where ordering (policy first, task last), delimiters and layout per
-  model belong. Filters there may only reorder and wrap, never write new text, because `llm_invoke()`
-  screens the request before routing.
-- **Embedding scorer** for `attention` (`EmbeddingServiceFactory`).
-- **Compression** with a small model: must run at the agent's input, before Shield, because it writes
-  new text.
-- **`deliver`**, after the formatter agents are real.
-- **Adapters:** the OpenAI adapter's `K9ModelProvider` can take the model-call point.
-- **Evidence:** shaped vs unshaped runs per model (K9X Arena), and a poisoned-document attack with and
-  without the filters (K9X SATAN).

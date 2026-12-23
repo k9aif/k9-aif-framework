@@ -31,7 +31,7 @@ Configuration::
       use: [attention]             # optional: narrow the chain for this agent; [] = none
       attention: {...}             # each filter's settings for this agent
 
-Design: ``docs/roadmap/k9x-filters-design.md``. OOB filters: ``k9_aif_abb.k9_filters``.
+Design: ``docs/design/k9x-filters-design.md``. OOB filters: ``k9_aif_abb.k9_filters``.
 """
 
 from __future__ import annotations

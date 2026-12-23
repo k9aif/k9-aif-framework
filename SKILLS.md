@@ -1713,7 +1713,7 @@ If you are the organization building one: it is a fourth instance of the same th
 ## Skill 17 — Use K9X Filters, and write a custom filter (1.32.0)
 
 Filters shape what flows through an agent. Governance decides ("is this allowed?"); a filter
-transforms ("is this in the right shape?") and never blocks. Design: `docs/roadmap/k9x-filters-design.md`.
+transforms ("is this in the right shape?") and never blocks. Design: `docs/design/k9x-filters-design.md`.
 
 ### Step 1: Turn them on (application config)
 

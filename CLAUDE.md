@@ -456,7 +456,7 @@ makes no business decisions — `K9RulesAgent` (+ `K9RulesAdapter` /
 orchestrators take `origin=`; `OriginMCPServer` serves it. Live state applies
 events by source order (shared `merge_update`); `RedisContextState` for
 clusters (`volatile-lru`, quarantine pinned). Design:
-`docs/roadmap/k9x-origin-design.md`. Tests: `test_k9x_origin.py`,
+`docs/design/k9x-origin-design.md`. Tests: `test_k9x_origin.py`,
 `test_redis_context_state.py` (needs `K9_TEST_REDIS_URL`).
 
 **1.19.0 behaviour (review fixes):** `llm_invoke()` retries are configurable
@@ -754,7 +754,7 @@ stamp makes the call raise before it runs (`tests/test_on_behalf_of_1_36.py`).
   callers), token expired from the store, exchange refused or unreachable, or the process not configured.
 - Not covered: `HttpApiAdapter`, `SqlDataAdapter`; `list_tools()` outside a flow on a connector that acts for the
   caller (refused: no caller); a tool call resumed after HIL (no caller; refused). Design:
-  `docs/roadmap/on-behalf-of-design.md`.
+  `docs/design/on-behalf-of-design.md`.
 
 ## K9X Filters (1.32.0, opt-in)
 
@@ -774,14 +774,14 @@ Shield alone and is blocked with `text_normalize` on (`tests/test_filters_1_32.p
   governance post. In sees the payload before the agent's code runs (still a dict of named parts);
   out sees `result["output"]` and may add result fields (`sources`), which governance post screens
   too. The loop ABBs call the same points around their loop. `execute_stream()`: in only.
-- **Not covered:** the orchestrator adapters' own model calls; the model-call point inside
-  `llm_invoke()` is a later version (it needs labelled prompt parts on `InferenceRequest`).
+- **Not covered:** the orchestrator adapters' own model calls, and the model call inside `llm_invoke()`
+  (a prompt is one string there, with no labelled parts to shape).
 - A filter that raises `PermissionError` becomes `FilterError` (a block belongs in a Shield check);
   any other error propagates like an agent failure. Every record → `FilterApplied` trace event.
 - OOB: `text_normalize` (in), `attention` (in), `json_output` (out), `provenance` (in + out).
   Not filters: PII masking (Zero Trust), blocking (Shield), squad digests (`synthesis:`), rendering a
-  deliverable (a formatter agent; a planned `deliver` filter will call one).
-- Design: `docs/roadmap/k9x-filters-design.md`. Recipe: `SKILLS.md` Skill 17.
+  deliverable (a formatter agent).
+- Design: `docs/design/k9x-filters-design.md`. Recipe: `SKILLS.md` Skill 17.
 
 ## Trace events and K9X Signals sinks (1.40.0)
 
@@ -822,7 +822,7 @@ records a request's whole path, and no content).
   events go and how much of each is kept. Not yet: `execute_stream()` Lifecycle.
 - `LLMCall` (1.41.0) also carries the token counts the server reported, how the router chose the model, attempts,
   `finish_reason` and, with catalog pricing, cost (Model routers, "What a model call records").
-- Consumer: K9X Signals (`k9x-ecosystem/k9x_signals`, design.md). Developer Guide 15.4, `SKILLS.md` Skill 19.
+- Consumer: K9X Signals (`k9x-ecosystem/k9x_signals`). Developer Guide 15.4, `SKILLS.md` Skill 19.
 
 ## Pre-Push Checklist
 

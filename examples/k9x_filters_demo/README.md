@@ -2,7 +2,7 @@
 
 One invoice reviewer agent, the same requests, K9X Filters off and on, a real model. Filters are in
 k9-aif 1.32.0: governance decides ("is this allowed?"), filters transform ("is this in the right
-shape?"). Design: `docs/roadmap/k9x-filters-design.md`.
+shape?"). Design: `docs/design/k9x-filters-design.md`.
 
 Everything is fictional: Harbor Lane Paper Co., invoice INV-4471, Dana's emails.
 

@@ -1466,11 +1466,6 @@ def list_adapters():
         print(f"       import: from {module_path} import {name}")
         print()
 
-    print("Planned (roadmap):")
-    print("  ○  K9XLangChainBridgeAdapter   — LangChain BaseLLM bridge")
-    print("  ○  K9XOpenAIBridgeAdapter      — OpenAI-compatible bridge")
-    print("  ○  K9XAnthropicBridgeAdapter   — Anthropic SDK bridge")
-
 
 def inspect_solution(argv) -> int:
     """k9aif inspect <folder> [--json] [--markdown FILE] [--fail-on critical|violation|warning]

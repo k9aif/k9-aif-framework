@@ -3052,7 +3052,7 @@ Reference application: **K9X Streams** (`k9x-ecosystem/k9x_streams`), an account
 
 ### 15.8 k9x Origin: one call for current truth (1.18)
 
-k9x Origin is built into the framework like k9x Shield. An agent asks one question, `get_current(entity, id)`, and gets **what is true right now and where it came from**: the value, `as_of`, `version`, `source` (stream, system of record, or both) and flags (quarantined, in review, conflict, and since 1.19.0 `verification_failed` when a `verify_before` step couldn't reach the system of record; a failed read-through is `source_unavailable`, distinct from not found). Origin states facts; business rules decide. Full design: `docs/roadmap/k9x-origin-design.md`.
+k9x Origin is built into the framework like k9x Shield. An agent asks one question, `get_current(entity, id)`, and gets **what is true right now and where it came from**: the value, `as_of`, `version`, `source` (stream, system of record, or both) and flags (quarantined, in review, conflict, and since 1.19.0 `verification_failed` when a `verify_before` step couldn't reach the system of record; a failed read-through is `source_unavailable`, distinct from not found). Origin states facts; business rules decide. Full design: `docs/design/k9x-origin-design.md`.
 
 ![An agent's three paths: knowledge, current truth, actions](../diagrams/k9x_origin_big_picture.png)
 

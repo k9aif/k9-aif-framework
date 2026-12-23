@@ -18,5 +18,5 @@ connector can present a token that names them instead of one fixed key:
   caller into request headers for one audience (OOB:
   ``TokenExchangeCredentialBroker``, OAuth 2.0 token exchange, RFC 8693).
 
-Design: ``docs/roadmap/on-behalf-of-design.md``.
+Design: ``docs/design/on-behalf-of-design.md``.
 """

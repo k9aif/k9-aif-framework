@@ -198,7 +198,7 @@ without a Router.
     or unreachable exchange raises `CredentialUnavailableError` (a `PermissionError`, propagating like a Shield
     block). Never a fall back to the shared key.
   - Nothing changes for an application that doesn't set `security.on_behalf_of.enabled`, or for a connector without
-    `on_behalf_of`. Tests: `tests/test_on_behalf_of_1_36.py`. Design: `docs/roadmap/on-behalf-of-design.md`.
+    `on_behalf_of`. Tests: `tests/test_on_behalf_of_1_36.py`. Design: `docs/design/on-behalf-of-design.md`.
 - Not yet: `HttpApiAdapter` / `SqlDataAdapter`; the agent's own identity in the token (all agents share the
   application's client; the framework's log names the agent); a tool call resumed after HIL has no caller and is
   refused when its connector acts for the caller.
@@ -349,7 +349,7 @@ Additive: an agent YAML without `agent_tools:` builds exactly as before.
   their loop. Agent YAML holds everything for the agent under one reserved key, `agent_filters:` (`use:` narrows the chain,
   one section per filter), so filters never collide with other agent YAML keys. `FilterFactory.register()` refuses a
   taken name (OOB included) unless `replace=True`.
-  Design: `docs/roadmap/k9x-filters-design.md`; recipe: SKILLS.md Skill 17.
+  Design: `docs/design/k9x-filters-design.md`; recipe: SKILLS.md Skill 17.
 - OOB filters (`k9_filters/`):
   - `text_normalize` (in): Unicode NFKC, invisible format characters removed, tag characters revealed. Closes a
     gap verified on 1.31.1: `PromptInjectionCheck` passed "ignore all previous instructions" written with a
@@ -1146,7 +1146,7 @@ Tests: `test_orchestrator_knows_only_squads.py` (adds an agent to a squad YAML a
 
 ### Added
 
-- **k9x Origin** (`k9_origin`), built into the framework like k9x Shield: one call for an agent, *what is true right now, and where did it come from?* Design: `docs/roadmap/k9x-origin-design.md`.
+- **k9x Origin** (`k9_origin`), built into the framework like k9x Shield: one call for an agent, *what is true right now, and where did it come from?* Design: `docs/design/k9x-origin-design.md`.
   - `BaseOrigin` / `K9Origin`: `get_current`, `recent_changes`, `query`, `resolve_for_squad`. Each answer carries the value, `as_of`, `version`, `source` (stream, system of record, or both) and flags (quarantined, in review, conflict). Origin states facts and makes no business decisions.
   - Resolver order: per-agent scope → request screening → live state → read-through to the system of record when the entity is missing → verify against it when the asking agent is a `verify_before` step → flags → answer screening → trace.
   - `config/origin.yaml` (`OriginConfig`, `${ENV}` expansion): entities (key, system of record, owned fields, conflict watches), sources, topics, squads (`live_context`, `verify_before`), agents (`allowed_entities`), governance (request and answer checks).

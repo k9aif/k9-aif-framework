@@ -1,4 +1,4 @@
-# k9x Origin — design (K9-AIF 1.18, draft for review)
+# k9x Origin: design (K9-AIF 1.18)
 
 **Status:** built in K9-AIF 1.18.0 (2026-10-13). **Author:** Ravi Natarajan. **Date:** 2026-10-13.
 **Reference implementation:** K9X Streams (streams.k9x.ai), as K9X Satan is for k9x Shield.
@@ -300,25 +300,13 @@ Every setting has a safe default; a minimal file is `entities:` with a `key` eac
 ## 7. Compatibility
 
 - Solutions without `origin:` in `config.yaml` change nothing.
-- 1.17 APIs keep working: `ContextMCPServer`, `BaseOrchestrator(context_state=...)`, `StreamsFactory.create_state()`; they become thin paths into Origin.
-- K9X Streams moves to `origin.yaml` as the reference.
+- 1.17 APIs keep working: `ContextMCPServer`, `BaseOrchestrator(context_state=...)`, `StreamsFactory.create_state()`; they are thin paths into Origin.
+- K9X Streams uses `origin.yaml` as the reference.
 
-## 8. Build order
-
-1. Apply by source order + `version` in answers (correctness first).
-2. `k9_origin` package: `BaseOrigin` / `K9Origin`, `OriginAnswer`, `OriginFactory`, `origin.yaml` loader, scope and Shield steps (from 1.17).
-3. Sources through the existing adapters (MCP client, `BaseApiAdapter`, `BaseDataAdapter`); read-through; verify.
-4. Conflict flags → domain event → rules step → HIL round trip; built-in YAML rules adapter and `RequiresHIL` from a rule decision.
-5. `RedisContextState` with LRU, pinned quarantine, `history_available`.
-6. Orchestrator auto-injection from `squads:`; per-agent scope; `register_on(mcp)` for existing MCP servers.
-7. Docs (Developer Guide, diagrams), K9X Streams migrated, catalog entries, tests at each step.
-
-## 9. Decisions on the open questions (Ravi, 2026-10-13)
+## 8. Design decisions
 
 1. **Freshness:** Origin returns whatever is current, with `as_of` and `source` as facts. No staleness policy in Origin; business rules decide if age matters.
 2. **Business rules:** decisions (e.g. claim over $5,000 → HIL, conflict → HIL) belong to a rules step (`BaseRulesAgent` / `BaseRulesAdapter`), not to Origin. Built-in rules adapter added as a 1.18 companion.
 3. **Config location:** `config/origin.yaml`, next to `config/config.yaml`.
 4. **Data sources:** no new connectors. Point at what organizations already run (data platforms, warehouses, streaming platforms, their MCP servers) through the framework's existing adapters and MCP client.
 5. **Names in code:** `k9_origin`, `BaseOrigin` / `K9Origin`, `OriginFactory`, `OriginAnswer`, `OriginMCPServer` (section 2).
-
-Still open: per-agent scope from Zero Trust identity later; Flink as a documented pattern in 1.18 (proposed) rather than a state backend.
