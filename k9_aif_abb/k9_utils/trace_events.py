@@ -19,7 +19,7 @@ anywhere unless an application attaches something to receive it:
 
 A callback or sink that raises is logged and counted
 (``trace_sink_failures()``) and never breaks the request. Every event carries
-``ts`` (UTC, ISO 8601) and, when the application is named (``set_trace_app()``
+``ts`` (UTC, ISO 8601), ``seq`` (order of emission in the process) and, when the application is named (``set_trace_app()``
 or ``$K9_APP_NAME``), ``app`` (1.40.0).
 
 llm_invoke.py originally had a private, LLM-call-only version of this
@@ -53,6 +53,7 @@ copy of the caller's context, so they share the id.
 from __future__ import annotations
 
 import contextvars
+import itertools
 import functools
 import inspect
 import logging
@@ -80,6 +81,8 @@ DEFAULT_CALLBACK = "default"
 # Event types only named sinks receive: the default callback gets what it got before 1.40.0.
 SINK_ONLY_TYPES = frozenset({"Lifecycle", "HIL"})
 _ERROR_TEXT_MAX = 300
+# Order of emission in this process (``seq``): events in the same millisecond keep their order.
+_SEQ = itertools.count(1)
 
 _TRACE_ID: contextvars.ContextVar = contextvars.ContextVar("k9_trace_id", default=None)
 
@@ -198,7 +201,7 @@ def _deliver(name: str, fn: TraceSink, event: Dict[str, Any]) -> None:
 
 def emit_trace_event(event: Dict[str, Any]) -> None:
     """Push one event to the default callback and every attached sink. Never raises.
-    Each receiver gets its own copy, stamped with ``trace_id`` (inside a trace_scope()), ``ts``
+    Each receiver gets its own copy, stamped with ``trace_id`` (inside a trace_scope()), ``ts``, ``seq``
     and ``app``; a value the emitter set is kept."""
     callback = _trace_callback
     sinks = tuple(_sinks.items())
@@ -210,6 +213,7 @@ def emit_trace_event(event: Dict[str, Any]) -> None:
     if tid:
         stamped.setdefault("trace_id", tid)
     stamped.setdefault("ts", datetime.now(timezone.utc).isoformat(timespec="milliseconds"))
+    stamped.setdefault("seq", next(_SEQ))
     app = _app_name()
     if app:
         stamped.setdefault("app", app)

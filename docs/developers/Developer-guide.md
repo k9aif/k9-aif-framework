@@ -2787,7 +2787,8 @@ set_trace_app("das")          # or $K9_APP_NAME: the `app` field on every event
 
 - A callback or sink that raises is logged and counted (`trace_sink_failures()`); the request continues and the
   other receivers still get the event. Each receiver gets its own copy.
-- Every event carries `ts` (UTC, ISO 8601), `app` when the application is named, and `trace_id` inside a
+- Every event carries `ts` (UTC, ISO 8601), `seq` (order of emission in the process: events in the same
+  millisecond keep their order), `app` when the application is named, and `trace_id` inside a
   trace scope: `Router.route()`, `execute_squads()` and the orchestration adapters' `execute_flow()` open one from
   the payload's `trace_id`, `correlation_id` or `job_id`.
 - `Lifecycle`: `{level: router|orchestrator|squad|agent, name, phase: start|end|error, duration_ms}`; an error

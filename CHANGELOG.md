@@ -13,7 +13,8 @@ All notable changes to K9-AIF are documented here.
   - `add_trace_sink(fn, name)` / `remove_trace_sink(name)` / `trace_sinks()` / `clear_trace_sinks()`: any number
     of named sinks beside the default callback. A receiver that raises is logged and counted
     (`trace_sink_failures()`) and never breaks the request; each receiver gets its own copy.
-  - Every event carries `ts` (UTC) and `app` (`set_trace_app()` or `$K9_APP_NAME`) besides `trace_id`.
+  - Every event carries `ts` (UTC), `seq` (order of emission in the process) and `app` (`set_trace_app()` or
+    `$K9_APP_NAME`) besides `trace_id`.
   - `Lifecycle` events, start / end / error with `duration_ms`, and on error `kind` (`failure`, `blocked`,
     `hil`), `error_type`, `error`: `BaseRouter.route()`, `BaseOrchestrator.execute_squads()`,
     `BaseSquad.execute()`, every agent call (the `BaseAgent` wrapper). Overrides are covered; `super().execute()`

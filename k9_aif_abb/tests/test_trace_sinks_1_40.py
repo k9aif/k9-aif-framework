@@ -302,3 +302,12 @@ def test_events_inside_route_carry_the_requests_trace_id_with_or_without_sinks(t
     r = _router(_Orch(), tmp_path)
     r.route({"event_type": "ap.invoice", "correlation_id": "corr-3"})
     assert [(e["type"], e["trace_id"]) for e in default_cb] == [("ShieldChain", "corr-3")]
+
+
+def test_seq_keeps_the_order_of_events_in_the_same_millisecond(sink):
+    for n in range(50):
+        emit_trace_event({"type": "X", "n": n})
+    seqs = [e["seq"] for e in sink]
+    assert seqs == sorted(seqs) and len(set(seqs)) == 50
+    emit_trace_event({"type": "X", "seq": "kept"})
+    assert sink[-1]["seq"] == "kept"

@@ -120,6 +120,9 @@
             <li>
                     <a class="function" href="#test_events_inside_route_carry_the_requests_trace_id_with_or_without_sinks">test_events_inside_route_carry_the_requests_trace_id_with_or_without_sinks</a>
             </li>
+            <li>
+                    <a class="function" href="#test_seq_keeps_the_order_of_events_in_the_same_millisecond">test_seq_keeps_the_order_of_events_in_the_same_millisecond</a>
+            </li>
     </ul>
 
 
@@ -453,6 +456,15 @@ events it saw before 1.40.0.</p>
 </span><span id="L-302"><a href="#L-302"><span class="linenos">302</span></a>    <span class="n">r</span> <span class="o">=</span> <span class="n">_router</span><span class="p">(</span><span class="n">_Orch</span><span class="p">(),</span> <span class="n">tmp_path</span><span class="p">)</span>
 </span><span id="L-303"><a href="#L-303"><span class="linenos">303</span></a>    <span class="n">r</span><span class="o">.</span><span class="n">route</span><span class="p">({</span><span class="s2">"event_type"</span><span class="p">:</span> <span class="s2">"ap.invoice"</span><span class="p">,</span> <span class="s2">"correlation_id"</span><span class="p">:</span> <span class="s2">"corr-3"</span><span class="p">})</span>
 </span><span id="L-304"><a href="#L-304"><span class="linenos">304</span></a>    <span class="k">assert</span> <span class="p">[(</span><span class="n">e</span><span class="p">[</span><span class="s2">"type"</span><span class="p">],</span> <span class="n">e</span><span class="p">[</span><span class="s2">"trace_id"</span><span class="p">])</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">default_cb</span><span class="p">]</span> <span class="o">==</span> <span class="p">[(</span><span class="s2">"ShieldChain"</span><span class="p">,</span> <span class="s2">"corr-3"</span><span class="p">)]</span>
+</span><span id="L-305"><a href="#L-305"><span class="linenos">305</span></a>
+</span><span id="L-306"><a href="#L-306"><span class="linenos">306</span></a>
+</span><span id="L-307"><a href="#L-307"><span class="linenos">307</span></a><span class="k">def</span><span class="w"> </span><span class="nf">test_seq_keeps_the_order_of_events_in_the_same_millisecond</span><span class="p">(</span><span class="n">sink</span><span class="p">):</span>
+</span><span id="L-308"><a href="#L-308"><span class="linenos">308</span></a>    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">50</span><span class="p">):</span>
+</span><span id="L-309"><a href="#L-309"><span class="linenos">309</span></a>        <span class="n">emit_trace_event</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"X"</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">:</span> <span class="n">n</span><span class="p">})</span>
+</span><span id="L-310"><a href="#L-310"><span class="linenos">310</span></a>    <span class="n">seqs</span> <span class="o">=</span> <span class="p">[</span><span class="n">e</span><span class="p">[</span><span class="s2">"seq"</span><span class="p">]</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">sink</span><span class="p">]</span>
+</span><span id="L-311"><a href="#L-311"><span class="linenos">311</span></a>    <span class="k">assert</span> <span class="n">seqs</span> <span class="o">==</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">seqs</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">seqs</span><span class="p">))</span> <span class="o">==</span> <span class="mi">50</span>
+</span><span id="L-312"><a href="#L-312"><span class="linenos">312</span></a>    <span class="n">emit_trace_event</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"X"</span><span class="p">,</span> <span class="s2">"seq"</span><span class="p">:</span> <span class="s2">"kept"</span><span class="p">})</span>
+</span><span id="L-313"><a href="#L-313"><span class="linenos">313</span></a>    <span class="k">assert</span> <span class="n">sink</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s2">"seq"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"kept"</span>
 </span></pre></div>
 
 
@@ -1276,6 +1288,30 @@ Use <code><a href="#APOrchestrator.execute_squads">execute_squads()</a></code> f
 </span><span id="test_events_inside_route_carry_the_requests_trace_id_with_or_without_sinks-303"><a href="#test_events_inside_route_carry_the_requests_trace_id_with_or_without_sinks-303"><span class="linenos">303</span></a>    <span class="n">r</span> <span class="o">=</span> <span class="n">_router</span><span class="p">(</span><span class="n">_Orch</span><span class="p">(),</span> <span class="n">tmp_path</span><span class="p">)</span>
 </span><span id="test_events_inside_route_carry_the_requests_trace_id_with_or_without_sinks-304"><a href="#test_events_inside_route_carry_the_requests_trace_id_with_or_without_sinks-304"><span class="linenos">304</span></a>    <span class="n">r</span><span class="o">.</span><span class="n">route</span><span class="p">({</span><span class="s2">"event_type"</span><span class="p">:</span> <span class="s2">"ap.invoice"</span><span class="p">,</span> <span class="s2">"correlation_id"</span><span class="p">:</span> <span class="s2">"corr-3"</span><span class="p">})</span>
 </span><span id="test_events_inside_route_carry_the_requests_trace_id_with_or_without_sinks-305"><a href="#test_events_inside_route_carry_the_requests_trace_id_with_or_without_sinks-305"><span class="linenos">305</span></a>    <span class="k">assert</span> <span class="p">[(</span><span class="n">e</span><span class="p">[</span><span class="s2">"type"</span><span class="p">],</span> <span class="n">e</span><span class="p">[</span><span class="s2">"trace_id"</span><span class="p">])</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">default_cb</span><span class="p">]</span> <span class="o">==</span> <span class="p">[(</span><span class="s2">"ShieldChain"</span><span class="p">,</span> <span class="s2">"corr-3"</span><span class="p">)]</span>
+</span></pre></div>
+
+
+    
+
+                </section>
+                <section id="test_seq_keeps_the_order_of_events_in_the_same_millisecond">
+                            <input id="test_seq_keeps_the_order_of_events_in_the_same_millisecond-view-source" class="view-source-toggle-state" type="checkbox" aria-hidden="true" tabindex="-1">
+<div class="attr function">
+            
+        <span class="def">def</span>
+        <span class="name">test_seq_keeps_the_order_of_events_in_the_same_millisecond</span><span class="signature pdoc-code condensed">(<span class="param"><span class="n">sink</span></span><span class="return-annotation">):</span></span>
+
+                <label class="view-source-button" for="test_seq_keeps_the_order_of_events_in_the_same_millisecond-view-source"><span>View Source</span></label>
+
+    </div>
+    <a class="headerlink" href="#test_seq_keeps_the_order_of_events_in_the_same_millisecond"></a>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="test_seq_keeps_the_order_of_events_in_the_same_millisecond-308"><a href="#test_seq_keeps_the_order_of_events_in_the_same_millisecond-308"><span class="linenos">308</span></a><span class="k">def</span><span class="w"> </span><span class="nf">test_seq_keeps_the_order_of_events_in_the_same_millisecond</span><span class="p">(</span><span class="n">sink</span><span class="p">):</span>
+</span><span id="test_seq_keeps_the_order_of_events_in_the_same_millisecond-309"><a href="#test_seq_keeps_the_order_of_events_in_the_same_millisecond-309"><span class="linenos">309</span></a>    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">50</span><span class="p">):</span>
+</span><span id="test_seq_keeps_the_order_of_events_in_the_same_millisecond-310"><a href="#test_seq_keeps_the_order_of_events_in_the_same_millisecond-310"><span class="linenos">310</span></a>        <span class="n">emit_trace_event</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"X"</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">:</span> <span class="n">n</span><span class="p">})</span>
+</span><span id="test_seq_keeps_the_order_of_events_in_the_same_millisecond-311"><a href="#test_seq_keeps_the_order_of_events_in_the_same_millisecond-311"><span class="linenos">311</span></a>    <span class="n">seqs</span> <span class="o">=</span> <span class="p">[</span><span class="n">e</span><span class="p">[</span><span class="s2">"seq"</span><span class="p">]</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">sink</span><span class="p">]</span>
+</span><span id="test_seq_keeps_the_order_of_events_in_the_same_millisecond-312"><a href="#test_seq_keeps_the_order_of_events_in_the_same_millisecond-312"><span class="linenos">312</span></a>    <span class="k">assert</span> <span class="n">seqs</span> <span class="o">==</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">seqs</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">seqs</span><span class="p">))</span> <span class="o">==</span> <span class="mi">50</span>
+</span><span id="test_seq_keeps_the_order_of_events_in_the_same_millisecond-313"><a href="#test_seq_keeps_the_order_of_events_in_the_same_millisecond-313"><span class="linenos">313</span></a>    <span class="n">emit_trace_event</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"X"</span><span class="p">,</span> <span class="s2">"seq"</span><span class="p">:</span> <span class="s2">"kept"</span><span class="p">})</span>
+</span><span id="test_seq_keeps_the_order_of_events_in_the_same_millisecond-314"><a href="#test_seq_keeps_the_order_of_events_in_the_same_millisecond-314"><span class="linenos">314</span></a>    <span class="k">assert</span> <span class="n">sink</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s2">"seq"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"kept"</span>
 </span></pre></div>
 
 

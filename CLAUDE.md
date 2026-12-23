@@ -786,8 +786,8 @@ records a request's whole path, and no content).
   callback (one, replaced by a second call); it never receives `Lifecycle` or `HIL` (`SINK_ONLY_TYPES`), so an
   existing callback (DAS's UI progress feed) gets no new traffic. `add_trace_sink(fn, name)` attaches any number
   of named sinks that get every event. A receiver that raises is logged and counted (`trace_sink_failures()`),
-  never breaks the request. Each receiver gets its own copy stamped with `ts`, `app` (`set_trace_app()` /
-  `$K9_APP_NAME`) and `trace_id`.
+  never breaks the request. Each receiver gets its own copy stamped with `ts`, `seq` (order of emission in the process), `app`
+  (`set_trace_app()` / `$K9_APP_NAME`) and `trace_id`.
 - `Lifecycle` start/end/error: `BaseRouter.route()`, `BaseOrchestrator.execute_squads()`, `BaseSquad.execute()`
   and the `BaseAgent` wrapper (governance included, so a Shield block is the agent's `kind: blocked`). Router,
   squad and agent are wrapped at class definition (`traced()`), so overrides are covered and `super().execute()`
