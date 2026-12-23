@@ -4,6 +4,38 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
+## [1.42.0] — 2026-12-23
+
+### Added
+- **Project, team and environment on every trace event.** An organization runs many applications per project, each
+  in several environments; a store had only the application name to group by. An application now declares them in
+  its own `signals:` block, beside `app:`:
+  ```yaml
+  signals:
+    enabled: true
+    app: invoice-intake
+    sink: kafka
+    project: accounts-payable   # optional
+    team: finance-ai            # optional
+    env: prod                   # optional
+  ```
+  - `SignalSinkFactory.configure()` reads them and calls `set_trace_labels()` (`k9_utils/trace_events.py`,
+    `LABEL_KEYS = ("project", "team", "env")`); every event a receiver gets carries them, like `app`.
+  - Values are the application's (SBB config); the framework defines the keys only. A label must be a single line
+    of at most 120 characters; any other key in `set_trace_labels()` raises `ValueError` at start-up.
+  - `OTelSignalSink`: `project` is `service.namespace`, `env` is `deployment.environment.name`, `team` is
+    `k9.team` on the resource.
+  - Topics are unchanged (`k9x.signals.<app>`), so an application name stays unique across an organization.
+  - K9X Signals 1.2.0 groups applications by project, opens one Overview per project and filters by environment.
+- Tests: `tests/test_signal_labels_1_42.py`.
+
+### Changed
+- Plans are no longer in this repository: `updates_backlog.md` and the LLM bridge roadmap were removed,
+  `docs/roadmap/` is now `docs/design/` (the Filters, Origin and acting-for-the-caller notes, describing what is
+  built), and `k9aif` no longer lists planned adapters.
+
+---
+
 ## [1.41.0] — 2026-12-23
 
 ### Added

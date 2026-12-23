@@ -820,6 +820,9 @@ records a request's whole path, and no content).
   publish.
 - No config switch for event types, by decision: a switch would leave gaps in the record. Configuration is where
   events go and how much of each is kept. Not yet: `execute_stream()` Lifecycle.
+- Labels (1.42.0): `project`, `team`, `env` in the `signals:` block (`LABEL_KEYS`, values are the application's)
+  are stamped on every event by `set_trace_labels()`, like `app`; OTel maps them to `service.namespace`,
+  `deployment.environment.name`, `k9.team`. Topics stay per application. Test: `tests/test_signal_labels_1_42.py`.
 - `LLMCall` (1.41.0) also carries the token counts the server reported, how the router chose the model, attempts,
   `finish_reason` and, with catalog pricing, cost (Model routers, "What a model call records").
 - Consumer: K9X Signals (`k9x-ecosystem/k9x_signals`). Developer Guide 15.4, `SKILLS.md` Skill 19.

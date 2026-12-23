@@ -13,7 +13,10 @@ Config::
 
     signals:
       enabled: true
-      app: das                  # names the application on every event; or $K9_APP_NAME. Required.
+      app: my-app               # names the application on every event; or $K9_APP_NAME. Required.
+      project: my-project       # 1.42.0, optional: labels on every event (LABEL_KEYS), values set by the
+      team: my-team             #   application; a store groups by project and filters by env. The OTel
+      env: prod                 #   sink maps them to service.namespace and deployment.environment.name.
       sink: kafka               # kafka | otel | jsonl | a registered name | {class: ..., module: ...}
       capture: metadata         # 1.40.0: metadata only (no content kept)
       queue_size: 10000         # events waiting to be written; beyond it they are dropped and counted
@@ -118,8 +121,14 @@ class SignalSinkFactory:
             capture_level(cfg)                                     # refuse an unavailable level first
             if "sink" not in cfg:
                 raise ValueError("signals.enabled needs signals.sink: kafka, otel, jsonl or your own")
-            cls = SignalSinkFactory._class_for(cfg["sink"])
-            sink = cls(cfg, app=str(app), root_config=config)
+            labels = {k: cfg.get(k) for k in trace_events.LABEL_KEYS if cfg.get(k) not in (None, "")}
+            trace_events.set_trace_labels(labels)                  # refuse a bad label before building the sink
+            try:
+                cls = SignalSinkFactory._class_for(cfg["sink"])
+                sink = cls(cfg, app=str(app), root_config=config)
+            except Exception:
+                trace_events.set_trace_labels(None)                # nothing attached: no labels left behind
+                raise
             trace_events.set_trace_app(str(app))
             trace_events.add_trace_sink(sink, SINK_NAME)
             SignalSinkFactory._sink = sink
@@ -127,7 +136,8 @@ class SignalSinkFactory:
             if not SignalSinkFactory._atexit:
                 atexit.register(SignalSinkFactory.reset)           # write what is queued when the process ends
                 SignalSinkFactory._atexit = True
-        log.info("[Factory] K9X Signals on: app=%s sink=%s capture=%s", app, sink.name, sink.capture)
+        log.info("[Factory] K9X Signals on: app=%s sink=%s capture=%s labels=%s", app, sink.name, sink.capture,
+                 trace_events.trace_labels() or "-")
         return True
 
     @staticmethod
@@ -151,3 +161,4 @@ class SignalSinkFactory:
             sink.close()
         if was_on:
             trace_events.set_trace_app(None)
+            trace_events.set_trace_labels(None)

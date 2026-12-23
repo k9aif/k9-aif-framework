@@ -47,6 +47,9 @@ monitors:
 signals:
   enabled: false
   # app: my-app                 # required when enabled (or $K9_APP_NAME)
+  # project: my-project         # 1.42.0, optional labels on every event, set by the application:
+  # team: my-team               #   the project it belongs to, the team that owns it,
+  # env: prod                   #   the environment it runs in (a store groups and filters by them)
   sink: jsonl                   # kafka | otel | jsonl
   capture: metadata             # no content kept (the only level in 1.40.0)
   queue_size: 10000             # beyond it events are dropped and counted, never waited for

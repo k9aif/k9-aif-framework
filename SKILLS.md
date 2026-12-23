@@ -1846,6 +1846,9 @@ governance decisions and HIL hand-offs recorded, for K9X Signals, a file, or an 
      enabled: true
      app: ap-demo          # required (or $K9_APP_NAME): names the application on every event
      sink: kafka           # kafka (topic k9x.signals.<app>) | otel | jsonl
+     project: ap-project   # optional (1.42.0): the project, team and environment, on every event
+     team: finance-ai
+     env: prod
    ```
 
    A process with neither (a script running squads): `SignalSinkFactory.configure(config)` at start-up.

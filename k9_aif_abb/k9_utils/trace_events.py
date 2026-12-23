@@ -20,7 +20,8 @@ anywhere unless an application attaches something to receive it:
 A callback or sink that raises is logged and counted
 (``trace_sink_failures()``) and never breaks the request. Every event carries
 ``ts`` (UTC, ISO 8601), ``seq`` (order of emission in the process) and, when the application is named (``set_trace_app()``
-or ``$K9_APP_NAME``), ``app`` (1.40.0).
+or ``$K9_APP_NAME``), ``app`` (1.40.0), and the labels the application declared (``set_trace_labels()``:
+``project``, ``team``, ``env``; 1.42.0) so a store can group applications by project and environment.
 
 llm_invoke.py originally had a private, LLM-call-only version of this
 (``register_trace_callback`` there). This module generalizes it so
@@ -189,6 +190,36 @@ def set_trace_app(name: Optional[str]) -> None:
     _app = name or None
 
 
+# Labels an application may declare in its signals: block (1.42.0). The framework defines the keys; the values are
+# the application's (SBB config): which project it belongs to, which team owns it, which environment it runs in.
+LABEL_KEYS = ("project", "team", "env")
+_labels: Dict[str, str] = {}
+
+
+def set_trace_labels(labels: Optional[Dict[str, Any]]) -> None:
+    """Stamp ``project``, ``team`` and ``env`` on every event (1.42.0). ``None`` or ``{}`` clears them.
+    Only those keys; a value must be a short single-line string (it names a group, it is not content)."""
+    global _labels
+    clean: Dict[str, str] = {}
+    for key, value in (labels or {}).items():
+        if key not in LABEL_KEYS:
+            raise ValueError(f"signals label {key!r} is not one of {LABEL_KEYS}")
+        if value is None or value == "":
+            continue
+        if not isinstance(value, (str, int)) or isinstance(value, bool):
+            raise ValueError(f"signals.{key} must be a string, got {value!r}")
+        text = str(value).strip()
+        if not text or len(text) > 120 or "\n" in text:
+            raise ValueError(f"signals.{key} must be a single line of at most 120 characters")
+        clean[key] = text
+    _labels = clean
+
+
+def trace_labels() -> Dict[str, str]:
+    """The labels stamped on every event (1.42.0)."""
+    return dict(_labels)
+
+
 def _app_name() -> Optional[str]:
     return _app or os.environ.get("K9_APP_NAME") or None
 
@@ -222,6 +253,8 @@ def emit_trace_event(event: Dict[str, Any]) -> None:
     app = _app_name()
     if app:
         stamped.setdefault("app", app)
+    for key, value in _labels.items():
+        stamped.setdefault(key, value)
     if to_default:
         _deliver(DEFAULT_CALLBACK, callback, dict(stamped))
     for name, fn in sinks:

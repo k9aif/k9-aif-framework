@@ -21,7 +21,9 @@ Mapping:
   ``output_tokens``, 1.41.0: ``gen_ai.response.finish_reasons``), timed by ``latency_ms``.
 - Every other event (``ShieldChain``, ``ZeroTrust``, ``HIL``, ...) becomes a span event on the
   innermost open span of its request, or a zero-length span when none is open.
-- Every span carries ``k9.trace_id`` (the framework's id) and the service name is the application.
+- Every span carries ``k9.trace_id`` (the framework's id) and the service name is the application; 1.42.0: the
+  application's ``project`` is ``service.namespace``, ``env`` is ``deployment.environment.name``, ``team`` is
+  ``k9.team``.
 
 The sink uses its own ``TracerProvider``, so an application's global OpenTelemetry setup is left as
 it is. Spans of a request whose end never arrives (a crashed process) are ended as unfinished when
@@ -92,7 +94,15 @@ class OTelSignalSink(BaseSignalSink):
 
         opts = dict((config or {}).get("otel") or {})
         self._trace_api = trace
-        self.provider = TracerProvider(resource=Resource.create({"service.name": app or "k9-aif-app"}))
+        # 1.42.0: the application's labels as the standard resource attributes (service.namespace is the group a
+        # service belongs to; deployment.environment.name its environment), team as k9.team.
+        attrs = {"service.name": app or "k9-aif-app"}
+        cfg = config or {}
+        for key, attr in (("project", "service.namespace"), ("env", "deployment.environment.name"),
+                          ("team", "k9.team")):
+            if cfg.get(key) not in (None, ""):
+                attrs[attr] = str(cfg[key])
+        self.provider = TracerProvider(resource=Resource.create(attrs))
         if exporter is not None:
             self.provider.add_span_processor(SimpleSpanProcessor(exporter))
         else:

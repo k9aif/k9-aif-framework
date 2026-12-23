@@ -21,9 +21,14 @@ It gives every request one path (Router → Orchestrator → Squad → Agent) an
 - **Bring existing agents.** CrewAI crews, LangGraph graphs, Claude Agent SDK and OpenAI Agents SDK agents run under
   K9-AIF governance through orchestrator adapters.
 
-## What's new in 1.41
+## What's new in 1.42
 
-**Every model call says what it cost and why that model.** Each model call now records the token counts the model
+**Signals know the project and environment.** Add `project`, `team` and `env` to an application's `signals:` block
+and every event it records carries them, so K9X Signals groups applications by project, shows one Overview for a
+whole project and filters by environment; OpenTelemetry gets them as `service.namespace` and
+`deployment.environment.name`. No code change.
+
+**1.41: every model call says what it cost and why that model.** Each model call now records the token counts the model
 server reported (Ollama, OpenAI, Azure OpenAI, watsonx.ai, Granite Guardian), whether the model stopped at its token
 limit, how many attempts it took, and how the router chose it: the capabilities the request required, the models
 that had them, each one's score and the router's reasoning. Give a model a price in the catalog

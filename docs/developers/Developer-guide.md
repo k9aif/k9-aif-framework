@@ -2835,6 +2835,9 @@ signals:
   app: ap-demo                 # required, or $K9_APP_NAME
   sink: kafka                  # kafka | otel | jsonl | your own
   capture: metadata            # 1.40.0: no content kept
+  project: accounts-payable    # 1.42.0, optional: on every event; a store groups by project
+  team: finance-ai             #   and filters by env; OTel: service.namespace,
+  env: prod                    #   deployment.environment.name, k9.team
   kafka: {topic: "k9x.signals.{app}"}        # broker: messaging.broker_url
   otel:  {exporter: otlp_http}               # endpoint: $OTEL_EXPORTER_OTLP_ENDPOINT
   jsonl: {path: "./runtime/signals/{app}.jsonl"}
