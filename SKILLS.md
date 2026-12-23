@@ -1859,4 +1859,5 @@ governance decisions and HIL hand-offs recorded, for K9X Signals, a file, or an 
 
 Don'ts: don't publish events from an agent (Kafka ownership); don't block in `write()` waiting on the
 request (the queue already decouples it); don't add content to events yourself: `capture: metadata` strips
-it, and `redacted` / `full` are not available yet.
+it (content keys, and free text under `error`, `message`, `reason` at any depth), and `redacted` / `full` are not
+available yet. Put what a reader needs to count in a structured field (`error_type`, a check name), not in text.

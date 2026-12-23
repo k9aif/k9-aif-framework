@@ -33,7 +33,9 @@ All notable changes to K9-AIF are documented here.
     (nested spans, OTel GenAI attributes on model calls, its own `TracerProvider`).
   - The base keeps the request from ever waiting (bounded queue, one worker thread; a full queue drops, counts
     and logs), counts failed writes, writes what is queued at exit, and at `capture: metadata` strips content
-    keys. `redacted` and `full` are refused until events carry content.
+    keys and free text (`error`, `message`, `reason`) at any depth, since a Shield check's message quotes the
+    text it matched and an exception's message can quote the document; `error_type`, `blocked_by` and each
+    check's name, status and severity stay. `redacted` and `full` are refused until events carry content.
   - A sink that cannot be built raises at start-up (a broker that cannot be reached in production), so an
     application with Signals on never runs unrecorded. `signals.app` (or `$K9_APP_NAME`) is required.
   - Framework `config.yaml`: a `signals:` block, `enabled: false`. Tests: `tests/test_signal_sinks_1_40.py`.

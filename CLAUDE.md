@@ -798,7 +798,9 @@ records a request's whole path, and no content).
   `k9x.signals.<app>` via `K9EventBus`, `OTelSignalSink` as nested spans with OTel GenAI attributes). A monitor
   records metrics, a sink records events. The base owns a bounded queue and one worker thread: the request never
   waits (a full queue drops, counts and logs), a failed `write()` is counted and logged, and `capture: metadata`
-  (the only level in 1.40.0) strips content keys (`CONTENT_KEYS`). `redacted` / `full` are refused until events
+  (the only level in 1.40.0) strips content keys (`CONTENT_KEYS`) and free text (`TEXT_KEYS`: `error`, `message`,
+  `reason`) at any depth: a Shield check's message quotes what it matched and an exception's message can quote the
+  document; `error_type`, `blocked_by` and each check's name, status and severity stay. `redacted` / `full` are refused until events
   carry content (design 8b).
 - **`SignalSinkFactory.configure(config)`** from `signals:` (`enabled`, `app` required or `$K9_APP_NAME`, `sink`,
   `capture`, `queue_size`, per-sink blocks), called by `BaseRouter.__init__` and `BaseOrchestrator.__init__`, so

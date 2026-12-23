@@ -2825,7 +2825,9 @@ signals:
 Every sink extends `BaseSignalSink`: a bounded queue (`queue_size`, default 10000) and one worker thread, so the
 request never waits; a full queue drops the event, counts it and logs; a failed write is counted and logged;
 `stats()` reports queued, written, dropped, failed, pending. `capture: metadata` removes content keys
-(`CONTENT_KEYS`) before writing. A sink that cannot be built (an unreachable broker in production) raises at
+(`CONTENT_KEYS`) and free text (`TEXT_KEYS`: `error`, `message`, `reason`) at any depth before writing: a Shield
+check's message quotes the text it matched, and an exception's message can quote the document. `error_type`,
+`blocked_by` and each check's name, status and severity are kept. A sink that cannot be built (an unreachable broker in production) raises at
 start-up. Your own sink: implement `write(event)`, then `SignalSinkFactory.register()` (SKILLS.md Skill 19).
 
 ### 15.5 BaseMonitor

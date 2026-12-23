@@ -466,7 +466,7 @@ capabilities:
     enabled_by_default: true
     covers: {ASI10: partial}
     summary: One request's inputs, model calls, checks, tool results and decisions can be stitched into a single execution path for audit and incident response.
-    limits: Events reach a receiver only if the application attaches one (register_trace_callback, add_trace_sink, or signals.enabled, which records them through a BaseSignalSink to Kafka, OpenTelemetry or a JSON-lines file, 1.40.0); a sink whose queue is full drops and counts events rather than slow the request; no content is kept (capture metadata); correlating events into multi-step attack detection is left to that sink (SIEM). Agents called outside a Router or orchestrator get an id only if the entry point opens a trace_scope. A request whose payload has no id, routed over messaging, gets one id at the Router and another at the orchestrator. execute_stream() agents emit no Lifecycle events.
+    limits: Events reach a receiver only if the application attaches one (register_trace_callback, add_trace_sink, or signals.enabled, which records them through a BaseSignalSink to Kafka, OpenTelemetry or a JSON-lines file, 1.40.0); a sink whose queue is full drops and counts events rather than slow the request; no content and no free text (error, message and reason, which can quote the request) is kept (capture metadata); correlating events into multi-step attack detection is left to that sink (SIEM). Agents called outside a Router or orchestrator get an id only if the entry point opens a trace_scope. A request whose payload has no id, routed over messaging, gets one id at the Router and another at the orchestrator. execute_stream() agents emit no Lifecycle events.
 
   - id: hil.requires_hil
     kind: component

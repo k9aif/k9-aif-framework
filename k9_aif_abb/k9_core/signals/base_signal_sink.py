@@ -17,8 +17,11 @@ What the base does for every sink:
 - **A failing write never breaks anything.** It is counted (``failed``) and logged; the next event is
   written as usual.
 - **Capture level** (``signals.capture``). ``metadata`` (the default, the only level in 1.40.0): the
-  event's fields minus content (``CONTENT_KEYS``: prompts, answers, payloads, comments). Events built
-  by the framework carry no content today; the strip is the guarantee for events that will.
+  event's fields minus content (``CONTENT_KEYS``: prompts, answers, payloads, comments) and minus free
+  text (``TEXT_KEYS``: ``error``, ``message``, ``reason``), at any depth. Free text is written from the
+  request: a Shield check's message quotes the text it matched, and an exception's message (an agent's
+  ``Lifecycle`` error, a block) can quote the document. The structured fields stay: ``error_type``,
+  ``blocked_by``, each check's name, status and severity, decisions, counts, durations.
   ``redacted`` and ``full`` (masked or complete content, design 8b) are refused until events carry
   content to keep.
 - **JSON-safe.** Each event is converted to plain JSON types (anything else as ``str``) before
@@ -43,6 +46,9 @@ CONTENT_KEYS = frozenset({
     "prompt", "system_prompt", "response", "output", "input", "payload", "text", "content",
     "comment", "messages", "query", "answer", "arguments", "result", "document",
 })
+# Free text built from the request (exception messages, check messages that quote what they matched).
+TEXT_KEYS = frozenset({"error", "message", "reason"})
+_METADATA_DROP = CONTENT_KEYS | TEXT_KEYS
 DEFAULT_QUEUE_SIZE = 10000
 _STOP = object()
 
@@ -57,6 +63,15 @@ def capture_level(cfg: Optional[Dict[str, Any]]) -> str:
         raise ValueError(f"signals.capture: {level!r} is planned, not available: no framework event carries "
                          "content yet, so there is nothing to keep beyond 'metadata'")
     return level
+
+
+def _strip(value: Any, keys: frozenset) -> Any:
+    """``value`` with every mapping key in ``keys`` removed, in nested mappings and lists too."""
+    if isinstance(value, dict):
+        return {k: _strip(v, keys) for k, v in value.items() if k not in keys}
+    if isinstance(value, (list, tuple)):
+        return [_strip(v, keys) for v in value]
+    return value
 
 
 def _json_safe(value: Any) -> Any:
@@ -112,9 +127,10 @@ class BaseSignalSink(ABC):
 
     # ── helpers ────────────────────────────────────────────────────────────
     def prepare(self, event: Dict[str, Any]) -> Dict[str, Any]:
-        """The event as it is written: content removed at ``metadata``, plain JSON types."""
+        """The event as it is written: content and free text removed at ``metadata`` (at any depth),
+        plain JSON types."""
         if self.capture == "metadata":
-            event = {k: v for k, v in event.items() if k not in CONTENT_KEYS}
+            event = _strip(event, _METADATA_DROP)
         return _json_safe(event)
 
     def stats(self) -> Dict[str, int]:
