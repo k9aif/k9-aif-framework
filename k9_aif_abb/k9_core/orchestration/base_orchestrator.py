@@ -167,6 +167,10 @@ class BaseOrchestrator(ABC):
         from k9_aif_abb.k9_factories.credential_broker_factory import CredentialBrokerFactory
         self._on_behalf_of = CredentialBrokerFactory.configure(self.config)
 
+        # K9X Signals (1.40.0, opt-in): signals.enabled attaches the process's trace sink.
+        from k9_aif_abb.k9_factories.signal_sink_factory import SignalSinkFactory
+        SignalSinkFactory.configure(self.config)
+
     # ------------------------------------------------------------------
     @abstractmethod
     def execute_flow(self, payload: Dict[str, Any]) -> Dict[str, Any]:

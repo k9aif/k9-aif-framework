@@ -117,6 +117,10 @@ class BaseRouter(ABC):
         self._session_manager = session_manager or self._bootstrap_session(self.config)
         self.object_store = object_store or self._bootstrap_object_store(self.config)
 
+        # K9X Signals (1.40.0, opt-in): signals.enabled attaches the process's trace sink.
+        from k9_aif_abb.k9_factories.signal_sink_factory import SignalSinkFactory
+        SignalSinkFactory.configure(self.config)
+
         # Where Zero Trust gets caller identity from (None -> security.identity.mode,
         # default 'payload' in 1.x). See k9_security/zero_trust/identity.py.
         self.identity_resolver = identity_resolver

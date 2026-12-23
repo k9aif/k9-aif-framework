@@ -25,6 +25,18 @@ All notable changes to K9-AIF are documented here.
   - `BaseRouter.route()` now opens the trace scope from the payload's `trace_id` / `correlation_id` / `job_id`, so
     events emitted while routing carry the request's id; `handle_requires_hil()` and the HIL resume do the same.
   - No config switch for event types, by design. Tests: `tests/test_trace_sinks_1_40.py`. Developer Guide 15.4.
+- **`BaseSignalSink` ABB and K9X Signals sinks (planned 1.40.0, step 3).** Events are recorded with one config
+  block and no code: `signals: {enabled, app, sink, capture}`, attached by `BaseRouter` and `BaseOrchestrator`
+  through `SignalSinkFactory` (one configuration per process).
+  - OOB: `JsonlSignalSink`, `KafkaSignalSink` (topic `k9x.signals.<app>`, `K9EventBus`), `OTelSignalSink`
+    (nested spans, OTel GenAI attributes on model calls, its own `TracerProvider`).
+  - The base keeps the request from ever waiting (bounded queue, one worker thread; a full queue drops, counts
+    and logs), counts failed writes, writes what is queued at exit, and at `capture: metadata` strips content
+    keys. `redacted` and `full` are refused until events carry content.
+  - A sink that cannot be built raises at start-up (a broker that cannot be reached in production), so an
+    application with Signals on never runs unrecorded. `signals.app` (or `$K9_APP_NAME`) is required.
+  - Framework `config.yaml`: a `signals:` block, `enabled: false`. Tests: `tests/test_signal_sinks_1_40.py`.
+    SKILLS.md Skill 19.
 
 ### Changed
 - k9_inspect K9-PAT-001 title: "Agents that call a model repeatedly use a loop agent" (was "Hand-written model

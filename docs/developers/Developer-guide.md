@@ -2799,8 +2799,33 @@ set_trace_app("das")          # or $K9_APP_NAME: the `app` field on every event
   `published`) from `BaseHILOrchestrator.execute_flow()`, and `resumed` (`decision`, `actor`, `actor_role`,
   `task_id`, `wait_ms`) from `K9EventRouter` before it re-routes. The reviewer's comment is never included.
 - Lifecycle and HIL events cost nothing when no sink is attached: they are not built.
-- There is no switch for event types: what is configurable is where events go and how much of each is kept
-  (K9X Signals sinks, next release).
+- There is no switch for event types: what is configurable is where events go and how much of each is kept.
+
+**Recording events: K9X Signals sinks (1.40.0).** One block in the application's `config.yaml`, no code: the
+Router and the Orchestrators attach the sink when they are built (`SignalSinkFactory.configure`).
+
+```yaml
+signals:
+  enabled: true
+  app: ap-demo                 # required, or $K9_APP_NAME
+  sink: kafka                  # kafka | otel | jsonl | your own
+  capture: metadata            # 1.40.0: no content kept
+  kafka: {topic: "k9x.signals.{app}"}        # broker: messaging.broker_url
+  otel:  {exporter: otlp_http}               # endpoint: $OTEL_EXPORTER_OTLP_ENDPOINT
+  jsonl: {path: "./runtime/signals/{app}.jsonl"}
+```
+
+| Sink | Writes | Use |
+|---|---|---|
+| `KafkaSignalSink` | each event to `k9x.signals.<app>` through `K9EventBus` | production; the K9X Signals app reads `k9x.signals.*` |
+| `OTelSignalSink` | one span per Lifecycle start/end, nested; `LLMCall` as a `chat <model>` span with `gen_ai.*` attributes; other events as span events | an existing OpenTelemetry stack (Jaeger, Tempo, ...) |
+| `JsonlSignalSink` | one JSON line per event | development, one host |
+
+Every sink extends `BaseSignalSink`: a bounded queue (`queue_size`, default 10000) and one worker thread, so the
+request never waits; a full queue drops the event, counts it and logs; a failed write is counted and logged;
+`stats()` reports queued, written, dropped, failed, pending. `capture: metadata` removes content keys
+(`CONTENT_KEYS`) before writing. A sink that cannot be built (an unreachable broker in production) raises at
+start-up. Your own sink: implement `write(event)`, then `SignalSinkFactory.register()` (SKILLS.md Skill 19).
 
 ### 15.5 BaseMonitor
 

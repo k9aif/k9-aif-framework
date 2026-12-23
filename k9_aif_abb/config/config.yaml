@@ -39,6 +39,21 @@ monitors:
     class: k9_aif_abb.k9_core.monitoring.logger_monitor.LoggerMonitor
     kwargs: {}
 
+# ------------------------------------------------------------
+# K9X Signals (1.40.0): record every trace event (Router → Agent lifecycle, model calls,
+# governance, HIL) in a sink. Off here; an SBB turns it on in its own config.yaml.
+# The Router and Orchestrators attach the sink when they are built: no code needed.
+# ------------------------------------------------------------
+signals:
+  enabled: false
+  # app: my-app                 # required when enabled (or $K9_APP_NAME)
+  sink: jsonl                   # kafka | otel | jsonl
+  capture: metadata             # no content kept (the only level in 1.40.0)
+  queue_size: 10000             # beyond it events are dropped and counted, never waited for
+  kafka: {topic: "k9x.signals.{app}"}
+  otel: {exporter: otlp_http}   # endpoint: $OTEL_EXPORTER_OTLP_ENDPOINT
+  jsonl: {path: "./runtime/signals/{app}.jsonl"}
+
 security:
   providers:
     - name: mock

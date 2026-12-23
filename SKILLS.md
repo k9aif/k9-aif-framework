@@ -1832,3 +1832,31 @@ Rules:
 5. Put it where readers look: the application's page (Architecture) or README, with an anchor to link to.
 
 Reference: the Docling + Granite example's Architecture tab (`k9-aif-examples/docling-granite`).
+
+## Skill 19 — Record what an application does: K9X Signals sinks (1.40.0)
+
+**When:** you want every request's path (Router → Orchestrator → Squad → Agent), its model calls,
+governance decisions and HIL hand-offs recorded, for K9X Signals, a file, or an OpenTelemetry tool.
+
+1. **Turn it on in config, no code.** The Router and the Orchestrators attach the sink when they are built:
+
+   ```yaml
+   signals:
+     enabled: true
+     app: ap-demo          # required (or $K9_APP_NAME): names the application on every event
+     sink: kafka           # kafka (topic k9x.signals.<app>) | otel | jsonl
+   ```
+
+   A process with neither (a script running squads): `SignalSinkFactory.configure(config)` at start-up.
+2. **Check it.** Run one request; with `sink: jsonl` read `./runtime/signals/<app>.jsonl`: one `Lifecycle`
+   start and end per layer, the `LLMCall`s inside the agent, all with the request's `trace_id`.
+   `SignalSinkFactory.sink().stats()` gives queued, written, dropped, failed.
+3. **Keep your UI callback.** `register_trace_callback(fn)` still works beside the sink and receives what it
+   always did (no Lifecycle or HIL events). Don't move it to `add_trace_sink`.
+4. **Your own sink:** extend `BaseSignalSink` and implement only `write(event)` (and `on_close()` if it holds
+   a resource); the base gives the queue, failure counting and the capture level. Then
+   `SignalSinkFactory.register("mine", MySink)` and `sink: mine`, or `sink: {class: MySink, module: my.mod}`.
+
+Don'ts: don't publish events from an agent (Kafka ownership); don't block in `write()` waiting on the
+request (the queue already decouples it); don't add content to events yourself: `capture: metadata` strips
+it, and `redacted` / `full` are not available yet.

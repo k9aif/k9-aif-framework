@@ -774,12 +774,13 @@ Shield alone and is blocked with `text_normalize` on (`tests/test_filters_1_32.p
   deliverable (a formatter agent; a planned `deliver` filter will call one).
 - Design: `docs/roadmap/k9x-filters-design.md`. Recipe: `SKILLS.md` Skill 17.
 
-## Trace events (planned 1.40.0: sinks, Lifecycle, HIL)
+## Trace events and K9X Signals sinks (planned 1.40.0)
 
 **Property:** an application can attach any number of receivers to the trace bus without displacing the one it
 has, and an attached sink can rebuild what a request did, Router to Agent, how each layer ended and when it went
 to a person and came back, under one trace id; an application that attaches no sink sees what it saw before.
-**Test:** `tests/test_trace_sinks_1_40.py`.
+**Test:** `tests/test_trace_sinks_1_40.py`, `tests/test_signal_sinks_1_40.py` (one `signals:` block, no code,
+records a request's whole path, and no content).
 
 - One bus, `k9_utils/trace_events.py`; never add a second. `register_trace_callback(fn)` is the default
   callback (one, replaced by a second call); it never receives `Lifecycle` or `HIL` (`SINK_ONLY_TYPES`), so an
@@ -793,9 +794,22 @@ to a person and came back, under one trace id; an application that attaches no s
   is one run. `route()` always opens the trace scope from the payload, like `execute_squads()`.
 - `HIL` raised: `BaseHILOrchestrator.execute_flow()` (under the run's trace id: `handle_requires_hil()` opens the
   scope). Resumed: `K9EventRouter._resume()`, with the decision, who and `wait_ms`; never the reviewer's comment.
+- **Sinks: `BaseSignalSink`** (`k9_core/signals/`; OOB `k9_signals/`: `JsonlSignalSink`, `KafkaSignalSink` to
+  `k9x.signals.<app>` via `K9EventBus`, `OTelSignalSink` as nested spans with OTel GenAI attributes). A monitor
+  records metrics, a sink records events. The base owns a bounded queue and one worker thread: the request never
+  waits (a full queue drops, counts and logs), a failed `write()` is counted and logged, and `capture: metadata`
+  (the only level in 1.40.0) strips content keys (`CONTENT_KEYS`). `redacted` / `full` are refused until events
+  carry content (design 8b).
+- **`SignalSinkFactory.configure(config)`** from `signals:` (`enabled`, `app` required or `$K9_APP_NAME`, `sink`,
+  `capture`, `queue_size`, per-sink blocks), called by `BaseRouter.__init__` and `BaseOrchestrator.__init__`, so
+  Signals needs no code. One configuration per process (`ConfigConflictError`); attaches as sink `signals`, sets
+  the app name, writes what is queued at exit. A sink that cannot be built (broker down in production) raises:
+  the process does not start unrecorded. `register()` or `{class:, module:}` for a solution's own sink.
+- **Kafka ownership holds:** the sink belongs to the process (built by its Router or Orchestrator); agents never
+  publish.
 - No config switch for event types, by decision: a switch would leave gaps in the record. Configuration is where
-  events go and how much of each is kept (`signals:` sinks, next step). Not yet: `execute_stream()` Lifecycle.
-- Consumer: K9X Signals (`k9x-ecosystem/k9x_signals`, design.md). Developer Guide 15.4.
+  events go and how much of each is kept. Not yet: `execute_stream()` Lifecycle.
+- Consumer: K9X Signals (`k9x-ecosystem/k9x_signals`, design.md). Developer Guide 15.4, `SKILLS.md` Skill 19.
 
 ## Pre-Push Checklist
 

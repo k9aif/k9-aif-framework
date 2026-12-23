@@ -60,6 +60,7 @@
                     <li><a href="k9_factories/router_factory.html">router_factory</a></li>
                     <li><a href="k9_factories/security_factory.html">security_factory</a></li>
                     <li><a href="k9_factories/session_factory.html">session_factory</a></li>
+                    <li><a href="k9_factories/signal_sink_factory.html">signal_sink_factory</a></li>
                     <li><a href="k9_factories/streaming_factory.html">streaming_factory</a></li>
                     <li><a href="k9_factories/streams_factory.html">streams_factory</a></li>
             </ul>
@@ -283,8 +284,11 @@ while preserving strict separation between ABB contracts and SBB implementations
 </span><span id="L-108"><a href="#L-108"><span class="linenos">108</span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_factories.credential_broker_factory</span><span class="w"> </span><span class="kn">import</span> <span class="n">CredentialBrokerFactory</span>
 </span><span id="L-109"><a href="#L-109"><span class="linenos">109</span></a>    <span class="n">CredentialBrokerFactory</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>   <span class="c1"># on_behalf_of (1.36.0)</span>
 </span><span id="L-110"><a href="#L-110"><span class="linenos">110</span></a>
-</span><span id="L-111"><a href="#L-111"><span class="linenos">111</span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_governance.guardian_governance</span><span class="w"> </span><span class="kn">import</span> <span class="n">clear_safe_cache</span>
-</span><span id="L-112"><a href="#L-112"><span class="linenos">112</span></a>    <span class="n">clear_safe_cache</span><span class="p">()</span>          <span class="c1"># Guardian's process-wide cache of chunks judged SAFE (1.34.0)</span>
+</span><span id="L-111"><a href="#L-111"><span class="linenos">111</span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_factories.signal_sink_factory</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalSinkFactory</span>
+</span><span id="L-112"><a href="#L-112"><span class="linenos">112</span></a>    <span class="n">SignalSinkFactory</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>         <span class="c1"># K9X Signals sink (1.40.0): detached and closed</span>
+</span><span id="L-113"><a href="#L-113"><span class="linenos">113</span></a>
+</span><span id="L-114"><a href="#L-114"><span class="linenos">114</span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_governance.guardian_governance</span><span class="w"> </span><span class="kn">import</span> <span class="n">clear_safe_cache</span>
+</span><span id="L-115"><a href="#L-115"><span class="linenos">115</span></a>    <span class="n">clear_safe_cache</span><span class="p">()</span>          <span class="c1"># Guardian's process-wide cache of chunks judged SAFE (1.34.0)</span>
 </span></pre></div>
 
 
@@ -321,8 +325,11 @@ while preserving strict separation between ABB contracts and SBB implementations
 </span><span id="reset_all-109"><a href="#reset_all-109"><span class="linenos">109</span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_factories.credential_broker_factory</span><span class="w"> </span><span class="kn">import</span> <span class="n">CredentialBrokerFactory</span>
 </span><span id="reset_all-110"><a href="#reset_all-110"><span class="linenos">110</span></a>    <span class="n">CredentialBrokerFactory</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>   <span class="c1"># on_behalf_of (1.36.0)</span>
 </span><span id="reset_all-111"><a href="#reset_all-111"><span class="linenos">111</span></a>
-</span><span id="reset_all-112"><a href="#reset_all-112"><span class="linenos">112</span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_governance.guardian_governance</span><span class="w"> </span><span class="kn">import</span> <span class="n">clear_safe_cache</span>
-</span><span id="reset_all-113"><a href="#reset_all-113"><span class="linenos">113</span></a>    <span class="n">clear_safe_cache</span><span class="p">()</span>          <span class="c1"># Guardian's process-wide cache of chunks judged SAFE (1.34.0)</span>
+</span><span id="reset_all-112"><a href="#reset_all-112"><span class="linenos">112</span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_factories.signal_sink_factory</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalSinkFactory</span>
+</span><span id="reset_all-113"><a href="#reset_all-113"><span class="linenos">113</span></a>    <span class="n">SignalSinkFactory</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>         <span class="c1"># K9X Signals sink (1.40.0): detached and closed</span>
+</span><span id="reset_all-114"><a href="#reset_all-114"><span class="linenos">114</span></a>
+</span><span id="reset_all-115"><a href="#reset_all-115"><span class="linenos">115</span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">k9_aif_abb.k9_governance.guardian_governance</span><span class="w"> </span><span class="kn">import</span> <span class="n">clear_safe_cache</span>
+</span><span id="reset_all-116"><a href="#reset_all-116"><span class="linenos">116</span></a>    <span class="n">clear_safe_cache</span><span class="p">()</span>          <span class="c1"># Guardian's process-wide cache of chunks judged SAFE (1.34.0)</span>
 </span></pre></div>
 
 
