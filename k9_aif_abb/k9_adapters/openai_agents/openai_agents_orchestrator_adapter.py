@@ -101,6 +101,7 @@ from k9_aif_abb.k9_core.orchestration.base_orchestrator import BaseOrchestrator
 from k9_aif_abb.k9_core.tools.base_tool_dispatcher import BaseToolDispatcher, gate_enabled
 from k9_aif_abb.k9_core.tools.tool_gate_context import GateSession, gate_session
 from k9_aif_abb.k9_security.tool_result_guard import screen_tool_call, screen_tool_result
+from k9_aif_abb.k9_security.vulnerability.review_state import approved_reviews
 from k9_aif_abb.k9_utils.trace_events import emit_trace_event, trace_id_from, trace_scope
 
 from .k9_model_provider import K9ModelProvider, run_closing_provider
@@ -569,7 +570,7 @@ class OpenAIAgentsOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
         return await self._execute_flow_governed(payload)
 
     async def _execute_flow_governed(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        with governed_call(self), trace_scope(trace_id_from(payload)):
+        with governed_call(self), trace_scope(trace_id_from(payload)), approved_reviews(payload):
             sdk_input = self.adapt_input(payload)
 
             zt = self.apply_zero_trust(sdk_input)

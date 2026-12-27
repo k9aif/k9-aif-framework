@@ -16,6 +16,7 @@ from typing import Any, Coroutine, Dict, Optional
 from k9_aif_abb.k9_core.governance.pipeline import NoopGovernance, is_permissive_env, require_governance
 from k9_aif_abb.k9_core.identity.caller_context import CallerContext, caller_scope
 from k9_aif_abb.k9_core.orchestration.hil_signal import RequiresHIL
+from k9_aif_abb.k9_security.vulnerability.review_state import approved_reviews, carried_state
 from k9_aif_abb.k9_utils.trace_events import emit_trace_event, lifecycle, trace_id_from, trace_scope
 from k9_aif_abb.k9_utils.config_flags import config_flag
 
@@ -23,9 +24,11 @@ from k9_aif_abb.k9_utils.config_flags import config_flag
 def resume_payload_with_state(payload: Dict[str, Any], resume_state: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     """The payload to resume with (1.29.0): the original payload, plus the raiser's ``resume_state`` under
     ``_k9_resume`` when there is one. Kept out of the reviewer's ``context``."""
-    if not resume_state:
+    # reviews already approved in this flow stay approved across a later pause (1.45.0)
+    state = {**carried_state(payload), **(resume_state or {})}
+    if not state:
         return payload
-    return {**payload, "_k9_resume": resume_state}
+    return {**payload, "_k9_resume": state}
 
 
 from k9_aif_abb.k9_utils.async_bridge import run_sync as _run_coro_sync  # noqa: E402  (one bridge, 1.31.0)
@@ -197,7 +200,7 @@ class BaseOrchestrator(ABC):
         """
         if not squads:
             return {}
-        with trace_scope(trace_id_from(payload)):   # one id across every squad, agent and check of this run
+        with trace_scope(trace_id_from(payload)), approved_reviews(payload):   # one id across this whole run
             # Lifecycle events (1.40.0): one orchestrator run per execute_squads() call
             with lifecycle("orchestrator", self.layer, squads=[getattr(s, "squad_id", None) for s in squads],
                            parallel=bool(parallel and len(squads) > 1)):
@@ -478,6 +481,11 @@ class BaseOrchestrator(ABC):
         except PermissionError as exc:
             self.logger.warning("[%s] Shield DENIED reason=%s", self.layer, exc)
             return {"allowed": False, "reason": str(exc), "payload": payload}
+        except RequiresHIL as exc:
+            # 1.45.0: not allowed until a person decides; the caller returns self.handle_requires_hil(
+            # sh["requires_hil"], payload). A caller that only reads "allowed" denies it, which is safe.
+            self.logger.warning("[%s] Shield REQUIRES HIL reason=%s", self.layer, exc.reason)
+            return {"allowed": False, "reason": exc.reason, "payload": payload, "requires_hil": exc}
 
         return {"allowed": True, "reason": "Shield check passed", "payload": checked_payload}
 

@@ -11,6 +11,7 @@ import time
 import json
 from typing import Any, Callable, Dict, Iterable, Optional
 
+from k9_aif_abb.k9_core.orchestration.hil_signal import RequiresHIL
 from k9_aif_abb.k9_core.streams.base_context_state import BaseContextState
 from k9_aif_abb.k9_mcp.servers.base_mcp_server import BaseMCPServer
 
@@ -103,7 +104,7 @@ class ContextMCPServer(BaseMCPServer):
                 outcome = self.request_governance.pre_process(payload, {"component": f"mcp:{self.name}:{tool}"})
                 if inspect.isawaitable(outcome):
                     _run_coro_sync(outcome)
-            except PermissionError as exc:
+            except (PermissionError, RequiresHIL) as exc:
                 return str(exc)
         return None
 

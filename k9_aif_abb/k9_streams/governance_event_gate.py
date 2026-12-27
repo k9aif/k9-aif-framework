@@ -14,6 +14,7 @@ import inspect
 import logging
 from typing import Any, Dict, Optional
 
+from k9_aif_abb.k9_core.orchestration.hil_signal import RequiresHIL
 from k9_aif_abb.k9_core.streams.event_envelope import EventEnvelope
 from k9_aif_abb.k9_core.streams.event_governance_gate import (
     EventGovernanceGate,
@@ -59,7 +60,7 @@ class GovernanceEventGate(EventGovernanceGate):
             outcome = self.governance.pre_process(payload, ctx)
             if inspect.isawaitable(outcome):
                 _run_coro_sync(outcome)
-        except PermissionError as exc:
+        except (PermissionError, RequiresHIL) as exc:   # a stream event has nobody to wait for: refused
             log.warning("[EventGate] BLOCK %s %s: %s", envelope.event_type, envelope.event_id, exc)
             emit_trace_event({"type": "EventGate", "event_type": envelope.event_type, "allowed": False,
                               "reason": str(exc)[:300]})

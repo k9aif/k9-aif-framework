@@ -15,7 +15,8 @@ k9_security/
 ├── vulnerability/   k9x_Shield — deterministic pattern-matching checks
 │   ├── checks/          17 concrete BaseVulnerabilityCheck subclasses (OutboundLinkCheck 1.14, PaymentDiversionCheck 1.16.1, RuntimeDetailRequestCheck 1.43, AgentSteeringCheck 1.44)
 │   ├── base_vulnerability_check.py   the Chain-of-Responsibility ABC
-│   ├── vulnerability_chain.py        runs checks, BLOCK/FLAG/strict/fail_open semantics
+│   ├── vulnerability_chain.py        runs checks, BLOCK/REVIEW/FLAG/strict/fail_open semantics
+│   ├── review_state.py               what a person already approved in this flow (REVIEW → RequiresHIL, 1.45)
 │   └── shield_governance.py          concrete BaseGovernance wrapping the chain
 ├── tool_result_guard.py  screen_tool_result / @govern_tool_result — tool OUTPUTS through ingress governance (1.14)
 ├── capabilities.yaml  machine-readable catalog of every control here (OWASP LLM/ASI mapped, known gaps);

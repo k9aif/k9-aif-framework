@@ -149,6 +149,7 @@ from claude_agent_sdk import (
 from k9_aif_abb.k9_adapters.tool_capability import ToolCapability  # noqa: F401  (re-exported, pre-1.27 import path)
 from k9_aif_abb.k9_core.base_adapter import BaseAdapter
 from k9_aif_abb.k9_core.governance.call_context import governed_call
+from k9_aif_abb.k9_security.vulnerability.review_state import approved_reviews
 from k9_aif_abb.k9_utils.trace_events import trace_id_from, trace_scope
 from k9_aif_abb.k9_core.governance.pipeline import assert_governed
 from k9_aif_abb.k9_core.orchestration.base_orchestrator import BaseOrchestrator
@@ -385,7 +386,7 @@ class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
         return self.adapt_output(messages)
 
     async def _execute_flow_governed(self, payload: Dict[str, Any]) -> List[Any]:
-        with governed_call(self), trace_scope(trace_id_from(payload)):   # model calls inside the flow are governed by it
+        with governed_call(self), trace_scope(trace_id_from(payload)), approved_reviews(payload):   # model calls inside the flow are governed by it
             return await self._execute_flow_governed_body(payload)
 
     async def _execute_flow_governed_body(self, payload: Dict[str, Any]) -> List[Any]:

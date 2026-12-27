@@ -16,6 +16,7 @@ from abc import ABC, abstractmethod
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from k9_aif_abb.k9_core.orchestration.hil_signal import RequiresHIL
 from k9_aif_abb.k9_core.streams.base_context_state import BaseContextState, ContextUpdate, FieldChange
 from k9_aif_abb.k9_core.streams.event_envelope import EventEnvelope
 from k9_aif_abb.k9_origin.config import OriginConfig
@@ -200,7 +201,7 @@ class K9Origin(BaseOrigin):
             payload = {"query": json.dumps(args, default=str), "source": "origin_request", "source_tool": tool}
             try:
                 _call(self.request_governance.pre_process, payload, {"component": f"origin:{tool}"})
-            except PermissionError as exc:
+            except (PermissionError, RequiresHIL) as exc:
                 return {"refused_by_governance": True, "tool": tool, "reason": str(exc)}
         return None
 

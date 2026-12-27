@@ -50,6 +50,7 @@ import json
 import logging
 from typing import Any, Callable, Dict, Optional
 
+from k9_aif_abb.k9_core.orchestration.hil_signal import RequiresHIL
 from k9_aif_abb.k9_utils.trace_events import emit_trace_event
 
 log = logging.getLogger("governance.tool_result_guard")
@@ -91,10 +92,12 @@ async def screen_tool_result(governance: Any, tool_name: str, result: Any,
         outcome = governance.pre_process(payload, context)
         if inspect.isawaitable(outcome):
             await outcome
-    except PermissionError as exc:
+    except (PermissionError, RequiresHIL) as exc:
         log.warning("[ToolResultGuard] result of tool=%s WITHHELD: %s", tool_name, exc)
         emit_trace_event({"type": "ToolResultScreen", "tool": tool_name, "allowed": False,
                           "reason": str(exc)[:300]})
+        if isinstance(exc, RequiresHIL):   # 1.45.0: no resume point inside a tool call, so it is refused
+            raise PermissionError(str(exc)) from exc
         raise
     emit_trace_event({"type": "ToolResultScreen", "tool": tool_name, "allowed": True})
 
@@ -166,10 +169,12 @@ async def screen_tool_call(governance: Any, tool_name: str, arguments: Any,
         outcome = governance.pre_process(payload, context)
         if inspect.isawaitable(outcome):
             await outcome
-    except PermissionError as exc:
+    except (PermissionError, RequiresHIL) as exc:
         log.warning("[ToolCallGuard] call to tool=%s REFUSED: %s", tool_name, exc)
         emit_trace_event({"type": "ToolCallScreen", "tool": tool_name, "allowed": False,
                           "reason": str(exc)[:300]})
+        if isinstance(exc, RequiresHIL):   # 1.45.0: no resume point inside a tool call, so it is refused
+            raise PermissionError(str(exc)) from exc
         raise
     emit_trace_event({"type": "ToolCallScreen", "tool": tool_name, "allowed": True})
 

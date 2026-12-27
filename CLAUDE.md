@@ -297,7 +297,8 @@ know which one a question is actually about before answering it:
 `RequestFrequencyCheck`, `OutboundLinkCheck` (1.14, egress, opt-in:
 lookalike / brand-in-subdomain / user@host / IP / punycode links BLOCK,
 shorteners and non-allowlisted hosts FLAG), `PaymentDiversionCheck` (1.16.1, ingress:
-payment redirection + review bypass + concealment, any two block), `RuntimeDetailRequestCheck` (1.43.0, ingress,
+payment redirection + review bypass + concealment, any two block; 1.45.0: `review_new_bank_details: true` asks for a
+person when new bank details stand alone), `RuntimeDetailRequestCheck` (1.43.0, ingress,
 opt-in: content asking for the system's own address, model, configuration or environment), `AgentSteeringCheck`
 (1.44.0, ingress, opt-in: content telling the system to switch off its own controls, or addressing "AI assistants
 reading this page" and dictating the answer)). The phrase checks read
@@ -313,6 +314,16 @@ implementation, i.e. a drop-in `governance=` value for any `BaseAgent`/
 raise is the only block signal; there is no return-value sentinel. A `FLAG`
 under `strict=False` (the common config) just logs and lets the payload
 through unmodified — `ShieldGovernance` never mutates a passing payload.
+**`REVIEW` (1.45.0)** is for content that is doubtful, not proven bad: on ingress `ShieldGovernance` logs
+`REQUIRES HIL by <check>` and raises **`RequiresHIL`** before the agent runs, so the orchestrator's
+`handle_requires_hil()` sends it to a person. Rules: a BLOCK always wins and no approval clears it; `strict=True`
+makes a REVIEW a BLOCK; an approval holds for that check for the rest of the flow (`review_state.py`,
+`_k9_resume["shield_review"]`), a refusal blocks the resumed flow; where nothing can wait for a person (an
+agent's output, a tool call or its result, a stream event, an Origin or MCP request) a REVIEW is refused.
+`apply_shield()` returns it as `requires_hil` with `allowed: False`. Code that runs a `VulnerabilityChain`
+itself must read `result.needs_review` too (`result.passed` is False, `result.blocked` is not True).
+`BaseRouter.admit()` strips `hil_decision` and `_k9_resume` from what a caller sends, so an approval can't be
+forged; a system without `admit()` at its edge must strip them itself. Test: `tests/test_shield_review_1_45.py`.
 `fail_open` controls what happens if a check itself raises: `True` →
 treated as FLAG, `False` → treated as BLOCK. Unset, it follows `K9_ENV`
 (1.19.0): `False` (fail closed) in production, `True` in development/test;
@@ -590,7 +601,7 @@ Tests: `tests/test_large_events.py`.
 `RequiresHIL` (`k9_core/orchestration/hil_signal.py`) is raised by an Agent
 or Squad to trigger a human decision mid-flow. It propagates by exception
 through the normal Agent → Squad → Orchestrator call chain (confirmed:
-`BaseSquad.execute()` logs and re-raises, never swallows) — never a
+`BaseSquad.execute()` logs and re-raises, never swallows; Shield raises it too, for a REVIEW, 1.45.0) — never a
 return-value flag, so it can't be silently dropped by a Squad author who
 never thought about HIL.
 

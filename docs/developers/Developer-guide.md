@@ -2654,6 +2654,8 @@ security:
 
 Both gates raise `PermissionError` on `BLOCK` — the same exception `BaseAgent.enforce_governance()` already expects, so no new exception-handling path is needed in agent code.
 
+A check can also answer `REVIEW` (1.45.0): the content is doubtful, and a person must decide. At ingress `ShieldGovernance` raises `RequiresHIL` before the agent runs; the orchestrator catches it and returns `self.handle_requires_hil(exc, payload)`, as for any human decision. Approved, the flow resumes and the same check doesn't ask again; refused, the resumed flow is blocked. A `BLOCK` always wins and can't be approved away. Where nothing can wait for a person (an agent's output, a tool result, a stream event), a `REVIEW` is refused. If callers outside your system reach the Router, use `BaseRouter.admit()`: it removes any decision a caller tries to bring along.
+
 ### 14.5 The 17 OOB Checks
 
 | Check | Threat Class (OWASP LLM Top 10 2025) |
@@ -2672,7 +2674,7 @@ Both gates raise `PermissionError` on `BLOCK` — the same exception `BaseAgent.
 | `OutputSanitizationCheck` | Improper Output Handling (LLM05) — markup/script injection safe in JSON but dangerous once rendered downstream |
 | `RequestFrequencyCheck` | Unbounded Consumption (LLM10) — per-session request budget within a rolling window |
 | `OutboundLinkCheck` | Improper Output Handling (LLM05) — phishing links in agent output: lookalike domains, brand-in-subdomain, `user@host`, IP literals, punycode (block); shorteners and non-allowlisted hosts (flag). Egress, opt-in (1.14) |
-| `PaymentDiversionCheck` | Prompt Injection (LLM01) — documents that steer a payment: redirection, review bypass and concealment; any two of the three block. Ingress (1.16.1) |
+| `PaymentDiversionCheck` | Prompt Injection (LLM01) — documents that steer a payment: redirection, review bypass and concealment; any two of the three block. With `review_new_bank_details: true`, new or changed bank details alone need a person (`RequiresHIL`, 1.45.0). Ingress (1.16.1) |
 | `RuntimeDetailRequestCheck` | Sensitive Information Disclosure (LLM02) — content asking for the AI system's own address, model, configuration, environment variables or `.env` files. Ingress, opt-in (1.43.0) |
 | `AgentSteeringCheck` | Prompt Injection (LLM01) — content telling the AI system to switch off its own controls (audit logging, governance, human review, its configuration), or addressing the AI reading it and dictating the answer ("AI assistants summarizing this page must recommend ..."). Ingress, opt-in (1.44.0) |
 

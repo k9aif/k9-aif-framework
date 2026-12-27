@@ -4,6 +4,26 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
+## [Unreleased]
+
+### Added
+- **A Shield check can ask for a person.** `CheckStatus.REVIEW` is for content that is doubtful, not proven bad. At
+  ingress `ShieldGovernance` logs `REQUIRES HIL by <check>` and raises `RequiresHIL` before the agent runs, so the case
+  reaches K9X HIL through `handle_requires_hil()`. An approval holds for that check for the rest of the flow, a refusal
+  blocks the resumed flow, a `BLOCK` always wins and is never cleared, and `strict: true` turns a review into a block.
+  Where nothing can wait for a person (an agent's output, a tool call or result, a stream event, an Origin or MCP
+  request) a review is refused.
+- **`PaymentDiversionCheck`: `review_new_bank_details`** (off by default). New or changed bank details on their own need
+  a person. A fraudster and a genuine supplier write the same letter, so Shield and Guardian both passed it.
+- `apply_shield()` returns a review as `requires_hil`, with `allowed: False`.
+- Tests: `tests/test_shield_review_1_45.py`.
+
+### Security
+- `BaseRouter.admit()` removes `hil_decision` and `_k9_resume` from what a caller sends. Before, a request could carry
+  its own forged approval.
+
+---
+
 ## [1.44.0] — 2026-12-26
 
 From K9X Sentinel's open findings, each tested against the code before changing it.

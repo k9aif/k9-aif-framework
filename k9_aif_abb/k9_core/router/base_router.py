@@ -44,6 +44,9 @@ except ImportError as _zt_import_error:
     ZERO_TRUST_AVAILABLE = False
     ZERO_TRUST_IMPORT_ERROR = repr(_zt_import_error)
 
+# Written only by the framework when a paused flow resumes; admit() removes them from what a caller sends (1.45.0)
+HIL_REPLY_FIELDS = ("hil_decision", "_k9_resume")
+
 
 def _event_type_of(router, payload=None, *args, **kwargs):
     payload = payload if payload is not None else kwargs.get("payload")
@@ -172,7 +175,8 @@ class BaseRouter(ABC):
            with the configured BaseAuthenticator;
         2. removes everything a caller could use to self-declare identity or
            trust (principal_id, principal_type, roles, tenant_id, trust_zone,
-           any inbound stamp, the credentials themselves);
+           any inbound stamp, the credentials themselves), and a person's decision
+           (hil_decision, _k9_resume: only the framework's resume writes them, 1.45.0);
         3. adds an HMAC-signed identity stamp (``$K9_IDENTITY_SECRET``) that
            SignedIdentityResolver verifies in every Router/Orchestrator
            downstream, in this process or another.
@@ -184,7 +188,7 @@ class BaseRouter(ABC):
 
         creds = credentials if credentials is not None else payload.get(CREDENTIALS_FIELD) or {}
         cleaned = {k: v for k, v in payload.items()
-                   if k not in CLAIM_FIELDS and k not in (STAMP_FIELD, CREDENTIALS_FIELD)}
+                   if k not in CLAIM_FIELDS and k not in (STAMP_FIELD, CREDENTIALS_FIELD, *HIL_REPLY_FIELDS)}
         if self.authenticator is None:
             self.authenticator = build_authenticator(self.config)
         identity = self.authenticator.authenticate(creds) if (self.authenticator and creds) else None
