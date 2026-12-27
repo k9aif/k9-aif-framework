@@ -12,6 +12,7 @@ Run: pytest k9_aif_abb/tests/test_vision_inputs_1_37.py -v
 """
 
 import asyncio
+from contextlib import nullcontext
 import json
 
 import httpx
@@ -148,7 +149,8 @@ def test_openai_backend_sends_image_parts():
             msg = type("M", (), {"content": '{"amount": 12}'})
             return type("R", (), {"choices": [type("C", (), {"message": msg})]})
 
-    llm._client = type("Client", (), {"chat": type("Chat", (), {"completions": Completions()})})
+    client = type("Client", (), {"chat": type("Chat", (), {"completions": Completions()})})
+    llm._new_client = lambda: nullcontext(client)
     out = asyncio.run(llm.generate("extract", system_prompt="You extract invoices.", images=[PNG]))
     assert out == '{"amount": 12}'
     user = sent["messages"][-1]

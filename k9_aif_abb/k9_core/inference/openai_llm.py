@@ -5,6 +5,7 @@
 # File: k9_aif_abb/k9_core/inference/openai_llm.py
 
 import logging
+from functools import partial
 from typing import Any, Dict, List, Optional
 from k9_aif_abb.k9_core.inference.base_llm import BaseLLM
 from k9_aif_abb.k9_core.inference.llm_text import LLMText
@@ -53,7 +54,11 @@ class OpenAILLM(BaseLLM):
         if base_url:
             client_kwargs["base_url"] = base_url
 
-        self._client = AsyncOpenAI(**client_kwargs)
+        # A client per call (1.46.1): llm_invoke() runs each call on its own event loop, and a client's open
+        # connection belongs to the loop that made it. Kept across calls, openai 3.x failed every second one
+        # with "Event loop is closed". Built once here too, so a missing key still fails at construction.
+        self._new_client = partial(AsyncOpenAI, **client_kwargs)
+        self._new_client()
         self.logger = logging.getLogger("OpenAILLM")
 
     async def generate(self, prompt: str, system_prompt: Optional[str] = None,
@@ -70,12 +75,13 @@ class OpenAILLM(BaseLLM):
         else:
             messages.append({"role": "user", "content": prompt})
         try:
-            response = await self._client.chat.completions.create(
-                model=self.model,
-                messages=messages,
-                temperature=self.temperature,
-                max_tokens=self.max_tokens,
-            )
+            async with self._new_client() as client:
+                response = await client.chat.completions.create(
+                    model=self.model,
+                    messages=messages,
+                    temperature=self.temperature,
+                    max_tokens=self.max_tokens,
+                )
             text = response.choices[0].message.content or ""
             text = text.strip()
             await self.log(f"OpenAI responded ({len(text)} chars)", "INFO")

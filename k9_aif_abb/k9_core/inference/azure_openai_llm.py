@@ -5,6 +5,7 @@
 # File: k9_aif_abb/k9_core/inference/azure_openai_llm.py
 
 import logging
+from functools import partial
 from typing import Any, Optional
 from k9_aif_abb.k9_core.inference.base_llm import BaseLLM
 from k9_aif_abb.k9_core.inference.llm_text import LLMText
@@ -64,11 +65,16 @@ class AzureOpenAILLM(BaseLLM):
                 "Run: pip install openai>=1.0"
             ) from exc
 
-        self._client = AsyncAzureOpenAI(
+        # A client per call (1.46.1): llm_invoke() runs each call on its own event loop, and a client's open
+        # connection belongs to the loop that made it. Kept across calls, openai 3.x failed every second one
+        # with "Event loop is closed". Built once here too, so a missing key still fails at construction.
+        self._new_client = partial(
+            AsyncAzureOpenAI,
             api_key=api_key,
             azure_endpoint=azure_endpoint,
             api_version=api_version,
         )
+        self._new_client()
         self.logger = logging.getLogger("AzureOpenAILLM")
 
     async def generate(self, prompt: str, system_prompt: Optional[str] = None) -> str:
@@ -81,12 +87,13 @@ class AzureOpenAILLM(BaseLLM):
             messages.append({"role": "system", "content": system_prompt})
         messages.append({"role": "user", "content": prompt})
         try:
-            response = await self._client.chat.completions.create(
-                model=self.deployment,
-                messages=messages,
-                temperature=self.temperature,
-                max_tokens=self.max_tokens,
-            )
+            async with self._new_client() as client:
+                response = await client.chat.completions.create(
+                    model=self.deployment,
+                    messages=messages,
+                    temperature=self.temperature,
+                    max_tokens=self.max_tokens,
+                )
             text = response.choices[0].message.content or ""
             text = text.strip()
             await self.log(f"Azure OpenAI responded ({len(text)} chars)", "INFO")

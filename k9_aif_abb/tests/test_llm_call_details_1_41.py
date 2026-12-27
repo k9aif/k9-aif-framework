@@ -16,6 +16,7 @@ Run: pytest k9_aif_abb/tests/test_llm_call_details_1_41.py -v
 """
 
 import asyncio
+from contextlib import nullcontext
 import pickle
 from types import SimpleNamespace
 
@@ -179,7 +180,7 @@ def test_openai_reports_usage():
             choice = SimpleNamespace(message=SimpleNamespace(content="the answer"), finish_reason="length")
             return SimpleNamespace(choices=[choice], usage=SimpleNamespace(prompt_tokens=50, completion_tokens=9))
 
-    llm._client = SimpleNamespace(chat=SimpleNamespace(completions=Completions()))
+    llm._new_client = lambda: nullcontext(SimpleNamespace(chat=SimpleNamespace(completions=Completions())))
     out = asyncio.run(llm.generate("extract"))
     assert usage_of(out) == {"input": 50, "output": 9, "total": 59} and finish_reason_of(out) == "length"
 

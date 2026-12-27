@@ -8,6 +8,7 @@
 # this suite (OllamaLLM/OpenAILLM's own tests never hit a real backend).
 
 from types import SimpleNamespace
+from contextlib import nullcontext
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -25,7 +26,7 @@ def _fake_response(content: str):
 
 
 def _make_llm(fake_client):
-    with patch("openai.AsyncAzureOpenAI", return_value=fake_client):
+    with patch("openai.AsyncAzureOpenAI", return_value=nullcontext(fake_client)):
         return AzureOpenAILLM(
             api_key="test-key",
             azure_endpoint="https://my-resource.openai.azure.com",
