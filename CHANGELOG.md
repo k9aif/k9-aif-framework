@@ -6,6 +6,8 @@ All notable changes to K9-AIF are documented here.
 
 ## [Unreleased]
 
+## [1.46.1] — 2026-12-27
+
 ### Fixed
 - **OpenAI and Azure OpenAI models work with `openai` 3.x.** Each model kept one client across calls, but every
   `llm_invoke()` runs on its own event loop: with openai 3.x every second call failed with "Event loop is closed" and

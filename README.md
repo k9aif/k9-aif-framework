@@ -27,6 +27,7 @@ It gives every request one path (Router → Orchestrator → Squad → Agent) an
 `governance.vision.enabled` (off by default, extra `k9-aif[vision]`), a vision model from your catalog copies the words
 out, and Shield and Guardian check them before the agent's model sees the picture. A picture that could not be read whole
 is blocked. Words a vision model misses are not checked, so treat it as one layer, not a guarantee.
+1.46.1 fixes OpenAI and Azure OpenAI models with the `openai` 3.x package, where calls failed and were retried.
 
 **1.45: Doubtful content goes to a person.** A Shield check can now answer "a person must decide" instead of only pass or block:
 the case goes to human review, and an approval or a refusal is carried through the rest of the flow. The first use is a
