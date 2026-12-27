@@ -4,7 +4,7 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
-## [Unreleased]
+## [1.45.0] — 2026-12-26
 
 ### Added
 - **A Shield check can ask for a person.** `CheckStatus.REVIEW` is for content that is doubtful, not proven bad. At

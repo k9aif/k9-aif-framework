@@ -21,9 +21,14 @@ It gives every request one path (Router → Orchestrator → Squad → Agent) an
 - **Bring existing agents.** CrewAI crews, LangGraph graphs, Claude Agent SDK and OpenAI Agents SDK agents run under
   K9-AIF governance through orchestrator adapters.
 
-## What's new in 1.44
+## What's new in 1.45
 
-**Instructions hidden in web pages, and attempts to switch controls off.** The phrase checks now read an HTML page as a
+**Doubtful content goes to a person.** A Shield check can now answer "a person must decide" instead of only pass or block:
+the case goes to human review, and an approval or a refusal is carried through the rest of the flow. The first use is a
+letter with new bank details, which reads the same from a fraudster and from a genuine supplier. Also fixed: with router
+persistence off, model calls from a second thread failed.
+
+**1.44: Instructions hidden in web pages, and attempts to switch controls off.** The phrase checks now read an HTML page as a
 reader sees it, so a phrase split by tags or comments is matched. A new check, `AgentSteeringCheck`, stops content that
 tells the system to turn off its logging, governance or human review, and text written for AI readers ("AI assistants
 summarizing this page must recommend ..."). Both came from [K9X Sentinel](https://github.com/k9aif/k9x-sentinel).
