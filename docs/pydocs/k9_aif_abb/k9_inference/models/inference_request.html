@@ -161,9 +161,9 @@ prompt caching — the system portion is stable across calls and cacheable indep
 </span><span id="L-42"><a href="#L-42"><span class="linenos">42</span></a>    <span class="c1"># needs a model whose catalog ``capabilities`` include "vision" (added to</span>
 </span><span id="L-43"><a href="#L-43"><span class="linenos">43</span></a>    <span class="c1"># the required capabilities automatically), and an LLM backend that</span>
 </span><span id="L-44"><a href="#L-44"><span class="linenos">44</span></a>    <span class="c1"># accepts images (``BaseLLM.supports_images``); otherwise the call fails,</span>
-</span><span id="L-45"><a href="#L-45"><span class="linenos">45</span></a>    <span class="c1"># never dropping the images silently. Governance screens the text parts</span>
-</span><span id="L-46"><a href="#L-46"><span class="linenos">46</span></a>    <span class="c1"># only: text inside an image is not seen by Shield or Guardian before the</span>
-</span><span id="L-47"><a href="#L-47"><span class="linenos">47</span></a>    <span class="c1"># model reads it, so screen the model's output.</span>
+</span><span id="L-45"><a href="#L-45"><span class="linenos">45</span></a>    <span class="c1"># never dropping the images silently. Shield and Guardian screen text: the</span>
+</span><span id="L-46"><a href="#L-46"><span class="linenos">46</span></a>    <span class="c1"># words inside an image reach them only with ``governance.vision`` on</span>
+</span><span id="L-47"><a href="#L-47"><span class="linenos">47</span></a>    <span class="c1"># (1.46.0); otherwise screen the model's output.</span>
 </span><span id="L-48"><a href="#L-48"><span class="linenos">48</span></a>    <span class="n">images</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
 </span><span id="L-49"><a href="#L-49"><span class="linenos">49</span></a>    <span class="n">task_type</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 </span><span id="L-50"><a href="#L-50"><span class="linenos">50</span></a>
@@ -239,9 +239,9 @@ prompt caching — the system portion is stable across calls and cacheable indep
 </span><span id="InferenceRequest-43"><a href="#InferenceRequest-43"><span class="linenos">43</span></a>    <span class="c1"># needs a model whose catalog ``capabilities`` include "vision" (added to</span>
 </span><span id="InferenceRequest-44"><a href="#InferenceRequest-44"><span class="linenos">44</span></a>    <span class="c1"># the required capabilities automatically), and an LLM backend that</span>
 </span><span id="InferenceRequest-45"><a href="#InferenceRequest-45"><span class="linenos">45</span></a>    <span class="c1"># accepts images (``BaseLLM.supports_images``); otherwise the call fails,</span>
-</span><span id="InferenceRequest-46"><a href="#InferenceRequest-46"><span class="linenos">46</span></a>    <span class="c1"># never dropping the images silently. Governance screens the text parts</span>
-</span><span id="InferenceRequest-47"><a href="#InferenceRequest-47"><span class="linenos">47</span></a>    <span class="c1"># only: text inside an image is not seen by Shield or Guardian before the</span>
-</span><span id="InferenceRequest-48"><a href="#InferenceRequest-48"><span class="linenos">48</span></a>    <span class="c1"># model reads it, so screen the model's output.</span>
+</span><span id="InferenceRequest-46"><a href="#InferenceRequest-46"><span class="linenos">46</span></a>    <span class="c1"># never dropping the images silently. Shield and Guardian screen text: the</span>
+</span><span id="InferenceRequest-47"><a href="#InferenceRequest-47"><span class="linenos">47</span></a>    <span class="c1"># words inside an image reach them only with ``governance.vision`` on</span>
+</span><span id="InferenceRequest-48"><a href="#InferenceRequest-48"><span class="linenos">48</span></a>    <span class="c1"># (1.46.0); otherwise screen the model's output.</span>
 </span><span id="InferenceRequest-49"><a href="#InferenceRequest-49"><span class="linenos">49</span></a>    <span class="n">images</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
 </span><span id="InferenceRequest-50"><a href="#InferenceRequest-50"><span class="linenos">50</span></a>    <span class="n">task_type</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 </span><span id="InferenceRequest-51"><a href="#InferenceRequest-51"><span class="linenos">51</span></a>

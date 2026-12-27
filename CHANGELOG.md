@@ -6,9 +6,12 @@ All notable changes to K9-AIF are documented here.
 
 ## [Unreleased]
 
+## [1.48.0] — 2026-12-27
+
 ### Added
 - **`governance.guardian.num_ctx`: Granite Guardian's context window is a setting.** A smaller window takes less GPU
   memory, so Guardian can stay loaded beside the agents' model. Empty (the default) keeps the model server's own.
+  The framework's own `config.yaml` reads it from `K9_GUARDIAN_NUM_CTX`.
   `python -m k9_aif_abb.k9_governance.guardian_model --num-ctx <n>` runs the fixed cases with it.
 
 ### Changed
