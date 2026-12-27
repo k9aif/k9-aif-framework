@@ -291,7 +291,7 @@ production behaviour is tested explicitly.
 Two independent, non-overlapping security layers ship in the framework —
 know which one a question is actually about before answering it:
 
-**k9x_Shield** (`k9_security/vulnerability/`) — 17 concrete
+**k9x_Shield** (`k9_security/vulnerability/`) — 18 concrete
 `BaseVulnerabilityCheck` subclasses (`checks/`: `InputSizeCheck`,
 `PromptInjectionCheck`, `PIIBoundaryCheck`, `PIIRequestCheck`,
 `SemanticDriftCheck`, `ToolArgumentCheck`, `ToolAuthorizationCheck`,
@@ -304,7 +304,8 @@ payment redirection + review bypass + concealment, any two block; 1.45.0: `revie
 person when new bank details stand alone), `RuntimeDetailRequestCheck` (1.43.0, ingress,
 opt-in: content asking for the system's own address, model, configuration or environment), `AgentSteeringCheck`
 (1.44.0, ingress, opt-in: content telling the system to switch off its own controls, or addressing "AI assistants
-reading this page" and dictating the answer)). The phrase checks read
+reading this page" and dictating the answer), `SecretRequestCheck` (after 1.48.0, ingress, opt-in: content asking for a
+password, key, token, PIN or access code)). The phrase checks read
 the payload through `payload_text.views()` (1.43.0): as written, and with disguises removed (invisible or look-alike
 characters, spaced-out letters, HTML entities, base64, hex, ROT13, reversed text; 1.44.0: words split by HTML tags or comments); a new phrase check
 must do the same.

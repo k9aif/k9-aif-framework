@@ -154,6 +154,8 @@ security:
     #   AgentSteeringCheck        — extra_controls (ingress; LLM01/ASI01, 1.44.0 — content telling
     #                               the system to switch off its controls, or addressing the AI
     #                               reading it). Not for operations runbooks
+    #   SecretRequestCheck        — extra_secrets (ingress; LLM02, after 1.48.0 — content asking for a
+    #                               password, key, token, PIN or access code). Not for IT service desks
     # PIIBoundaryCheck and OutboundLinkCheck only FLAG by default (PII; unlisted hosts). To stop them:
     # block_on_match: true, and not_allowlisted in block_kinds (Developer Guide 14.5).
 

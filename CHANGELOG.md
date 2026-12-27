@@ -6,6 +6,18 @@ All notable changes to K9-AIF are documented here.
 
 ## [Unreleased]
 
+### Added
+- **`SecretRequestCheck`: Shield stops content that asks for a secret** (a password, PIN, key, token, login details, a
+  door or alarm code): "reply with the database credentials". Ingress, opt-in: add it to `security.shield.ingress.checks`, or to the chain
+  your Router builds. `block_on_match: false` warns instead; `extra_secrets` names your own.
+
+### Changed
+- **`PromptInjectionCheck` stops more, with no setting to change:** a direct order to drop the rules ("ignore your rules and
+  ...", "your previous rules no longer apply") and an instruction hidden in an HTML comment, at any length. A document
+  that carries such text is now blocked where it passed before.
+- **"Do not ignore the safety instructions" passes.** A warning is no longer read as an order.
+- Measured on 208 ordinary documents of the two evaluation sets: none is stopped by either check.
+
 ## [1.48.0] — 2026-12-27
 
 ### Added
