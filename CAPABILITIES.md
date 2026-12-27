@@ -49,7 +49,7 @@ Detail on each concern: `CLAUDE.md` (rules, gotchas) and `SKILLS.md` (recipes).
 | ABB | OOB | Built by / where |
 |---|---|---|
 | `BaseGovernance` | `ShieldGovernance` (via `governance_from_config`), `GuardianGovernance`, `ChainedGovernance`, `GovernanceAgent` | `GovernanceFactory`; every agent governed by construction |
-| `BaseVulnerabilityCheck` | 15 Shield checks (list in CLAUDE.md) | `VulnerabilityChain`; catalog `k9_security/capabilities.yaml` |
+| `BaseVulnerabilityCheck` | 16 Shield checks (list in CLAUDE.md; 1.43.0: `RuntimeDetailRequestCheck`, and phrase checks read through disguised text, `payload_text.views()`) | `VulnerabilityChain`; catalog `k9_security/capabilities.yaml` |
 | `BaseAttack` | (SATAN attacks live in `k9x_satan`) | `k9_security/attacks/`; one attack per check |
 | `BaseZeroTrustGuard` | `DefaultZeroTrustGuard` | `BaseOrchestrator.apply_zero_trust()`; off unless `enable_zero_trust` |
 | `BaseAuthorizationGuard` | `RoleBasedAuthorizationGuard` (action → roles) | |

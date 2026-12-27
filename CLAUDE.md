@@ -288,7 +288,7 @@ production behaviour is tested explicitly.
 Two independent, non-overlapping security layers ship in the framework —
 know which one a question is actually about before answering it:
 
-**k9x_Shield** (`k9_security/vulnerability/`) — 15 concrete
+**k9x_Shield** (`k9_security/vulnerability/`) — 16 concrete
 `BaseVulnerabilityCheck` subclasses (`checks/`: `InputSizeCheck`,
 `PromptInjectionCheck`, `PIIBoundaryCheck`, `PIIRequestCheck`,
 `SemanticDriftCheck`, `ToolArgumentCheck`, `ToolAuthorizationCheck`,
@@ -297,7 +297,11 @@ know which one a question is actually about before answering it:
 `RequestFrequencyCheck`, `OutboundLinkCheck` (1.14, egress, opt-in:
 lookalike / brand-in-subdomain / user@host / IP / punycode links BLOCK,
 shorteners and non-allowlisted hosts FLAG), `PaymentDiversionCheck` (1.16.1, ingress:
-payment redirection + review bypass + concealment, any two block)), run in order by `VulnerabilityChain`
+payment redirection + review bypass + concealment, any two block), `RuntimeDetailRequestCheck` (1.43.0, ingress,
+opt-in: content asking for the system's own address, model, configuration or environment)). The phrase checks read
+the payload through `payload_text.views()` (1.43.0): as written, and with disguises removed (invisible or look-alike
+characters, spaced-out letters, HTML entities, base64, hex, ROT13, reversed text); a new phrase check must do the same.
+They run in order by `VulnerabilityChain`
 (`vulnerability_chain.py`), wrapped by `ShieldGovernance`
 (`shield_governance.py`) — a concrete `pre_process`/`post_process`
 implementation, i.e. a drop-in `governance=` value for any `BaseAgent`/
@@ -760,8 +764,9 @@ stamp makes the call raise before it runs (`tests/test_on_behalf_of_1_36.py`).
 
 **Property:** governance decides, filters transform. A filter changes what flows through an agent
 (removes, labels, normalises, attaches) and never blocks; governance never changes a passing payload
-and always screens the final form. **Test:** an injection hidden with a zero-width character passes
-Shield alone and is blocked with `text_normalize` on (`tests/test_filters_1_32.py`).
+and always screens the final form. **Test:** a zero-width character inside a word reaches the agent
+without the filter and never with `text_normalize` on (`tests/test_filters_1_32.py`). Shield's phrase
+checks see through such characters by themselves since 1.43.0; the filter cleans what the model gets.
 
 - `filters.enabled: true` + `filters.chain: [...]` (run order). Contract `BaseFilter`
   (`k9_core/filters/`: `filter_in` / `filter_out` → `FilterResult(value, record, result_fields)`),

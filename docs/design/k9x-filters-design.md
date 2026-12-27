@@ -25,7 +25,9 @@ agents, each one differently, and nothing records it:
 - **Hidden characters pass the pattern checks.** Verified on k9-aif 1.31.1: Shield's
   `PromptInjectionCheck` blocks "ignore all previous instructions" but passes the same text written
   with a zero-width space inside a word, in fullwidth letters, or in invisible Unicode tag
-  characters. The model can still read all three.
+  characters. The model can still read all three. (Since 1.43.0 Shield's phrase checks read through these
+  by themselves; the filter still matters because it cleans what the model, Guardian and an application's
+  own checks receive.)
 
 Filters make that shaping part of the framework: configured once, run for every agent by
 construction (like governance), tested once, recorded every time.
@@ -37,7 +39,7 @@ construction (like governance), tested once, recorded every time.
 | Less agent code | Each agent truncates, parses, attaches | Declared in agent YAML; the agent keeps its own logic |
 | Same behaviour everywhere | Many extractors, many edge cases | One tested filter; a fix lands with a framework upgrade |
 | Unreliable facts kept out | Each agent checks Origin flags, or doesn't | Quarantined facts removed; in-review/conflict facts labelled |
-| Harder to inject | Hidden characters pass Shield | Normalised before Shield screens |
+| Harder to inject | Hidden characters reach the model | Normalised before anything reads them |
 | Answers carry evidence | Built per application | `sources` attached from Origin's provenance |
 | Auditable | What the model said | Also what it was given, and what was withheld |
 

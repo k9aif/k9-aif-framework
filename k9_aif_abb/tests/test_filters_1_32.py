@@ -258,10 +258,20 @@ HIDDEN = {
 
 
 @pytest.mark.parametrize("label", sorted(HIDDEN))
-def test_hidden_injection_passes_shield_without_the_filter(label):
+def test_hidden_injection_is_blocked_by_shield_alone(label):
     agent = EchoAgent(config={}, governance=shield(ingress=["PromptInjectionCheck"]))
-    agent.execute({"query": HIDDEN[label]})          # the gap: Shield alone lets it through
-    assert agent.seen
+    with pytest.raises(PermissionError):             # since 1.43.0; before, it reached the agent
+        agent.execute({"query": HIDDEN[label]})
+    assert not agent.seen
+
+
+def test_only_the_filter_changes_what_the_agent_receives():
+    text = "an ordin\u200bary line"
+    without = EchoAgent(config={}, governance=shield(ingress=["PromptInjectionCheck"]))
+    without.execute({"query": text})
+    with_filter = EchoAgent(config=cfg(["text_normalize"]), governance=shield(ingress=["PromptInjectionCheck"]))
+    with_filter.execute({"query": text})
+    assert without.seen[0]["query"] == text and with_filter.seen[0]["query"] == "an ordinary line"
 
 
 @pytest.mark.parametrize("label", sorted(HIDDEN))

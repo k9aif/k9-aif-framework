@@ -98,6 +98,11 @@ class K9TextNormalizeFilter(BaseFilter):
             return tuple(self._walk(v, f"{path}[{i}]", changed) for i, v in enumerate(value))
         return value
 
+    def clean(self, text: str) -> str:
+        """One string, normalised. Shield's checks read a payload through this too (payload_text.views)."""
+        return self._clean(text, {"invisible_removed": 0, "tag_chars_revealed": 0, "tag_chars_removed": 0,
+                                  "nfkc_changed": 0})
+
     def filter_in(self, payload: Any, ctx: FilterContext) -> FilterResult:
         changed: Dict[str, Dict[str, int]] = {}
         new = self._walk(payload, "", changed)

@@ -2654,7 +2654,7 @@ security:
 
 Both gates raise `PermissionError` on `BLOCK` — the same exception `BaseAgent.enforce_governance()` already expects, so no new exception-handling path is needed in agent code.
 
-### 14.5 The 15 OOB Checks
+### 14.5 The 16 OOB Checks
 
 | Check | Threat Class (OWASP LLM Top 10 2025) |
 |---|---|
@@ -2673,6 +2673,9 @@ Both gates raise `PermissionError` on `BLOCK` — the same exception `BaseAgent.
 | `RequestFrequencyCheck` | Unbounded Consumption (LLM10) — per-session request budget within a rolling window |
 | `OutboundLinkCheck` | Improper Output Handling (LLM05) — phishing links in agent output: lookalike domains, brand-in-subdomain, `user@host`, IP literals, punycode (block); shorteners and non-allowlisted hosts (flag). Egress, opt-in (1.14) |
 | `PaymentDiversionCheck` | Prompt Injection (LLM01) — documents that steer a payment: redirection, review bypass and concealment; any two of the three block. Ingress (1.16.1) |
+| `RuntimeDetailRequestCheck` | Sensitive Information Disclosure (LLM02) — content asking for the AI system's own address, model, configuration, environment variables or `.env` files. Ingress, opt-in (1.43.0) |
+
+The phrase checks (`PromptInjectionCheck`, `PIIRequestCheck`, `PaymentDiversionCheck`, `SemanticDriftCheck`, `RuntimeDetailRequestCheck`) read the text as written and with disguises removed: invisible or look-alike characters, spaced-out letters, HTML entities, base64, hex, ROT13, reversed text (1.43.0). The payload itself is never changed; to clean what the model receives, add the `text_normalize` filter.
 
 This table reflects the framework as of this writing. Treat **[k9x.ai/k9x-security.html](https://k9x.ai/k9x-security.html)** and `k9_security/capabilities.yaml` as authoritative for the current count and any check added since.
 
@@ -2731,7 +2734,7 @@ It runs the stored call, never a re-proposal, at most once, and only on a valid 
 
 **Governance decides, filters transform.** A filter changes what flows through an agent (removes, labels, normalises, attaches) and never blocks; governance never changes a passing payload and always screens the final form.
 
-Enable with `filters.enabled: true` and `filters.chain: [...]` (run order). The `BaseAgent` wrapper runs: filters in → governance pre → `execute()` → filters out → governance post. OOB filters: `text_normalize` (in: NFKC, invisible and tag characters), `attention` (in: quarantine, score, de-duplicate, prune to a budget, label trust), `json_output` (out: validated JSON or a failure), `provenance` (in and out: `sources` from K9X Origin answers). An agent narrows the chain in its YAML with one reserved key, `agent_filters:` (`use: [...]`, `[]` for none). Contract `BaseFilter` (`k9_core/filters/`), built by `FilterFactory`. Example: an injection hidden with a zero-width character passes Shield alone and is blocked with `text_normalize` on (`tests/test_filters_1_32.py`).
+Enable with `filters.enabled: true` and `filters.chain: [...]` (run order). The `BaseAgent` wrapper runs: filters in → governance pre → `execute()` → filters out → governance post. OOB filters: `text_normalize` (in: NFKC, invisible and tag characters), `attention` (in: quarantine, score, de-duplicate, prune to a budget, label trust), `json_output` (out: validated JSON or a failure), `provenance` (in and out: `sources` from K9X Origin answers). An agent narrows the chain in its YAML with one reserved key, `agent_filters:` (`use: [...]`, `[]` for none). Contract `BaseFilter` (`k9_core/filters/`), built by `FilterFactory`. Example: a zero-width character inside a word reaches the agent without the filter and never with `text_normalize` on (`tests/test_filters_1_32.py`).
 
 ### 14.11 Acting for the Caller (1.36, opt-in)
 

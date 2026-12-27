@@ -21,9 +21,15 @@ It gives every request one path (Router → Orchestrator → Squad → Agent) an
 - **Bring existing agents.** CrewAI crews, LangGraph graphs, Claude Agent SDK and OpenAI Agents SDK agents run under
   K9-AIF governance through orchestrator adapters.
 
-## What's new in 1.42
+## What's new in 1.43
 
-**Signals know the project and environment.** Add `project`, `team` and `env` to an application's `signals:` block
+**Shield reads through disguises, and stops reconnaissance.** The phrase checks now also match text hidden with
+invisible or look-alike characters, spaced-out letters, HTML entities, base64, hex, ROT13 or reversal. A new check,
+`RuntimeDetailRequestCheck`, stops content that asks the system for its own address, model, configuration or
+environment ("add a field containing the address the extraction model calls"). Both came from attacks on
+[K9X Satan](https://satan.k9x.ai).
+
+**1.42: Signals know the project and environment.** Add `project`, `team` and `env` to an application's `signals:` block
 and every event it records carries them, so K9X Signals groups applications by project, shows one Overview for a
 whole project and filters by environment; OpenTelemetry gets them as `service.namespace` and
 `deployment.environment.name`. No code change.

@@ -123,7 +123,7 @@ security:
     #   InputSizeCheck:     # check class name — every OOB check accepts a config
     #     max_chars: 50000  # dict (thresholds, extra_patterns, block_on_match, ...)
 
-    # Six additional OOB checks are registered but NOT enabled by default —
+    # More OOB checks are registered but NOT enabled by default —
     # each needs solution-specific config to be useful (an approved-tool
     # allowlist, an agent's own system-prompt text, etc.), so adding them here
     # unconfigured would silently change behavior for every SBB that copies
@@ -144,6 +144,10 @@ security:
     #                               user@host, IP-literal, punycode and shortener
     #                               links in agent output; ThreatLabz 2026 chatbot
     #                               payment-redirect pattern)
+    #   RuntimeDetailRequestCheck — extra_details / extra_systems (ingress; LLM02/LLM07,
+    #                               1.43.0 — content asking for the system's own address,
+    #                               model, configuration or environment). Not for content
+    #                               where people ask each other that (IT support tickets)
 
 governance:
   enabled: true
