@@ -243,7 +243,9 @@ governance refuse before the tool runs. Development/test only warn. Tests:
 `governance_from_config(config)`: `security.shield.enabled: true` →
 `ShieldGovernance(config)`; `governance.guardian.enabled: true` →
 `GuardianGovernance` (Granite Guardian, `on_unavailable` default
-`fail_closed`; 1.34.0: reads every string in the payload, all of it, in 2000-character chunks, any unsafe chunk
+`fail_closed`; 1.47.0: the model's request format, answer parsing and rule wording live only in
+`k9_governance/guardian_model.py`; one input rule, two output rules `disclosure` / `obeyed_document`; `thinking`
+default false; before switching models run `python -m k9_aif_abb.k9_governance.guardian_model --model <name>`; 1.34.0: reads every string in the payload, all of it, in 2000-character chunks, any unsafe chunk
 blocks, over `max_chars` refused under fail_closed; before, only the first 4000 characters of one key;
 `required: true` (config file, not .env) refuses start-up with Guardian off outside dev/test; `points` limits where
 the model check is spent (callers name `ctx["checkpoint"]`; Shield runs everywhere); switch: `K9_GUARDIAN_ENABLED`; `temperature` default 0 from 1.26, removing most run-to-run variation:

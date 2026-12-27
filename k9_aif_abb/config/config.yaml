@@ -169,6 +169,7 @@ governance:
     enabled: ${K9_GUARDIAN_ENABLED:-false}
     required: false
     points: all
+    thinking: false              # true: the model writes its reasoning before each verdict (slower)
   # Vision (1.46.0): reads the words in an image an agent sends to a model, so Shield and Guardian check them
   # like any other text. It only reads: Shield, Guardian or both must be on. Needs "k9-aif[vision]".
   vision:

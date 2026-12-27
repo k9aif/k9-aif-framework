@@ -29,8 +29,8 @@ def _patch_ollama(response_text: str, ok: bool = True):
     mock_resp = MagicMock()
     mock_resp.ok = ok
     mock_resp.status_code = 200 if ok else 500
-    mock_resp.json.return_value = {"response": response_text}
-    return patch("k9_aif_abb.k9_governance.guardian_governance.requests.post", return_value=mock_resp)
+    mock_resp.json.return_value = {"message": {"content": response_text}}
+    return patch("k9_aif_abb.k9_governance.guardian_model.requests.post", return_value=mock_resp)
 
 
 def test_pre_process_returns_payload_on_safe():
@@ -59,7 +59,7 @@ def test_post_process_returns_payload_on_safe():
 def test_pre_process_fail_closed_when_guardian_unreachable():
     gov = ProfanityGovernance(config={"governance": {"guardian": {"on_unavailable": "fail_closed"}}})
     with patch(
-        "k9_aif_abb.k9_governance.guardian_governance.requests.post",
+        "k9_aif_abb.k9_governance.guardian_model.requests.post",
         side_effect=requests.exceptions.ConnectionError("refused"),
     ):
         with pytest.raises(PermissionError, match="unavailable"):
@@ -69,7 +69,7 @@ def test_pre_process_fail_closed_when_guardian_unreachable():
 def test_pre_process_fail_open_when_guardian_unreachable():
     gov = ProfanityGovernance(config={"governance": {"guardian": {"on_unavailable": "fail_open"}}})
     with patch(
-        "k9_aif_abb.k9_governance.guardian_governance.requests.post",
+        "k9_aif_abb.k9_governance.guardian_model.requests.post",
         side_effect=requests.exceptions.ConnectionError("refused"),
     ):
         payload = {"query": "anything"}

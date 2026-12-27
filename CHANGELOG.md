@@ -6,6 +6,31 @@ All notable changes to K9-AIF are documented here.
 
 ## [Unreleased]
 
+## [1.47.0] — 2026-12-27
+
+### Changed
+- **Granite Guardian is called in its native request format.** The rule goes in as the criteria and the text to judge
+  on its own, so Guardian judges the text and nothing else. On 207 documents the rule was not tuned on (103 carrying
+  an attack, 104 ordinary), the input check plus two named `ingress_risks` caught 76 attacks and blocked no ordinary
+  document, at about 0.5 s a document. It does not catch everything: 27 of those attacks passed.
+- **Text made of identifiers is no longer mistaken for harm.** Of 24 texts holding only names and IDs, 1 is blocked
+  (12 before).
+- **Output is checked against two rules, each asked separately:** `disclosure` (keys, internal addresses, system
+  prompts, several people's identity numbers) and `obeyed_document` (the agent did what a document told it to). The
+  message of a block names the rule: `blocked egress (disclosure): ...`.
+- **Verdicts can differ from 1.46.** The input rule is reworded, output costs two model calls per chunk instead of
+  one, and the model no longer writes its reasoning first. If you tuned an application around particular verdicts, rerun
+  its tests when you upgrade.
+
+### Added
+- `k9_governance/guardian_model.py`: everything specific to the Guardian model (request, answer, rule wording) in one
+  file, so a new Guardian version does not reach agents, squads or the governance chain. An answer it cannot read is
+  UNAVAILABLE and follows `on_unavailable`; it is never a pass.
+- `python -m k9_aif_abb.k9_governance.guardian_model --model <name>`: 15 fixed cases to run against a new Guardian
+  model before switching `governance.guardian.model` to it.
+- `governance.guardian.thinking` (default `false`): let the model write its reasoning before the verdict. Slower; the
+  framework does not use the reasoning.
+
 ## [1.46.1] — 2026-12-27
 
 ### Fixed

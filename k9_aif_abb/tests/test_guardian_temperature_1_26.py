@@ -13,7 +13,7 @@ class _Resp:
     ok = True
 
     def json(self):
-        return {"response": "<score> no </score>"}
+        return {"message": {"content": "<score> no </score>"}}
 
     def raise_for_status(self):
         return None
@@ -26,7 +26,7 @@ def _sent_options(cfg):
         sent.update(json or {})
         return _Resp()
     gov = GuardianGovernance(cfg)
-    with patch("k9_aif_abb.k9_governance.guardian_governance.requests.post", side_effect=fake_post):
+    with patch("k9_aif_abb.k9_governance.guardian_model.requests.post", side_effect=fake_post):
         gov.pre_process({"query": "hello"}, {"layer": "t"})
     return sent.get("options")
 

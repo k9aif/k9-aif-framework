@@ -21,7 +21,7 @@
 #            Most controls are opt-in per solution (see root CLAUDE.md).
 
 catalog_version: 1
-framework_version: "1.46.1"
+framework_version: "1.47.0"
 
 taxonomies:
   owasp_llm_2025:
@@ -220,7 +220,7 @@ capabilities:
     kind: governance
     component: k9_aif_abb.k9_governance.guardian_governance.GuardianGovernance
     stage: ingress, egress
-    mechanism: Granite Guardian classification via Ollama
+    mechanism: Granite Guardian classification via Ollama, in the model's native format (1.47.0); one input rule, two output rules (disclosure, obeyed_document)
     enabled_by_default: false
     covers: {LLM01: partial, ASI01: partial, LLM09: partial}
     summary: Harm, jailbreak and paraphrased injection that pattern checks miss; mandatory per product policy.

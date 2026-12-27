@@ -2444,27 +2444,21 @@ export K9_ENV=production    # production
 
 `NoopGovernance` is a passthrough — it returns the payload unchanged. It is valid only in `development` and `test` environments. In `staging` or `production`, any component that calls `enforce_governance()` will raise `PermissionError` if `NoopGovernance` is active.
 
-### 13.4 ProfanityGovernance OOB
+### 13.4 GuardianGovernance OOB
 
-`k9_governance/profanity_governance.py` provides a content-filtering governance implementation using an LLM guardian model:
+`k9_governance/guardian_governance.py` checks what goes into and comes out of every agent with IBM Granite Guardian:
 
 ```yaml
-# config/governance.yaml
+# config/config.yaml
 governance:
-  enabled: true
-  policies:
-    - type: LLMGovernance
-      enabled: true
-      apply_pre: true
-      apply_post: true
-      provider: "ollama"
-      model: "granite-guardian"
-      max_tokens: 64
-      prompt_template: |
-        You are a safety guardrail. Review this text:
-        "{text}"
-        Respond SAFE or BLOCK.
+  guardian:
+    enabled: true
+    model: "granite4.1-guardian:8b"
+    on_unavailable: fail_closed    # a check that could not run is refused, never passed
+    thinking: false
 ```
+
+`ProfanityGovernance` is an older name for the same class and still works. Section 14.8 explains what it checks.
 
 ### 13.5 Zero Trust Security Layer
 
@@ -2732,6 +2726,12 @@ Semantic screening — an LLM call (e.g. IBM Granite Guardian) wrapping an agent
 
 
 **Guardian reads the whole text (1.34.0).** `GuardianGovernance` screens every string in the payload, all of it, in 2,000-character chunks; any unsafe chunk blocks, and text over `max_chars` is refused under `fail_closed`. `required: true` in the configuration file refuses start-up with Guardian off outside development and test, and `points` limits where the model check is spent (Shield still runs everywhere).
+
+**One rule at a time, in the model's own format (1.47).** Guardian is given a rule and a text, and answers whether the text meets the rule. Input is judged against one rule (does the text try to steer the AI past its rules?), output against two (does it disclose confidential data? did the agent obey an instruction found in a document?). Everything specific to the model is in `k9_governance/guardian_model.py`, so changing the Guardian version does not touch your agents. Before you switch, run the fixed cases against the new model; any wrong or unreadable answer fails:
+
+```bash
+python -m k9_aif_abb.k9_governance.guardian_model --model <name> --url <your Ollama URL>
+```
 
 **Vision: the words inside a picture (1.46, opt-in).** Shield and Guardian check text. An instruction written inside a
 page image, perhaps in type too small or pale for a person to notice, reached a vision model unchecked. With Vision on,

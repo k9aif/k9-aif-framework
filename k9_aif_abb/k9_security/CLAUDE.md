@@ -169,6 +169,13 @@ from one place today; don't assume importing it from elsewhere will work.
 
 ## Guardian (Granite Guardian, semantic LLM screening) — promoted, real, mandatory
 
+**1.47.0: `k9_governance/guardian_model.py` is the only place that knows the model.** Guardian takes the rule as the
+system message and the text to judge as the user message; never put instructions inside the judged text, the model
+judges those too. Input: `INPUT_RULE`. Output: `OUTPUT_RULES` (`disclosure`, `obeyed_document`), one question per
+rule. Reword a rule or change models only with the fixed cases passing
+(`python -m k9_aif_abb.k9_governance.guardian_model --model <name>`) and a set of ordinary documents checked for false
+blocks. The rules lower the odds; they don't catch every attack.
+
 **Update 2026-09-19: `k9_governance/guardian_governance.py` is now the real
 implementation** — promoted from `k9x-ecosystem/k9x_satan/target/guardian_governance.py`
 (now removed there; Satan imports the framework version, same one-way

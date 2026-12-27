@@ -21,9 +21,15 @@ It gives every request one path (Router → Orchestrator → Squad → Agent) an
 - **Bring existing agents.** CrewAI crews, LangGraph graphs, Claude Agent SDK and OpenAI Agents SDK agents run under
   K9-AIF governance through orchestrator adapters.
 
-## What's new in 1.46
+## What's new in 1.47
 
-**Words inside a picture are checked.** An instruction can sit in an image where a person overlooks it. With
+**Granite Guardian is called in its native request format.** Checks are faster, text made only of names and IDs is far less
+likely to be mistaken for harm, and an agent's output is checked against two separate rules: does it disclose confidential
+data, and did the agent obey an instruction found in a document. Everything specific to the model is in one file, with
+fixed cases to run before you switch Guardian versions. Some verdicts can differ from 1.46, so rerun your application's
+tests when you upgrade. Guardian lowers the odds; it does not catch every attack.
+
+**1.46: Words inside a picture are checked.** An instruction can sit in an image where a person overlooks it. With
 `governance.vision.enabled` (off by default, extra `k9-aif[vision]`), a vision model from your catalog copies the words
 out, and Shield and Guardian check them before the agent's model sees the picture. A picture that could not be read whole
 is blocked. Words a vision model misses are not checked, so treat it as one layer, not a guarantee.

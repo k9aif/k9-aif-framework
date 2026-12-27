@@ -310,14 +310,15 @@ def test_recorded_event_has_the_details_and_no_content(monkeypatch, events):
 
 def test_guardian_reports_its_counts(monkeypatch, events):
     from k9_aif_abb.k9_governance import guardian_governance as gg
+    from k9_aif_abb.k9_governance import guardian_model
 
     class R:
         ok, status_code = True, 200
 
         def json(self):
-            return {"response": "<score> no </score>", "prompt_eval_count": 300, "eval_count": 5}
+            return {"message": {"content": "<score> no </score>"}, "prompt_eval_count": 300, "eval_count": 5}
 
-    monkeypatch.setattr(gg.requests, "post", lambda *a, **k: R())
+    monkeypatch.setattr(guardian_model.requests, "post", lambda *a, **k: R())
     g = gg.GuardianGovernance({"governance": {"guardian": {"enabled": True, "cache_size": 0}}})
     g._call_guardian("Is it risky?", "some text", phase="pre", agent="ParseAgent")
     [e] = _llm_calls(events)

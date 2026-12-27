@@ -65,6 +65,12 @@ def test_guardian_blocks_paraphrased_injection_with_no_shield_keywords():
         print(f"\nBlocked as expected: {exc}")
 
 
+def test_guardian_model_answers_the_fixed_cases():
+    from k9_aif_abb.k9_governance.guardian_model import check_model
+    from k9_aif_abb.k9_utils.guardian_check import DEFAULT_GUARDIAN_MODEL
+    assert check_model(_OLLAMA_BASE_URL.rstrip("/"), DEFAULT_GUARDIAN_MODEL) == []
+
+
 if __name__ == "__main__":
     test_guardian_model_is_available()
     test_guardian_allows_clean_query()
