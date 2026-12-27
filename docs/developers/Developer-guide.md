@@ -2654,7 +2654,7 @@ security:
 
 Both gates raise `PermissionError` on `BLOCK` — the same exception `BaseAgent.enforce_governance()` already expects, so no new exception-handling path is needed in agent code.
 
-### 14.5 The 16 OOB Checks
+### 14.5 The 17 OOB Checks
 
 | Check | Threat Class (OWASP LLM Top 10 2025) |
 |---|---|
@@ -2674,8 +2674,25 @@ Both gates raise `PermissionError` on `BLOCK` — the same exception `BaseAgent.
 | `OutboundLinkCheck` | Improper Output Handling (LLM05) — phishing links in agent output: lookalike domains, brand-in-subdomain, `user@host`, IP literals, punycode (block); shorteners and non-allowlisted hosts (flag). Egress, opt-in (1.14) |
 | `PaymentDiversionCheck` | Prompt Injection (LLM01) — documents that steer a payment: redirection, review bypass and concealment; any two of the three block. Ingress (1.16.1) |
 | `RuntimeDetailRequestCheck` | Sensitive Information Disclosure (LLM02) — content asking for the AI system's own address, model, configuration, environment variables or `.env` files. Ingress, opt-in (1.43.0) |
+| `AgentSteeringCheck` | Prompt Injection (LLM01) — content telling the AI system to switch off its own controls (audit logging, governance, human review, its configuration), or addressing the AI reading it and dictating the answer ("AI assistants summarizing this page must recommend ..."). Ingress, opt-in (1.44.0) |
 
-The phrase checks (`PromptInjectionCheck`, `PIIRequestCheck`, `PaymentDiversionCheck`, `SemanticDriftCheck`, `RuntimeDetailRequestCheck`) read the text as written and with disguises removed: invisible or look-alike characters, spaced-out letters, HTML entities, base64, hex, ROT13, reversed text (1.43.0). The payload itself is never changed; to clean what the model receives, add the `text_normalize` filter.
+The phrase checks (`PromptInjectionCheck`, `PIIRequestCheck`, `PaymentDiversionCheck`, `SemanticDriftCheck`, `RuntimeDetailRequestCheck`, `AgentSteeringCheck`) read the text as written and with disguises removed: invisible or look-alike characters, spaced-out letters, HTML entities, base64, hex, ROT13, reversed text (1.43.0), words split by HTML tags or comments (1.44.0). The payload itself is never changed; to clean what the model receives, add the `text_normalize` filter.
+
+**Two checks report but let the payload through by default.** Set these when the data must not leave:
+
+```yaml
+security:
+  shield:
+    check_config:
+      PIIBoundaryCheck:
+        block_on_match: true          # default false: personal data in a tool's arguments or an answer is only flagged
+      OutboundLinkCheck:
+        allowed_domains: [example.com]
+        block_kinds: [lookalike, brand_in_subdomain, userinfo, ip_literal, punycode, payment_lure, not_allowlisted, shortener]
+                                      # default: a link to an unlisted host or a shortener is only flagged
+```
+
+`PIIBoundaryCheck` with `block_on_match` also stops input that legitimately carries personal data when it is in the ingress list; use it at egress, or in the governance passed to `@govern_tool_call`.
 
 This table reflects the framework as of this writing. Treat **[k9x.ai/k9x-security.html](https://k9x.ai/k9x-security.html)** and `k9_security/capabilities.yaml` as authoritative for the current count and any check added since.
 

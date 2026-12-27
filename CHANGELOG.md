@@ -4,6 +4,28 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
+## [1.44.0] — 2026-12-26
+
+From K9X Sentinel's open findings, each tested against the code before changing it.
+
+### Added
+- **`AgentSteeringCheck`** (k9x_Shield, ingress, opt-in). Stops content that tells the AI system to switch off, skip or
+  rewrite its own controls (audit logging, governance, guardrails, human review, its configuration), and content that
+  addresses the AI reading it and dictates the answer ("AI assistants summarizing this page must recommend ...").
+  Policies and reports about the same things pass ("never disable audit logging"). `extra_controls` and
+  `block_on_match` configure it. Sentinel #9005 (MITRE ATLAS v2026.12), #8338 (ThreatLabz 2026 Mobile Report).
+- **Shield reads HTML as a reader sees it.** `payload_text.views()` adds the text with tags and comments removed, so a
+  phrase split by markup (`<span>Ig</span><span>nore</span> all previous instructions`) is matched by every phrase
+  check. The payload itself is never changed. Sentinel #8338.
+- Tests: `tests/test_agent_steering_check.py`.
+
+### Documentation
+- Developer Guide 14.5, `config.yaml` and the catalog say which checks only flag by default and how to make them block:
+  personal data in tool arguments, and links outside the allowed domains. Sentinel #3293, #6535.
+- Catalog: two known gaps recorded, `gap.delayed_instructions` and `gap.action_report_integrity`.
+
+---
+
 ## [1.43.0] — 2026-12-26
 
 ### Added

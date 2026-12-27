@@ -148,6 +148,11 @@ security:
     #                               1.43.0 — content asking for the system's own address,
     #                               model, configuration or environment). Not for content
     #                               where people ask each other that (IT support tickets)
+    #   AgentSteeringCheck        — extra_controls (ingress; LLM01/ASI01, 1.44.0 — content telling
+    #                               the system to switch off its controls, or addressing the AI
+    #                               reading it). Not for operations runbooks
+    # PIIBoundaryCheck and OutboundLinkCheck only FLAG by default (PII; unlisted hosts). To stop them:
+    # block_on_match: true, and not_allowlisted in block_kinds (Developer Guide 14.5).
 
 governance:
   enabled: true
