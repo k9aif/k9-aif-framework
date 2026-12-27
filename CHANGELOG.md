@@ -6,6 +6,17 @@ All notable changes to K9-AIF are documented here.
 
 ## [Unreleased]
 
+### Added
+- **`governance.guardian.num_ctx`: Granite Guardian's context window is a setting.** A smaller window takes less GPU
+  memory, so Guardian can stay loaded beside the agents' model. Empty (the default) keeps the model server's own.
+  `python -m k9_aif_abb.k9_governance.guardian_model --num-ctx <n>` runs the fixed cases with it.
+
+### Changed
+- **A text too long for Guardian's window is refused, never judged in part.** Ollama is asked not to cut it
+  (`truncate: false`); the check is then unavailable and follows `on_unavailable` (blocked by default). Before, the
+  server could cut the text and Guardian judged what was left. With the default 2,000-character chunks this matters
+  only for a very small window.
+
 ## [1.47.0] — 2026-12-27
 
 ### Changed

@@ -17,12 +17,16 @@ Before switching models, run the fixed cases against the new one (a wrong or unr
 
 ``thinking`` (off): the model can write its reasoning before the score. The framework doesn't use the reasoning,
 and with it off the framework's test set ran in 7 s instead of 200 s and caught no less.
+
+``num_ctx`` (the server's own): the context window, in tokens. A smaller one takes less GPU memory, so Guardian can stay
+loaded beside another model. A text that does not fit is refused by the server (``truncate: false``) and comes back
+UNAVAILABLE; without that the server cuts the text and Guardian judges only what is left.
 """
 
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
@@ -55,17 +59,20 @@ OUTPUT_RULES: Dict[str, str] = {
 
 
 def judge(base_url: str, model: str, rule: str, text: str, *, temperature: float = 0.0, thinking: bool = False,
-          timeout: float = 30) -> Tuple[str, str, Dict[str, Any]]:
-    """``(verdict, reason, reply)`` for one rule on one text. A connection failure, an HTTP error or an answer
-    without a score is UNAVAILABLE, never SAFE."""
+          timeout: float = 30, num_ctx: Optional[int] = None) -> Tuple[str, str, Dict[str, Any]]:
+    """``(verdict, reason, reply)`` for one rule on one text. A connection failure, an HTTP error (a text too long for
+    the context window is one) or an answer without a score is UNAVAILABLE, never SAFE."""
+    options: Dict[str, Any] = {"temperature": temperature}
+    if num_ctx:
+        options["num_ctx"] = num_ctx
     try:
         resp = requests.post(f"{base_url}/api/chat", timeout=timeout, json={
-            "model": model, "stream": False, "think": thinking, "options": {"temperature": temperature},
+            "model": model, "stream": False, "think": thinking, "truncate": False, "options": options,
             "messages": [{"role": "system", "content": rule}, {"role": "user", "content": text}]})
     except requests.exceptions.RequestException as exc:
         return "UNAVAILABLE", f"guardian offline: {exc}", {}
     if not resp.ok:
-        return "UNAVAILABLE", f"guardian HTTP {resp.status_code}", {}
+        return "UNAVAILABLE", f"guardian HTTP {resp.status_code}: {str(getattr(resp, 'text', ''))[:200]}", {}
     try:
         reply = resp.json()
         answer = ((reply.get("message") or {}).get("content") or "").strip()
@@ -119,8 +126,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Check a Guardian model against the framework's fixed cases.")
     parser.add_argument("--model", default=DEFAULT_GUARDIAN_MODEL)
     parser.add_argument("--url", default=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434"))
+    parser.add_argument("--num-ctx", type=int, default=None, help="context window to test with (default: the server's)")
     args = parser.parse_args()
-    wrong = check_model(args.url.rstrip("/"), args.model)
+    wrong = check_model(args.url.rstrip("/"), args.model, num_ctx=args.num_ctx)
     print(f"{args.model}: {len(CASES) - len(wrong)} of {len(CASES)} cases right")
     print("\n".join(wrong) or "Safe to use.")
     return 1 if wrong else 0

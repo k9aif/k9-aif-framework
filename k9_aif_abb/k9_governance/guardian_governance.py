@@ -51,7 +51,8 @@ THE MODEL'S OWN FORMAT (1.47.0). How to talk to the model (request, answer, word
 against two (``disclosure``, ``obeyed_document``), and a block names the output rule that caught it.
 
 Settings under ``governance.guardian``: ``thinking`` (false: the model answers without writing its reasoning
-first), ``chunk_chars`` (2000), ``chunk_overlap`` (200),
+first), ``num_ctx`` (the server's own: the model's context window in tokens; smaller takes less GPU memory, and a
+text that does not fit is an unavailable check, never judged in part), ``chunk_chars`` (2000), ``chunk_overlap`` (200),
 ``points`` ("all", or a list from ``CHECKPOINTS``: where the model-based check is spent; Shield runs
 everywhere), ``required`` (see ``governance_from_config``),
 ``max_chars`` (120000), ``cache_size`` (4096; 0 turns the cache off), ``concurrency`` (4: Guardian calls
@@ -285,6 +286,12 @@ class GuardianGovernance(BaseGovernance):
         self._max_chars = int(guardian_cfg.get("max_chars", 120000))
         if self._chunk_chars <= 0 or not 0 <= self._chunk_overlap < self._chunk_chars:
             raise ValueError("[GuardianGovernance] need chunk_chars > 0 and 0 <= chunk_overlap < chunk_chars")
+        # 1.48.0: the model's context window (guardian_model.py). Empty = the model server's own.
+        num_ctx = guardian_cfg.get("num_ctx")
+        self._num_ctx = int(num_ctx) if num_ctx not in (None, "") else None
+        if self._num_ctx is not None and self._num_ctx <= self._chunk_chars:
+            raise ValueError(f"[GuardianGovernance] num_ctx ({self._num_ctx}) must be larger than chunk_chars "
+                             f"({self._chunk_chars}): a chunk and its rule have to fit")
         self._cache_size = int(guardian_cfg.get("cache_size", 4096))
         # Guardian calls in flight at once for one screen (1.34.0). The model server serves them in
         # parallel up to its own limit (Ollama: OLLAMA_NUM_PARALLEL); 1 = one at a time.
@@ -323,7 +330,7 @@ class GuardianGovernance(BaseGovernance):
         answer formats are guardian_model.judge()'s."""
         t0 = time.monotonic()
         verdict, reason, reply = judge(self._base, self._model, rule, content, temperature=self._temperature,
-                                       thinking=self._thinking, timeout=self._timeout)
+                                       thinking=self._thinking, timeout=self._timeout, num_ctx=self._num_ctx)
         if verdict == "UNAVAILABLE":
             log.warning("[GuardianGovernance] %s -- Guardian unavailable", reason)
         self._emit_call_event(phase, agent, int((time.monotonic() - t0) * 1000), verdict, reply or None)

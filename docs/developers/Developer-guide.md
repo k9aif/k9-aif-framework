@@ -2456,6 +2456,7 @@ governance:
     model: "granite4.1-guardian:8b"
     on_unavailable: fail_closed    # a check that could not run is refused, never passed
     thinking: false
+    num_ctx: 8192                  # optional (1.48): context window in tokens; leave out for the server's own
 ```
 
 `ProfanityGovernance` is an older name for the same class and still works. Section 14.8 explains what it checks.
@@ -2732,6 +2733,8 @@ Semantic screening — an LLM call (e.g. IBM Granite Guardian) wrapping an agent
 ```bash
 python -m k9_aif_abb.k9_governance.guardian_model --model <name> --url <your Ollama URL>
 ```
+
+**A smaller context window (1.48).** `num_ctx` sets how many tokens Guardian's window holds. A smaller window takes less GPU memory, which can let Guardian stay loaded beside your agents' model. A text that does not fit is refused, never judged in part, so it follows `on_unavailable`. Add `--num-ctx <n>` to the command above to run the fixed cases with your window.
 
 **Vision: the words inside a picture (1.46, opt-in).** Shield and Guardian check text. An instruction written inside a
 page image, perhaps in type too small or pale for a person to notice, reached a vision model unchecked. With Vision on,
