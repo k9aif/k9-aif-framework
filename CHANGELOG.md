@@ -16,7 +16,14 @@ All notable changes to K9-AIF are documented here.
 - **`PaymentDiversionCheck`: `review_new_bank_details`** (off by default). New or changed bank details on their own need
   a person. A fraudster and a genuine supplier write the same letter, so Shield and Guardian both passed it.
 - `apply_shield()` returns a review as `requires_hil`, with `allowed: False`.
-- Tests: `tests/test_shield_review_1_45.py`.
+- **`VulnerabilityChain.run(payload, gate=..., name=...)`** emits the `ShieldChain` trace event. A chain that a Router or
+  Orchestrator runs itself left no record of which check blocked; only `ShieldGovernance`'s did. Without `gate`, as before.
+- Tests: `tests/test_shield_review_1_45.py`, `tests/test_vulnerability_chain.py`.
+
+### Fixed
+- **Model calls from more than one thread with router persistence off** (`persistence.enabled: false`, or provider
+  `memory`). Each thread got its own empty in-memory database, so every thread but the first failed with "no such table:
+  sessions", reported as "LLM backend unavailable" after minutes of retries. Test: `tests/test_memory_storage_threads.py`.
 
 ### Security
 - `BaseRouter.admit()` removes `hil_decision` and `_k9_resume` from what a caller sends. Before, a request could carry
