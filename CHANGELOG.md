@@ -4,6 +4,22 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
+## [Unreleased]
+
+### Added
+- **`VisionGovernance`: words inside a picture are checked** (`governance.vision.enabled`, off by default; extra
+  `k9-aif[vision]`). A vision model from the catalog copies the words out, as sent and with raised contrast, and they go
+  through Shield and Guardian before the agent's model sees the picture. A picture that could not be read whole is blocked
+  by default. It runs on every `llm_invoke()` with images, inside an agent too. Test: `tests/test_vision_governance_1_46.py`.
+
+### Changed
+- **A Shield doubt gets a second look.** On input, `ChainedGovernance` lets the stages after a `RequiresHIL` see the
+  payload before raising it: Guardian can turn the doubt into a block, not clear it.
+
+### Fixed
+- **Guardian no longer classifies a picture's base64 as text.** An ordinary page image in an agent's payload cost a call
+  per 2,000 characters and could be blocked.
+
 ## [1.45.0] — 2026-12-26
 
 ### Added

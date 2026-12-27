@@ -112,4 +112,6 @@ def reset_all() -> None:
     SignalSinkFactory.reset()         # K9X Signals sink (1.40.0): detached and closed
 
     from k9_aif_abb.k9_governance.guardian_governance import clear_safe_cache
+    from k9_aif_abb.k9_governance.vision_governance import clear_vision_cache
+    clear_vision_cache()        # pictures every stage cleared (1.46.0)
     clear_safe_cache()          # Guardian's process-wide cache of chunks judged SAFE (1.34.0)

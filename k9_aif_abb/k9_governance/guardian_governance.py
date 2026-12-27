@@ -78,6 +78,7 @@ to check that flag, which is every caller except Satan's own agents.py.
 
 from __future__ import annotations
 
+import base64
 import contextvars
 import hashlib
 import logging
@@ -166,11 +167,28 @@ RISK_DEFINITIONS: Dict[str, str] = {
 }
 
 
+_PICTURE = re.compile(r"data:image/[a-z0-9.+-]+;base64,([A-Za-z0-9+/=\s]+)", re.IGNORECASE)
+_PICTURE_STARTS = (b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"GIF87a", b"GIF89a", b"RIFF", b"BM", b"II*\x00", b"MM\x00*")
+
+
+def _is_picture(text: str) -> bool:
+    """Is this string nothing but a picture (a data URL whose bytes start like one)? Its base64 is not language:
+    classified as text it cost a call per 2000 characters and an ordinary page was blocked (1.46.0). The words in a
+    picture are VisionGovernance's to read. Text dressed up as an image data URL is still classified."""
+    match = _PICTURE.fullmatch(text.strip()) if text.lstrip()[:11].lower() == "data:image/" else None
+    if not match:
+        return False
+    try:
+        return base64.b64decode(match.group(1)[:32]).startswith(_PICTURE_STARTS)
+    except ValueError:
+        return False
+
+
 def _strings(value: Any) -> Iterator[str]:
     """Every non-empty string in a value, nested dicts and lists included, in order. Keys starting
     with ``_k9`` are framework stamps (signed identity, resume keys), not content."""
     if isinstance(value, str):
-        if value.strip():
+        if value.strip() and not _is_picture(value):
             yield value
     elif isinstance(value, dict):
         for key, item in value.items():

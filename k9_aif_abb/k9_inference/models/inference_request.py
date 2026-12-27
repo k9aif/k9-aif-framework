@@ -42,9 +42,9 @@ class InferenceRequest(BaseModel):
     # needs a model whose catalog ``capabilities`` include "vision" (added to
     # the required capabilities automatically), and an LLM backend that
     # accepts images (``BaseLLM.supports_images``); otherwise the call fails,
-    # never dropping the images silently. Governance screens the text parts
-    # only: text inside an image is not seen by Shield or Guardian before the
-    # model reads it, so screen the model's output.
+    # never dropping the images silently. Shield and Guardian screen text: the
+    # words inside an image reach them only with ``governance.vision`` on
+    # (1.46.0); otherwise screen the model's output.
     images: Optional[List[str]] = None
     task_type: Optional[str] = None
 

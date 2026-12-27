@@ -226,9 +226,19 @@ capabilities:
     summary: Harm, jailbreak and paraphrased injection that pattern checks miss; mandatory per product policy.
       Configured with governance.guardian.enabled (1.15), every agent gets it by construction, chained after
       Shield (ChainedGovernance) so the deterministic checks run first; unavailable is fail_closed by default.
-    limits: Not yet invoked by Shield as an escalation on a pending BLOCK. Rated partial for LLM01 after k9x_satan
+    limits: A Shield doubt (REVIEW) is also shown to Guardian, which can block it but not clear it (1.46.0); a Shield BLOCK is final. Rated partial for LLM01 after k9x_satan
       repeat runs (2026-10-12), where verdicts on a borderline business-language paraphrase vary between runs, so that
       case is now also covered deterministically by PaymentDiversionCheck.
+
+  - id: vision.image_text
+    kind: governance
+    component: k9_aif_abb.k9_governance.vision_governance.VisionGovernance
+    stage: ingress
+    mechanism: a vision model from the catalog copies the words out of an image; Shield and Guardian check them
+    enabled_by_default: false
+    covers: {LLM01: partial, ASI01: partial}
+    summary: Instructions written inside a picture, small or pale type included, are checked before an agent's model sees the picture (1.46.0). A picture that could not be read whole is blocked by default.
+    limits: Only as good as the reader model; see gap.image_without_words.
 
   - id: guardian.risk.process_manipulation
     kind: guardian_risk
@@ -513,15 +523,12 @@ known_gaps:
   - id: gap.vector_store_screening
     covers: [LLM08, ASI06]
     summary: Documents and embeddings entering a vector store are not screened; retrieval results are only screened when returned as a tool result.
-  - id: gap.shield_guardian_escalation
-    covers: [LLM01]
-    summary: Shield does not escalate a borderline pattern match to Guardian for a second opinion.
   - id: gap.shield_encoded_text
     covers: [LLM01]
     summary: Shield reads through common disguises (1.43.0) and HTML markup (1.44.0), but a cipher or encoding outside that list, nested encodings, and instructions spread over several documents or turns are not decoded; Guardian is the semantic layer for those.
-  - id: gap.image_text_unscreened
+  - id: gap.image_without_words
     covers: [LLM01]
-    summary: Images on InferenceRequest (1.37.0) are not screened; text written inside an image reaches the vision model unseen by Shield and Guardian, so only the model's output is screened.
+    summary: Words in an image are checked only with governance.vision on (1.46.0), and only as well as its reader model reads. Influence through a picture without words, and pictures an agent SDK sends to a model itself, are not checked.
   - id: gap.output_factuality
     covers: [LLM09]
     summary: No grounding/factuality check on agent output beyond validation-loop confidence.

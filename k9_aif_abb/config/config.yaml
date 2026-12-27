@@ -169,6 +169,13 @@ governance:
     enabled: ${K9_GUARDIAN_ENABLED:-false}
     required: false
     points: all
+  # Vision (1.46.0): reads the words in an image an agent sends to a model, so Shield and Guardian check them
+  # like any other text. It only reads: Shield, Guardian or both must be on. Needs "k9-aif[vision]".
+  vision:
+    enabled: ${K9_VISION_ENABLED:-false}
+    capability: image_reader      # the catalog model that reads: capabilities [vision, image_reader]
+    on_unavailable: fail_closed   # fail_closed | fail_open
+    max_images: 20
 
 vectordb:
   provider: chromadb

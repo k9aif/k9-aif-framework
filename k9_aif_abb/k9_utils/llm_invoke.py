@@ -51,7 +51,7 @@ def _call_governance(config: Dict[str, Any], request: InferenceRequest):
     ``security.shield`` config the agents use; refused in production when
     none is configured. With ``governance.scope: per_call`` a call inside a
     governed entry point is checked too (1.21)."""
-    if inside_governed_call() and governance_scope(config) != "per_call":
+    if _vision_reading() or (inside_governed_call() and governance_scope(config) != "per_call"):
         return None
     governance = governance_from_config(config)
     agent = (request.metadata or {}).get("agent", "?")
@@ -62,6 +62,14 @@ def _call_governance(config: Dict[str, Any], request: InferenceRequest):
 def _gov_ctx(request: InferenceRequest) -> Dict[str, Any]:
     return {"layer": "llm_invoke", "component": (request.metadata or {}).get("agent", "?"),
             "component_type": "model_call"}
+
+
+def _vision_reading() -> bool:
+    """Is this the model call that reads a picture for VisionGovernance (1.46.0)? Its prompt is the framework's own
+    and its answer goes to the checks, which would otherwise screen it as an agent's output first."""
+    import sys
+    module = sys.modules.get("k9_aif_abb.k9_governance.vision_governance")
+    return bool(module and module.reading())
 
 
 def _check_request(governance, request: InferenceRequest) -> InferenceRequest:
@@ -144,6 +152,9 @@ def llm_invoke(
     governance = _call_governance(config, request)
     if governance is not None:
         request = _check_request(governance, request)
+    if request.images:      # inside an agent too: its input was checked before it attached a picture (1.46.0)
+        from k9_aif_abb.k9_governance.vision_governance import check_images
+        check_images(config, request.images, _gov_ctx(request))
 
     router = ModelRouterFactory.get_router(config)
     agent = (request.metadata or {}).get("agent", "?")
@@ -341,6 +352,9 @@ async def llm_invoke_stream(config: Dict[str, Any], request: InferenceRequest):
     governance = _call_governance(config, request)
     if governance is not None:
         request = _check_request(governance, request)
+    if request.images:      # inside an agent too: its input was checked before it attached a picture (1.46.0)
+        from k9_aif_abb.k9_governance.vision_governance import check_images
+        check_images(config, request.images, _gov_ctx(request))
 
     router = ModelRouterFactory.get_router(config)
     t0 = time.monotonic()

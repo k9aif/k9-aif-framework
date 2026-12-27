@@ -525,9 +525,19 @@ the price needs, means no cost, never a guessed one. Test: `tests/test_llm_call_
 **Images (1.37.0).** `InferenceRequest.images` (data URLs or http(s) URLs) adds `vision` to the required
 capabilities, so only a catalog model marked `vision` is eligible; its backend must set `BaseLLM.supports_images`
 (`OpenAILLM`, `OllamaLLM`, `MockLLM`) or the call is refused (`ImageInputUnsupportedError`, not retried), never
-sent without its images. Governance screens text only: text inside an image is unscreened until the model's output
-(`gap.image_text_unscreened`). `DoclingParser` takes `pipeline: vlm` and pass-through `options`.
+sent without its images. `DoclingParser` takes `pipeline: vlm` and pass-through `options`.
 Test: `tests/test_vision_inputs_1_37.py`.
+
+**Vision in the governance chain (1.46.0, opt-in: `governance.vision.enabled`, `K9_VISION_ENABLED`).** Shield is rules
+and Guardian classifies text, so neither sees words inside a picture. `VisionGovernance` only reads: it calls the
+catalog model that lists `vision` and `image_reader`, twice per picture (as sent, contrast raised), and its text goes
+Vision -> Shield -> Guardian (`check_images()`). It runs in `llm_invoke()` / `llm_invoke_stream()`, inside an agent too,
+because an agent attaches a picture after its own input was checked. A picture not read whole (reader down, answer cut
+off, too many, a link) is blocked unless `on_unavailable: fail_open`. Not covered: calls an agent SDK makes itself
+(`llm_route()`), and influence without words (`gap.image_without_words`). Never put a model call into Shield; a check
+that needs a model is a stage of the chain. Test: `tests/test_vision_governance_1_46.py`.
+`ChainedGovernance` (1.46.0): a stage's `RequiresHIL` on input waits until the later stages have looked; they can block,
+none can clear it.
 
 ## Everything is provisioned through factories
 

@@ -48,7 +48,7 @@ Detail on each concern: `CLAUDE.md` (rules, gotchas) and `SKILLS.md` (recipes).
 
 | ABB | OOB | Built by / where |
 |---|---|---|
-| `BaseGovernance` | `ShieldGovernance` (via `governance_from_config`), `GuardianGovernance`, `ChainedGovernance`, `GovernanceAgent` | `GovernanceFactory`; every agent governed by construction |
+| `BaseGovernance` | `ShieldGovernance` (via `governance_from_config`), `GuardianGovernance`, `VisionGovernance` (1.46.0, opt-in: reads the words in an image for Shield and Guardian to check), `ChainedGovernance`, `GovernanceAgent` | `GovernanceFactory`; every agent governed by construction |
 | `BaseVulnerabilityCheck` | 17 Shield checks (list in CLAUDE.md; 1.45.0: a check may answer REVIEW, and `ShieldGovernance` raises `RequiresHIL`; 1.44.0: `AgentSteeringCheck`; 1.43.0: `RuntimeDetailRequestCheck`, and phrase checks read through disguised text, `payload_text.views()`) | `VulnerabilityChain`; catalog `k9_security/capabilities.yaml` |
 | `BaseAttack` | (SATAN attacks live in `k9x_satan`) | `k9_security/attacks/`; one attack per check |
 | `BaseZeroTrustGuard` | `DefaultZeroTrustGuard` | `BaseOrchestrator.apply_zero_trust()`; off unless `enable_zero_trust` |

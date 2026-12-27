@@ -2733,6 +2733,25 @@ Semantic screening — an LLM call (e.g. IBM Granite Guardian) wrapping an agent
 
 **Guardian reads the whole text (1.34.0).** `GuardianGovernance` screens every string in the payload, all of it, in 2,000-character chunks; any unsafe chunk blocks, and text over `max_chars` is refused under `fail_closed`. `required: true` in the configuration file refuses start-up with Guardian off outside development and test, and `points` limits where the model check is spent (Shield still runs everywhere).
 
+**Vision: the words inside a picture (1.46, opt-in).** Shield and Guardian check text. An instruction written inside a
+page image, perhaps in type too small or pale for a person to notice, reached a vision model unchecked. With Vision on,
+a model from your catalog first copies the words out, and Shield and Guardian check them like any other text:
+
+```yaml
+governance:
+  vision:
+    enabled: true                 # or K9_VISION_ENABLED=true
+    on_unavailable: fail_closed   # a picture that could not be read whole is blocked
+inference:
+  model_catalog:
+    models:
+      reader: {provider: openai, llm_ref: reader, capabilities: [vision, image_reader]}
+```
+
+Install `k9-aif[vision]`. Shield, Guardian or both must be on, because Vision only reads. Each picture costs two model
+calls, once: a picture that passed is remembered. Send pictures as data URLs; a link is refused, because it could serve
+the model something else. It cannot catch what the reader misses, or a picture that influences a model without words.
+
 ### 14.9 The Tool Gate (1.25, opt-in)
 
 **Property:** a prompt can't change an agent's code, but it can change the values the model returns, so no tool call made inside a governed agent call runs on a model-supplied value without being checked against facts the model didn't write.

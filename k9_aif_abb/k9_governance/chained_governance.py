@@ -46,6 +46,10 @@ class ChainedGovernance(BaseGovernance):
     stage's block is the result, later stages never run. None entries are
     silently dropped so callers can build the stage list conditionally
     without an if/else around the constructor call itself.
+
+    A stage that is in doubt (``RequiresHIL``, 1.46.0) does not end the chain on
+    input: the later stages look at the same payload first. One of them may turn
+    the doubt into a block; none can clear it, so otherwise it is raised at the end.
     """
 
     layer = "ChainedGovernance"
@@ -64,11 +68,19 @@ class ChainedGovernance(BaseGovernance):
         payload: Dict[str, Any],
         ctx: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
+        from k9_aif_abb.k9_core.orchestration.hil_signal import RequiresHIL
+        doubt = None
         for stage in self._stages:
-            result = stage.pre_process(payload, ctx)
-            if inspect.isawaitable(result):
-                result = await result
+            try:
+                result = stage.pre_process(payload, ctx)
+                if inspect.isawaitable(result):
+                    result = await result
+            except RequiresHIL as exc:
+                doubt = doubt or exc
+                continue
             payload = result
+        if doubt is not None:
+            raise doubt
         return payload
 
     async def post_process(
