@@ -6,6 +6,8 @@ All notable changes to K9-AIF are documented here.
 
 ## [Unreleased]
 
+## [1.46.0] — 2026-12-26
+
 ### Added
 - **`VisionGovernance`: words inside a picture are checked** (`governance.vision.enabled`, off by default; extra
   `k9-aif[vision]`). A vision model from the catalog copies the words out, as sent and with raised contrast, and they go

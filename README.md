@@ -21,9 +21,14 @@ It gives every request one path (Router → Orchestrator → Squad → Agent) an
 - **Bring existing agents.** CrewAI crews, LangGraph graphs, Claude Agent SDK and OpenAI Agents SDK agents run under
   K9-AIF governance through orchestrator adapters.
 
-## What's new in 1.45
+## What's new in 1.46
 
-**Doubtful content goes to a person.** A Shield check can now answer "a person must decide" instead of only pass or block:
+**Words inside a picture are checked.** An instruction can sit in an image where a person overlooks it. With
+`governance.vision.enabled` (off by default, extra `k9-aif[vision]`), a vision model from your catalog copies the words
+out, and Shield and Guardian check them before the agent's model sees the picture. A picture that could not be read whole
+is blocked. Words a vision model misses are not checked, so treat it as one layer, not a guarantee.
+
+**1.45: Doubtful content goes to a person.** A Shield check can now answer "a person must decide" instead of only pass or block:
 the case goes to human review, and an approval or a refusal is carried through the rest of the flow. The first use is a
 letter with new bank details, which reads the same from a fraudster and from a genuine supplier. Also fixed: with router
 persistence off, model calls from a second thread failed.
