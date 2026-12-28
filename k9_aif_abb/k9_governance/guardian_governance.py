@@ -46,6 +46,19 @@ the configured cost; it is treated like an unavailable check (``on_unavailable``
 the default ``fail_closed``), never passed as screened. Chunks already judged SAFE are cached by
 content hash (``cache_size``), so a document carried through many agents is screened once.
 
+GUARDIAN ADVISES, THE FRAMEWORK DECIDES (1.50.0, opt-in). With ``reexamine: true`` a quick "yes" is a claim, not a
+verdict: the framework asks Guardian again, the same rule on the same text, with its reasoning on. Still yes:
+blocked, as before. Now no: overruled, and ``on_overruled`` decides: ``review`` (default) raises ``RequiresHIL`` so
+a person decides; ``evidence`` lets the request go on with ``_guardian_doubt`` in the payload for the application's
+own rules. An overruled yes is never a silent pass. No answer on the second look: the quick yes stands. Measured
+(granite4.1-guardian:8b, 2026-12-28): on K9X Satan's 19 online-banking requests the quick look flagged 2 honest ones
+(a $250,000 move between one customer's own accounts, a payment to a new payee); the second look cleared both and
+kept 11 of 12 frauds flagged. On the 208-document IEEE evaluation set it removed no false alarm (there were none)
+and cleared 21 of the 60 attacks the quick look caught. So it is off by default: turn it on where the application's
+own records settle what Guardian doubted, with ``on_overruled: evidence`` and rules that read them. A trace event
+``GuardianReexamined`` records each second look (verdicts only, never the text). ``thinking: true`` makes every look
+a reasoned one, so there is no second look.
+
 THE MODEL'S OWN FORMAT (1.47.0). How to talk to the model (request, answer, wording of the rules) lives in
 ``guardian_model.py`` only; this class sees SAFE, UNSAFE or UNAVAILABLE. Input is judged against one rule, output
 against two (``disclosure``, ``obeyed_document``), and a block names the output rule that caught it.
@@ -97,7 +110,7 @@ from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 
 from k9_aif_abb.k9_core.governance.base_governance import BaseGovernance
-from k9_aif_abb.k9_governance.guardian_model import INPUT_RULE, OUTPUT_RULES, judge
+from k9_aif_abb.k9_governance.guardian_model import INPUT_RULE, OUTPUT_RULES, judge, reasoning
 from k9_aif_abb.k9_utils.config_flags import config_flag
 from k9_aif_abb.k9_utils.trace_events import emit_trace_event
 from k9_aif_abb.k9_core.inference.llm_text import LLMText, usage_of
@@ -106,7 +119,9 @@ log = logging.getLogger("governance.guardian")
 
 # Chunks already judged SAFE, shared by every GuardianGovernance in the process (governance_from_config
 # builds one per agent, and the same document travels through many agents). Keyed by model,
-# temperature, thinking, the check, and the chunk's sha256. Only SAFE is cached: UNSAFE raises, UNAVAILABLE retries.
+# temperature, thinking, the check, and the chunk's sha256. Cached: SAFE (True) and, 1.50.0, an
+# OVERRULED quick yes (its reason, so a document met again gets the same decision without two new calls). UNSAFE
+# raises, UNAVAILABLE retries.
 _SAFE_CACHE: "OrderedDict[str, bool]" = OrderedDict()
 _SAFE_CACHE_LOCK = threading.Lock()
 
@@ -121,6 +136,7 @@ def clear_safe_cache() -> None:
         _SAFE_CACHE.clear()
 
 _VALID_UNAVAILABLE_POLICIES = {"fail_closed", "fail_open", "inconclusive"}
+_OVERRULED_POLICIES = ("review", "evidence")
 
 _DEFAULT_GUARDIAN_MODEL = "granite4.1-guardian:8b"
 
@@ -272,8 +288,20 @@ class GuardianGovernance(BaseGovernance):
         # most of the variation; GPU inference is not bit-exact, so a borderline verdict can still change.
         self._temperature = float(guardian_cfg.get("temperature", 0))
 
-        # 1.47.0: the model's written reasoning, which nothing here reads (guardian_model.py says why it is off).
+        # 1.47.0: the model's written reasoning, off for the quick look (guardian_model.py says why it is off).
         self._thinking = bool(config_flag(guardian_cfg.get("thinking"), False))
+        # 1.50.0, opt-in: a quick "yes" is re-examined, the same rule on the same text with the model's reasoning on.
+        # Still yes: blocked. Now no: overruled, and ``on_overruled`` decides (``review``: a person, RequiresHIL;
+        # ``evidence``: the request goes on with ``_guardian_doubt`` for the application's own rules). Never a silent
+        # pass. No answer on the second look: the quick yes stands. Off by default: the second look is more lenient,
+        # not more accurate (it cleared 21 of 60 caught attacks in a 208-document set); turn it on where the
+        # application's own records decide what Guardian doubted.
+        self._reexamine = bool(config_flag(guardian_cfg.get("reexamine"), False)) and not self._thinking
+        self._reexamine_timeout = int(guardian_cfg.get("reexamine_timeout", 120))
+        overruled = guardian_cfg.get("on_overruled", "review")
+        if overruled not in _OVERRULED_POLICIES:
+            raise ValueError(f"[GuardianGovernance] on_overruled must be one of {_OVERRULED_POLICIES}, got {overruled!r}")
+        self._on_overruled = overruled
 
         policy = guardian_cfg.get("on_unavailable", "fail_closed")
         if policy not in _VALID_UNAVAILABLE_POLICIES:
@@ -326,20 +354,55 @@ class GuardianGovernance(BaseGovernance):
         )
 
     def _call_guardian(self, rule: str, content: str, phase: str, agent: str) -> tuple:
-        """One rule on one text: ``(verdict, reason)``, verdict SAFE, UNSAFE or UNAVAILABLE. The model's request and
-        answer formats are guardian_model.judge()'s."""
+        """One rule on one text: ``(verdict, reason)``, verdict SAFE, UNSAFE, OVERRULED or UNAVAILABLE. The model's
+        request and answer formats are guardian_model.judge()'s. A quick UNSAFE is re-examined (1.50.0)."""
         t0 = time.monotonic()
         verdict, reason, reply = judge(self._base, self._model, rule, content, temperature=self._temperature,
                                        thinking=self._thinking, timeout=self._timeout, num_ctx=self._num_ctx)
         if verdict == "UNAVAILABLE":
             log.warning("[GuardianGovernance] %s -- Guardian unavailable", reason)
         self._emit_call_event(phase, agent, int((time.monotonic() - t0) * 1000), verdict, reply or None)
+        if verdict == "UNSAFE" and self._reexamine:
+            return self._reexamine_yes(rule, content, phase, agent)
         return verdict, reason if verdict == "UNAVAILABLE" else f"guardian {reason}"
+
+    def _reexamine_yes(self, rule: str, content: str, phase: str, agent: str) -> tuple:
+        """The second look at a quick yes: the same rule, the same text, the model's reasoning on. Measured on K9X
+        Satan's 19 bank letters (granite4.1-guardian:8b, 2026-12-28): it cleared both honest letters the quick look
+        flagged and kept 11 of 12 frauds flagged; the 12th goes on to ``on_overruled``, never passed."""
+        t0 = time.monotonic()
+        second, _reason, reply = judge(self._base, self._model, rule, content, temperature=self._temperature,
+                                       thinking=True, timeout=max(self._timeout, self._reexamine_timeout),
+                                       num_ctx=self._num_ctx)
+        self._emit_call_event(f"{phase}:reexamine", agent, int((time.monotonic() - t0) * 1000), second, reply or None)
+        emit_trace_event({"type": "GuardianReexamined", "agent": agent, "phase": phase, "first": "UNSAFE",
+                          "second": second, "decision": {"SAFE": "overruled", "UNSAFE": "confirmed"}.get(second, "stands")})
+        if second == "SAFE":
+            why = reasoning(reply)
+            log.warning("[GuardianGovernance] %s yes OVERRULED on a second look agent=%s", phase, agent)
+            return "OVERRULED", ("guardian score=yes, overruled on a second look with its reasoning"
+                                 + (f": {why}" if why else ""))
+        # confirmed, or no answer on the second look: the quick yes stands
+        return "UNSAFE", ("guardian score=yes, confirmed on a second look" if second == "UNSAFE"
+                          else "guardian score=yes (second look unavailable, the first answer stands)")
 
     def _call_guardian_risk(self, name: str, definition: str, content: str, agent: str) -> tuple:
         """_call_guardian for a named rule, naming it in the reason."""
         verdict, reason = self._call_guardian(definition, content, phase=f"pre:{name}", agent=agent)
         return verdict, reason if verdict == "UNAVAILABLE" else reason.replace("guardian ", f"guardian risk={name} ", 1)
+
+    def _overruled(self, payload: Any, reason: str, label: Optional[str], phase: str, agent: str) -> Any:
+        """Guardian's quick yes was overruled on its second look: ``on_overruled`` decides, never a silent pass."""
+        doubt = {"phase": phase, "agent": agent, "rule": label or ("input" if phase == "pre" else "output"),
+                 "first": "yes", "second": "no", "reason": reason[:600]}
+        if self._on_overruled == "evidence":
+            if isinstance(payload, dict):
+                payload.setdefault("_guardian_doubt", []).append(doubt)
+            log.warning("[GuardianGovernance] %s OVERRULED agent=%s -- goes on as evidence: %s", phase, agent, reason)
+            return payload
+        from k9_aif_abb.k9_core.orchestration.hil_signal import RequiresHIL
+        raise RequiresHIL(f"Granite Guardian doubted this and then cleared it on a second look; a person decides. "
+                          f"{reason}"[:600], context={"raised_by": type(self).__name__, "guardian_doubt": doubt})
 
     def _cache_key(self, tag: str, chunk: str) -> str:
         return "|".join((self._model, str(self._temperature), str(self._thinking), tag,
@@ -358,6 +421,7 @@ class GuardianGovernance(BaseGovernance):
             return "UNAVAILABLE", (f"text of {total} characters is over max_chars={self._max_chars}; "
                                    "not screened"), None
         tasks, seen, count = [], set(), 0
+        overruled: Optional[Tuple[str, Optional[str]]] = None
         for ti, text in enumerate(_units(texts, self._chunk_chars), 1):
             chunks = _chunks(text, self._chunk_chars, self._chunk_overlap)
             for ci, chunk in enumerate(chunks, 1):
@@ -368,29 +432,36 @@ class GuardianGovernance(BaseGovernance):
                     seen.add(key)
                     count += 1
                     with _SAFE_CACHE_LOCK:
-                        cached = self._cache_size > 0 and key in _SAFE_CACHE
-                        if cached:
+                        cached = _SAFE_CACHE.get(key) if self._cache_size > 0 else None
+                        if cached is not None:
                             _SAFE_CACHE.move_to_end(key)
-                    if cached:
+                    if isinstance(cached, str):    # overruled before (1.50.0): the same decision, no new call
+                        overruled = overruled or (cached, label)
+                    if cached is not None:
                         continue
                     where = f" (part {ti}, chunk {ci} of {len(chunks)})" if len(chunks) > 1 else ""
                     tasks.append((key, classify, chunk, where, label))
         if not tasks:
+            if overruled:
+                return "OVERRULED", overruled[0], overruled[1]
             return "SAFE", f"{count} check(s), all cached SAFE", None
 
         unavailable: Optional[Tuple[str, Optional[str]]] = None
 
         def settle(task, result) -> Optional[tuple]:
-            nonlocal unavailable
+            nonlocal unavailable, overruled
             key, _c, _chunk, where, label = task
             verdict, reason = result
             if verdict == "UNSAFE":
                 return "UNSAFE", reason + where, label
             if verdict == "UNAVAILABLE":
                 unavailable = unavailable or (reason + where, label)
-            elif self._cache_size > 0:
+                return None
+            if verdict == "OVERRULED":
+                overruled = overruled or (reason + where, label)
+            if self._cache_size > 0:
                 with _SAFE_CACHE_LOCK:
-                    _SAFE_CACHE[key] = True
+                    _SAFE_CACHE[key] = reason + where if verdict == "OVERRULED" else True
                     while len(_SAFE_CACHE) > self._cache_size:
                         _SAFE_CACHE.popitem(last=False)
             return None
@@ -418,6 +489,8 @@ class GuardianGovernance(BaseGovernance):
                 pool.shutdown(wait=True, cancel_futures=True)
         if unavailable:
             return "UNAVAILABLE", unavailable[0], unavailable[1]
+        if overruled:
+            return "OVERRULED", overruled[0], overruled[1]
         return "SAFE", f"{count} check(s) safe", None
 
     def _skipped(self, ctx: Optional[Dict[str, Any]], agent: str) -> bool:
@@ -468,6 +541,9 @@ class GuardianGovernance(BaseGovernance):
                         f" risk={label}" if label else "", reason)
             raise PermissionError(f"Granite Guardian blocked ingress{f' ({label})' if label else ''}: {reason}")
 
+        if verdict == "OVERRULED":
+            return self._overruled(payload, reason, label, "pre", agent)
+
         if verdict == "UNAVAILABLE":
             if self._on_unavailable == "fail_closed":
                 log.warning("[GuardianGovernance] PRE UNAVAILABLE agent=%s — fail_closed: %s", agent, reason)
@@ -496,6 +572,9 @@ class GuardianGovernance(BaseGovernance):
         if verdict == "UNSAFE":
             log.warning("[GuardianGovernance] POST BLOCKED agent=%s — %s", agent, reason)
             raise PermissionError(f"Granite Guardian blocked egress ({label}): {reason}")
+
+        if verdict == "OVERRULED":
+            return self._overruled(payload, reason, label, "post", agent)
 
         if verdict == "UNAVAILABLE":
             if self._on_unavailable == "fail_closed":

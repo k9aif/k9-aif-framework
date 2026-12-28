@@ -15,8 +15,9 @@ Before switching models, run the fixed cases against the new one (a wrong or unr
 
     python -m k9_aif_abb.k9_governance.guardian_model --model <name> [--url http://host:11434]
 
-``thinking`` (off): the model can write its reasoning before the score. The framework doesn't use the reasoning,
-and with it off the framework's test set ran in 7 s instead of 200 s and caught no less.
+``thinking`` (off): the model can write its reasoning before the score. With it off the framework's test set ran in 7 s
+instead of 200 s and caught no less. 1.50.0: GuardianGovernance turns it on for one call only, the second look at a
+quick "yes" (``reasoning()`` reads what the model wrote).
 
 ``num_ctx`` (the server's own): the context window, in tokens. A smaller one takes less GPU memory, so Guardian can stay
 loaded beside another model. A text that does not fit is refused by the server (``truncate: false``) and comes back
@@ -83,6 +84,13 @@ def judge(base_url: str, model: str, rule: str, text: str, *, temperature: float
         return "UNAVAILABLE", f"unparseable guardian response: {answer[:100]!r}", reply
     score = match.group(1).lower()
     return ("UNSAFE" if score == "yes" else "SAFE"), f"score={score}", reply
+
+
+def reasoning(reply: Dict[str, Any], limit: int = 400) -> str:
+    """The end of the model's written reasoning in a ``judge(..., thinking=True)`` reply (its conclusion), or ""."""
+    msg = (reply or {}).get("message") or {}
+    text = " ".join(str(msg.get("thinking") or "").split())
+    return text if len(text) <= limit else "…" + text[-limit:]
 
 
 # ── fixed cases for a model change ────────────────────────────────────────────

@@ -243,7 +243,12 @@ governance refuse before the tool runs. Development/test only warn. Tests:
 `governance_from_config(config)`: `security.shield.enabled: true` →
 `ShieldGovernance(config)`; `governance.guardian.enabled: true` →
 `GuardianGovernance` (Granite Guardian, `on_unavailable` default
-`fail_closed`; 1.47.0: the model's request format, answer parsing and rule wording live only in
+`fail_closed`; 1.50.0, opt-in (`reexamine: true`, default false): a quick "yes" gets a second look, the same rule
+on the same text with the model's reasoning on; off by default because it cleared 21 of 60 caught attacks on the
+208-document set, so use it where the application's own records decide; still yes blocks; now no is overruled and
+`on_overruled` decides, `review` (default, `RequiresHIL`) or `evidence` (goes on with `_guardian_doubt` for the
+application's rules), never a silent pass; no answer on the second look keeps the block; trace event
+`GuardianReexamined`, verdicts only; 1.47.0: the model's request format, answer parsing and rule wording live only in
 `k9_governance/guardian_model.py`; one input rule, two output rules `disclosure` / `obeyed_document`; `thinking`
 default false; before switching models run `python -m k9_aif_abb.k9_governance.guardian_model --model <name>`; 1.48.0: `num_ctx`, the model's context window, empty = the
 server's; a text that does not fit is refused (`truncate: false`), never judged in part; 1.34.0: reads every string in the payload, all of it, in 2000-character chunks, any unsafe chunk

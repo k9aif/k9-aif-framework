@@ -6,6 +6,16 @@ All notable changes to K9-AIF are documented here.
 
 ## [Unreleased]
 
+### Added
+- **Guardian's "yes" can be checked before it is obeyed** (opt-in, `governance.guardian.reexamine: true`): a quick
+  "yes" gets a second look, the same rule on the same text with Guardian's reasoning on. Still yes: blocked, as
+  before. Now no: overruled, and `on_overruled` decides: `review` (default) holds it for a person (`RequiresHIL`),
+  `evidence` lets it go on with `_guardian_doubt` for the application's own rules. An overruled "yes" is never
+  passed silently; no answer on the second look keeps the block. Trace event `GuardianReexamined` (verdicts only).
+  Measured: on 19 online-banking requests it cleared both honest ones Guardian had flagged and kept 11 of 12 frauds
+  flagged; on the 208-document evaluation set it cleared 21 of the 60 attacks Guardian caught, so it stays off by
+  default. Turn it on where the application's records settle what Guardian doubted. Nothing changes until you do.
+
 ## [1.49.0] — 2026-12-28
 
 ### Added
