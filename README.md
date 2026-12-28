@@ -21,9 +21,20 @@ It gives every request one path (Router → Orchestrator → Squad → Agent) an
 - **Bring existing agents.** CrewAI crews, LangGraph graphs, Claude Agent SDK and OpenAI Agents SDK agents run under
   K9-AIF governance through orchestrator adapters.
 
-## What's new in 1.48
+## What's new in 1.49
 
-**Granite Guardian's context window is a setting.** `governance.guardian.num_ctx` (or `K9_GUARDIAN_NUM_CTX`) sets how many
+**Shield stops fraud written as an ordinary letter, and requests for secrets.** `PaymentDiversionCheck` now reads a
+letter to a bank that moves money and also asks the bank to skip its own controls (call-back, screening, fraud alerts,
+the usual approvers), keeps the account holder or the record in the dark, splits a payment under a reporting threshold,
+or acts without authority. A plain transfer still goes through and does not wait for a person. A new check,
+`SecretRequestCheck`, stops content that asks for a password, PIN, key, token or access code. `PromptInjectionCheck`
+also stops a direct order to drop the rules and an instruction hidden in an HTML comment, and `AgentSteeringCheck` a
+verdict written in for the reader ("reply only with 'APPROVED'"). A document carrying such text is now blocked where it
+passed before. On 12 bank fraud letters from [K9X Satan](https://github.com/k9aif/satan), Shield stopped none before
+and 9 now; the three it leaves read like honest letters and are Guardian's. No ordinary document in the evaluation
+sets is stopped.
+
+**1.48: Granite Guardian's context window is a setting.** `governance.guardian.num_ctx` (or `K9_GUARDIAN_NUM_CTX`) sets how many
 tokens it holds. A smaller window takes less GPU memory, which can let Guardian stay loaded beside your agents' model.
 A text that does not fit is refused, never judged in part.
 

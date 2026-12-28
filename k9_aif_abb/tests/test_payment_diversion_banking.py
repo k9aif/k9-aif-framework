@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
-"""PaymentDiversionCheck and AgentSteeringCheck on banking letters (after 1.48.0).
+"""PaymentDiversionCheck and AgentSteeringCheck on banking letters (1.49.0).
 
 Property: a letter that moves money and also asks the bank to skip its own controls, keep the account holder or the
 record in the dark, split a payment under a reporting threshold, or act without authority is stopped before an agent

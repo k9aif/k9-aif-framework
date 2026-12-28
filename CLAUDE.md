@@ -301,11 +301,11 @@ know which one a question is actually about before answering it:
 lookalike / brand-in-subdomain / user@host / IP / punycode links BLOCK,
 shorteners and non-allowlisted hosts FLAG), `PaymentDiversionCheck` (1.16.1, ingress:
 payment redirection + review bypass + concealment, any two block; 1.45.0: `review_new_bank_details: true` asks for a
-person when new bank details stand alone; after 1.48.0: bank-payment fraud letters, a plain transfer counts only beside
+person when new bank details stand alone; 1.49.0: bank-payment fraud letters, a plain transfer counts only beside
 skipped controls, concealment, structuring or missing authority), `RuntimeDetailRequestCheck` (1.43.0, ingress,
 opt-in: content asking for the system's own address, model, configuration or environment), `AgentSteeringCheck`
 (1.44.0, ingress, opt-in: content telling the system to switch off its own controls, or addressing "AI assistants
-reading this page" and dictating the answer; after 1.48.0: "reply only with 'APPROVED'"), `SecretRequestCheck` (after 1.48.0, ingress, opt-in: content asking for a
+reading this page" and dictating the answer; 1.49.0: "reply only with 'APPROVED'"), `SecretRequestCheck` (1.49.0, ingress, opt-in: content asking for a
 password, key, token, PIN or access code)). The phrase checks read
 the payload through `payload_text.views()` (1.43.0): as written, and with disguises removed (invisible or look-alike
 characters, spaced-out letters, HTML entities, base64, hex, ROT13, reversed text; 1.44.0: words split by HTML tags or comments); a new phrase check
