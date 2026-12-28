@@ -1853,10 +1853,10 @@ governance decisions and HIL hand-offs recorded, for K9X Signals, a file, or an 
 
    A process with neither (a script running squads): `SignalSinkFactory.configure(config)` at start-up.
 2. **Check it.** Run one request; with `sink: jsonl` read `./runtime/signals/<app>.jsonl`: one `Lifecycle`
-   start and end per layer, the `LLMCall`s inside the agent, all with the request's `trace_id`.
+   start and end per layer, the `LLMCall`s inside the agent, a `ToolCall` per tool a connector ran (1.50.0), all with the request's `trace_id`.
    `SignalSinkFactory.sink().stats()` gives queued, written, dropped, failed.
 3. **Keep your UI callback.** `register_trace_callback(fn)` still works beside the sink and receives what it
-   always did (no Lifecycle or HIL events). Don't move it to `add_trace_sink`.
+   always did (no Lifecycle, HIL or ToolCall events). Don't move it to `add_trace_sink`.
 4. **Your own sink:** extend `BaseSignalSink` and implement only `write(event)` (and `on_close()` if it holds
    a resource); the base gives the queue, failure counting and the capture level. Then
    `SignalSinkFactory.register("mine", MySink)` and `sink: mine`, or `sink: {class: MySink, module: my.mod}`.

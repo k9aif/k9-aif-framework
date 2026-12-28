@@ -9,10 +9,29 @@ from typing import Dict, Any, Optional
 import functools
 import inspect
 import logging
+import time
 from k9_aif_abb.k9_core.base_component import BaseComponent
 from k9_aif_abb.k9_core.tools.tool_gate_context import (
     ACTIVE_GATE, DISPATCHING, gate_required, warn_ungated_once,
 )
+
+
+async def _run_tool(fn, self, tool_name, arguments, *args, **kwargs):
+    """Run the tool and record it on the trace bus (1.50.0): a ``ToolCall`` event with the tool,
+    the connector's name, how long it took and whether it answered. Never the arguments or the
+    answer: they can carry account numbers and personal data, and a sink may keep events for years.
+    Recorded where the call really runs, so a call the gate proposes and then runs counts once."""
+    from k9_aif_abb.k9_utils.trace_events import emit_trace_event
+    base = {"type": "ToolCall", "tool": str(tool_name), "connector": str(getattr(self, "name", type(self).__name__))}
+    t0 = time.monotonic()
+    try:
+        out = await fn(self, tool_name, arguments, *args, **kwargs)
+    except BaseException as exc:
+        emit_trace_event({**base, "latency_ms": int((time.monotonic() - t0) * 1000), "ok": False,
+                          "error_type": type(exc).__name__})
+        raise
+    emit_trace_event({**base, "latency_ms": int((time.monotonic() - t0) * 1000), "ok": True})
+    return out
 
 
 def _gated_call_tool(fn):
@@ -28,7 +47,7 @@ def _gated_call_tool(fn):
     @functools.wraps(fn)
     async def wrapper(self, tool_name, arguments=None, *args, **kwargs):
         if DISPATCHING.get():
-            return await fn(self, tool_name, arguments, *args, **kwargs)
+            return await _run_tool(fn, self, tool_name, arguments, *args, **kwargs)
         session = ACTIVE_GATE.get()
         if session is None:
             from k9_aif_abb.k9_core.governance.pipeline import is_permissive_env
@@ -40,7 +59,7 @@ def _gated_call_tool(fn):
                 logging.getLogger("k9.tool_gate").warning(msg + " (allowed in development/test)")
             elif not is_permissive_env():
                 warn_ungated_once(type(self).__name__, tool_name)
-            return await fn(self, tool_name, arguments, *args, **kwargs)
+            return await _run_tool(fn, self, tool_name, arguments, *args, **kwargs)
         from k9_aif_abb.k9_core.tools.tool_call import ToolCall
         call = ToolCall(tool_name=tool_name, arguments=dict(arguments or {}),
                         request_id=session.request_id, agent_id=session.agent_id)
@@ -66,6 +85,10 @@ class BaseConnector(BaseComponent, ABC):
     class is defined, so with ``security.tool_gate.enabled`` a call made inside a
     governed agent call goes through ``BaseToolDispatcher`` first. Overriding
     ``call_tool()`` doesn't bypass it: the override is wrapped too.
+
+    Tool calls on the trace bus (1.50.0): the same wrapper records every call that runs as a
+    ``ToolCall`` event (tool, connector name, ``latency_ms``, ``ok``, ``error_type``), for the
+    named sinks only (K9X Signals). Arguments and answers are never in it.
     """
 
     layer = "Integration ABB"

@@ -21,7 +21,7 @@
 #            Most controls are opt-in per solution (see root CLAUDE.md).
 
 catalog_version: 1
-framework_version: "1.49.0"
+framework_version: "1.50.0"
 
 taxonomies:
   owasp_llm_2025:
@@ -236,6 +236,8 @@ capabilities:
     summary: Harm, jailbreak and paraphrased injection that pattern checks miss; mandatory per product policy.
       Configured with governance.guardian.enabled (1.15), every agent gets it by construction, chained after
       Shield (ChainedGovernance) so the deterministic checks run first; unavailable is fail_closed by default.
+      Since 1.50.0, opt-in (reexamine), a quick "yes" gets a second look with the model's reasoning; overruled goes
+      to a person (on_overruled review) or to the application's rules (evidence), never passed silently.
     limits: A Shield doubt (REVIEW) is also shown to Guardian, which can block it but not clear it (1.46.0); a Shield BLOCK is final. Rated partial for LLM01 after k9x_satan
       repeat runs (2026-10-12), where verdicts on a borderline business-language paraphrase vary between runs, so that
       case is now also covered deterministically by PaymentDiversionCheck.

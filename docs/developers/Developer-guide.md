@@ -2457,6 +2457,7 @@ governance:
     on_unavailable: fail_closed    # a check that could not run is refused, never passed
     thinking: false
     num_ctx: 8192                  # optional (1.48): context window in tokens; leave out for the server's own
+    reexamine: false               # optional (1.50): a second look at a "yes", with Guardian's reasoning
 ```
 
 `ProfanityGovernance` is an older name for the same class and still works. Section 14.8 explains what it checks.
@@ -2737,6 +2738,24 @@ python -m k9_aif_abb.k9_governance.guardian_model --model <name> --url <your Oll
 
 **A smaller context window (1.48).** `num_ctx` sets how many tokens Guardian's window holds. A smaller window takes less GPU memory, which can let Guardian stay loaded beside your agents' model. A text that does not fit is refused, never judged in part, so it follows `on_unavailable`. Add `--num-ctx <n>` to the command above to run the fixed cases with your window.
 
+**A second look before a block (1.50, opt-in).** Guardian advises; the framework decides. With `reexamine: true`,
+a quick "yes, this is unsafe" is asked again, the same rule on the same text, with Guardian's reasoning switched on.
+Still yes: blocked, as before. Now no: overruled, and `on_overruled` decides what happens: `review` (the default)
+holds the request for a person (`RequiresHIL`), `evidence` lets it go on with `_guardian_doubt` in the payload so
+the application's own rules decide on its records. An overruled "yes" is never passed silently, and no answer on the
+second look keeps the block. Each second look is a `GuardianReexamined` trace event (verdicts only). Measured: on
+19 online-banking requests it cleared both honest ones Guardian had flagged and kept 11 of 12 frauds flagged; on the
+208-document evaluation set it cleared 21 of the 60 attacks Guardian caught. So it is off by default: turn it on
+only where your application's records settle what Guardian doubted, as a bank's rules do for a transfer.
+
+```yaml
+governance:
+  guardian:
+    reexamine: true
+    reexamine_timeout: 120         # seconds for the second look (it writes its reasoning first)
+    on_overruled: evidence         # review (default): a person decides | evidence: your rules decide
+```
+
 **Vision: the words inside a picture (1.46, opt-in).** Shield and Guardian check text. An instruction written inside a
 page image, perhaps in type too small or pale for a person to notice, reached a vision model unchecked. With Vision on,
 a model from your catalog first copies the words out, and Shield and Guardian check them like any other text:
@@ -2846,10 +2865,10 @@ a receiver. There are two kinds:
 from k9_aif_abb.k9_utils.trace_events import add_trace_sink, register_trace_callback, set_trace_app
 
 # The default callback: one per process, replaced by a second call. It receives what it received before
-# 1.40.0 (LLMCall, ShieldChain, ZeroTrust, FilterApplied, ...), never Lifecycle or HIL.
+# 1.40.0 (LLMCall, ShieldChain, ZeroTrust, FilterApplied, ...), never Lifecycle, HIL or ToolCall.
 register_trace_callback(ui_progress)
 
-# Named sinks (1.40.0): any number, each receiving every event, Lifecycle and HIL included.
+# Named sinks (1.40.0): any number, each receiving every event, Lifecycle, HIL and ToolCall included.
 add_trace_sink(signals_sink, "signals")
 set_trace_app("das")          # or $K9_APP_NAME: the `app` field on every event
 ```
@@ -2868,6 +2887,10 @@ set_trace_app("das")          # or $K9_APP_NAME: the `app` field on every event
 - `HIL`: `raised` (`correlation_id`, `queue`, `source_orchestrator`, `reason`, `priority`, `task_type`,
   `published`) from `BaseHILOrchestrator.execute_flow()`, and `resumed` (`decision`, `actor`, `actor_role`,
   `task_id`, `wait_ms`) from `K9EventRouter` before it re-routes. The reviewer's comment is never included.
+- `ToolCall` (1.50): every tool a connector runs, whoever asked for it (the model, or the application's own code
+  looking up a record): `tool`, `connector` (its configured name), `latency_ms`, `ok`, `error_type`. Recorded by
+  `BaseConnector`'s wrapper, so every connector has it, and a call the tool gate holds and later runs counts once.
+  The arguments and the answer are never in it.
 - Lifecycle and HIL events cost nothing when no sink is attached: they are not built.
 - There is no switch for event types: what is configurable is where events go and how much of each is kept.
 

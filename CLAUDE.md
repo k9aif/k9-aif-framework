@@ -831,7 +831,7 @@ to a person and came back, under one trace id; an application that attaches no s
 records a request's whole path, and no content).
 
 - One bus, `k9_utils/trace_events.py`; never add a second. `register_trace_callback(fn)` is the default
-  callback (one, replaced by a second call); it never receives `Lifecycle` or `HIL` (`SINK_ONLY_TYPES`), so an
+  callback (one, replaced by a second call); it never receives `Lifecycle`, `HIL` or `ToolCall` (`SINK_ONLY_TYPES`), so an
   existing callback (DAS's UI progress feed) gets no new traffic. `add_trace_sink(fn, name)` attaches any number
   of named sinks that get every event. A receiver that raises is logged and counted (`trace_sink_failures()`),
   never breaks the request. Each receiver gets its own copy stamped with `ts`, `seq` (order of emission in the process), `app`
@@ -862,6 +862,11 @@ records a request's whole path, and no content).
 - Labels (1.42.0): `project`, `team`, `env` in the `signals:` block (`LABEL_KEYS`, values are the application's)
   are stamped on every event by `set_trace_labels()`, like `app`; OTel maps them to `service.namespace`,
   `deployment.environment.name`, `k9.team`. Topics stay per application. Test: `tests/test_signal_labels_1_42.py`.
+- `ToolCall` (1.50.0): every connector's `call_tool()` that runs, recorded by the same `BaseConnector` wrapper
+  as the tool gate (so a subclass can't skip it, and a gated call counts once, where it runs): `tool`,
+  `connector` (its configured name), `latency_ms`, `ok`, `error_type`. Never the arguments or the answer. Code
+  that calls a tool directly (a rules step looking up a record) shows in the record like the model's calls.
+  Test: `tests/test_tool_call_trace_1_50.py`.
 - `LLMCall` (1.41.0) also carries the token counts the server reported, how the router chose the model, attempts,
   `finish_reason` and, with catalog pricing, cost (Model routers, "What a model call records").
 - Consumer: K9X Signals (`k9x-ecosystem/k9x_signals`). Developer Guide 15.4, `SKILLS.md` Skill 19.

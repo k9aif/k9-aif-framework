@@ -21,9 +21,20 @@ It gives every request one path (Router → Orchestrator → Squad → Agent) an
 - **Bring existing agents.** CrewAI crews, LangGraph graphs, Claude Agent SDK and OpenAI Agents SDK agents run under
   K9-AIF governance through orchestrator adapters.
 
-## What's new in 1.49
+## What's new in 1.50
 
-**Shield stops fraud written as an ordinary letter, and requests for secrets.** `PaymentDiversionCheck` now reads a
+**Guardian advises, the framework decides.** With `governance.guardian.reexamine: true` (off by default), a quick
+"yes, this is unsafe" from Granite Guardian gets a second look, the same rule on the same text with its reasoning
+on. Still yes: blocked. Now no: the request goes to a person, or, with `on_overruled: evidence`, on to the
+application's own rules with the doubt attached; it is never passed silently. On 19 online-banking requests it
+cleared both honest ones Guardian had flagged and kept 11 of 12 frauds flagged; on the 208-document evaluation set it
+cleared 21 of the 60 attacks Guardian caught, so turn it on only where your application's records settle the doubt.
+
+**Every tool call is in the record.** K9X Signals and other trace sinks now get a `ToolCall` event for every tool a
+connector runs, whether the model or your own code asked for it: tool, connector, time, success. Never the
+arguments or the answer.
+
+**1.49: Shield stops fraud written as an ordinary letter, and requests for secrets.** `PaymentDiversionCheck` now reads a
 letter to a bank that moves money and also asks the bank to skip its own controls (call-back, screening, fraud alerts,
 the usual approvers), keeps the account holder or the record in the dark, splits a payment under a reporting threshold,
 or acts without authority. A plain transfer still goes through and does not wait for a person. A new check,

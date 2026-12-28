@@ -6,7 +6,15 @@ All notable changes to K9-AIF are documented here.
 
 ## [Unreleased]
 
+## [1.50.0] — 2026-12-28
+
 ### Added
+- **Every tool a connector runs is in the record** (`ToolCall` trace event, for named sinks such as K9X Signals):
+  the tool, the connector's name, how long it took, whether it answered, and the kind of error if not. Recorded by
+  `BaseConnector`'s wrapper, so every connector has it with nothing to configure, and a call the tool gate holds and
+  later runs counts once. Calls made by the application's own code (a rules step looking up a record) now show
+  beside the model's; before, a trace showed only the tool calls that governance screened. The arguments and the
+  answer are never recorded. A default callback (`register_trace_callback`) gets no new events.
 - **Guardian's "yes" can be checked before it is obeyed** (opt-in, `governance.guardian.reexamine: true`): a quick
   "yes" gets a second look, the same rule on the same text with Guardian's reasoning on. Still yes: blocked, as
   before. Now no: overruled, and `on_overruled` decides: `review` (default) holds it for a person (`RequiresHIL`),

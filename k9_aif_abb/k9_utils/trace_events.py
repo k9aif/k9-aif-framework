@@ -11,10 +11,10 @@ anywhere unless an application attaches something to receive it:
 - ``register_trace_callback(fn)``: the default callback, one per process
   (e.g. a per-request UI trace). Registering again replaces it; ``None``
   clears it. It receives the event types it received before 1.40.0, not the
-  Lifecycle and HIL events (``SINK_ONLY_TYPES``), so an existing callback
+  Lifecycle, HIL and ToolCall (1.50.0) events (``SINK_ONLY_TYPES``), so an existing callback
   sees no new traffic.
 - ``add_trace_sink(fn, name)`` (1.40.0): any number of named sinks (K9X
-  Signals, a file, OTel), each receiving every event, Lifecycle and HIL
+  Signals, a file, OTel), each receiving every event, Lifecycle, HIL and ToolCall
   included. ``remove_trace_sink(name)`` detaches one.
 
 A callback or sink that raises is logged and counted
@@ -46,6 +46,8 @@ Event shapes (``type`` discriminates):
                             "kind"? (error: "failure"|"blocked"|"hil"), "error_type"?, "error"?}
     {"type": "HIL",        "phase": "raised"|"resumed", "correlation_id", "queue"?,
                             "reason"? (raised), "decision"?, "actor"?, "wait_ms"? (resumed)}
+    {"type": "ToolCall",   "tool", "connector", "latency_ms", "ok", "error_type"? (1.50.0: every
+                            connector call_tool() that runs; sinks only; no arguments, no answer)}
 
 Every event emitted inside a ``trace_scope()`` also carries ``trace_id`` (1.18.6), so a sink can
 stitch one request's model calls, Shield/Guardian checks, tool-result screens, Zero Trust
@@ -85,7 +87,7 @@ _app: Optional[str] = None
 
 DEFAULT_CALLBACK = "default"
 # Event types only named sinks receive: the default callback gets what it got before 1.40.0.
-SINK_ONLY_TYPES = frozenset({"Lifecycle", "HIL"})
+SINK_ONLY_TYPES = frozenset({"Lifecycle", "HIL", "ToolCall"})
 _ERROR_TEXT_MAX = 300
 # Order of emission in this process (``seq``): events in the same millisecond keep their order.
 _SEQ = itertools.count(1)
@@ -128,7 +130,7 @@ def trace_scope(trace_id: Optional[str] = None) -> Iterator[str]:
 
 def register_trace_callback(fn: Optional[TraceSink]) -> None:
     """Set the default callback: one per process, replaced by a second call, cleared by ``None``.
-    It receives every event except ``SINK_ONLY_TYPES`` (Lifecycle, HIL), as before 1.40.0. To
+    It receives every event except ``SINK_ONLY_TYPES`` (Lifecycle, HIL, ToolCall), as before 1.40.0. To
     receive those, or to attach more than one receiver, use ``add_trace_sink()``. A failing
     callback is logged and counted, and never breaks the caller."""
     global _trace_callback
@@ -137,7 +139,7 @@ def register_trace_callback(fn: Optional[TraceSink]) -> None:
 
 
 def add_trace_sink(fn: TraceSink, name: Optional[str] = None) -> str:
-    """Attach a sink that receives every event, Lifecycle and HIL included (1.40.0). Returns its
+    """Attach a sink that receives every event, Lifecycle, HIL and ToolCall included (1.40.0). Returns its
     name (``name``, or one made from ``fn``). A name already attached is refused: remove it first.
     The default callback is separate and unaffected."""
     if not callable(fn):

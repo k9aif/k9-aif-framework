@@ -173,6 +173,8 @@ governance:
     points: all
     thinking: false              # true: the model writes its reasoning before each verdict (slower)
     num_ctx: ${K9_GUARDIAN_NUM_CTX:-}   # 1.48.0: context window in tokens; empty = the model server's own
+    reexamine: false             # 1.50.0: a quick "yes" gets a second look with the model's reasoning
+    on_overruled: review         # 1.50.0: review (a person decides) | evidence (the application's rules decide)
   # Vision (1.46.0): reads the words in an image an agent sends to a model, so Shield and Guardian check them
   # like any other text. It only reads: Shield, Guardian or both must be on. Needs "k9-aif[vision]".
   vision:
