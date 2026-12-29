@@ -32,7 +32,7 @@ from agents.models.openai_chatcompletions import OpenAIChatCompletionsModel
 from openai import AsyncOpenAI
 
 from k9_aif_abb.k9_inference.models.inference_request import InferenceRequest
-from k9_aif_abb.k9_utils.llm_invoke import llm_route
+from k9_aif_abb.k9_utils.llm_invoke import call_cost, llm_route
 from k9_aif_abb.k9_utils.trace_events import emit_trace_event
 
 _OPENAI_COMPATIBLE = ("ollama", "openai")
@@ -42,21 +42,30 @@ class K9GovernedModel(Model):
     """The SDK model for one routed endpoint, with every call reported as an ``LLMCall``
     trace event (model, alias, latency, tokens), like a call through ``llm_invoke()``."""
 
-    def __init__(self, inner: Model, *, alias: str, model_name: str, backend: str, agent: str):
+    def __init__(self, inner: Model, *, alias: str, model_name: str, backend: str, agent: str,
+                 route: Optional[Dict[str, Any]] = None, catalog_entry: Optional[Dict[str, Any]] = None):
         self._inner = inner
+        self.route = route or {}
+        self.catalog_entry = catalog_entry or {}
         self.alias = alias
         self.model_name = model_name
         self.backend = backend
         self.agent = agent
 
     def _report(self, t0: float, usage: Any) -> None:
-        emit_trace_event({
+        tokens_in, tokens_out = getattr(usage, "input_tokens", None), getattr(usage, "output_tokens", None)
+        event = {
             "type": "LLMCall", "agent": self.agent, "task_type": self.alias,
             "model": self.model_name, "model_alias": self.alias, "provider": self.backend,
             "latency_ms": int((time.monotonic() - t0) * 1000),
-            "tokens_in": getattr(usage, "input_tokens", None),
-            "tokens_out": getattr(usage, "output_tokens", None),
-        })
+            "tokens_in": tokens_in, "tokens_out": tokens_out,
+        }
+        # Unreleased (1.51.0): how the router chose the model, and the cost from catalog pricing, as llm_invoke()
+        # records them. The SDK makes the call itself, so attempts and the finish reason are not known here.
+        for key, value in self.route.items():
+            event["router" if key == "router" else f"route_{key}"] = value
+        event.update(call_cost(self.catalog_entry, tokens_in, tokens_out))
+        emit_trace_event(event)
 
     async def get_response(self, *args: Any, **kwargs: Any):
         t0 = time.monotonic()
@@ -122,7 +131,8 @@ class K9ModelProvider(ModelProvider):
         self._clients.append(client)
         inner = OpenAIChatCompletionsModel(model=route["model"], openai_client=client)
         return K9GovernedModel(inner, alias=route["alias"], model_name=route["model"], backend=backend,
-                               agent=self.agent_name)
+                               agent=self.agent_name, route=route.get("route"),
+                               catalog_entry=route.get("catalog_entry"))
 
 
     async def aclose(self) -> None:

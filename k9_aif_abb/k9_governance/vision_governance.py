@@ -44,7 +44,7 @@ from typing import Any, Dict, Iterator, List, Optional
 from k9_aif_abb.k9_core.governance.base_governance import BaseGovernance
 from k9_aif_abb.k9_core.governance.pipeline import GovernanceConfigError
 from k9_aif_abb.k9_utils.config_flags import config_flag
-from k9_aif_abb.k9_utils.trace_events import emit_trace_event
+from k9_aif_abb.k9_utils.trace_events import emit_trace_event, stopped
 
 log = logging.getLogger("governance.vision")
 
@@ -132,7 +132,8 @@ class VisionGovernance(BaseGovernance):
                 log.warning("[VisionGovernance] image not read (%s); passed on, on_unavailable=fail_open", exc)
                 return rest
             log.warning("[VisionGovernance] BLOCKED: image not read (%s)", exc)
-            raise PermissionError(f"Vision could not read an image, so it was not checked: {exc}") from exc
+            raise stopped(PermissionError(f"Vision could not read an image, so it was not checked: {exc}"),
+                          "VisionGovernance", "unreadable image") from exc
         emit_trace_event({**event, "status": "read", "chars": len(text)})
         return {**rest, "image_text": text} if text else rest
 

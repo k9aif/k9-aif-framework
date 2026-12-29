@@ -47,6 +47,7 @@ from k9_aif_abb.k9_core.tools.tool_call_audit_log import (
 from k9_aif_abb.k9_core.tools.tool_call_decision import DEFAULT_APPROVE_ACTIONS, ToolCallDecision
 from k9_aif_abb.k9_core.tools.tool_gate_context import GateSession, framework_tool_call
 from k9_aif_abb.k9_core.tools.tool_registry import ToolRegistry, ToolSpec
+from k9_aif_abb.k9_utils.trace_events import stopped
 
 log = logging.getLogger("k9.tool_gate")
 
@@ -146,7 +147,7 @@ class BaseToolDispatcher:
             return await self._run(call, connector, spec, decided_by=rule or "framework")
         if verdict == "deny":
             self.audit.record(cid, "denied", {"rule": rule, "reason": reason})
-            raise ToolCallDenied(f"[ToolGate] {call.tool_name} refused: {reason}")
+            raise stopped(ToolCallDenied(f"[ToolGate] {call.tool_name} refused: {reason}"), "ToolGate", rule)
 
         now = self.clock()
         record = {
@@ -165,6 +166,7 @@ class BaseToolDispatcher:
         review = self._review(call, facts, reason, record["expires_at"])
         exc = ToolCallPendingReview(reason, context=review, correlation_id=cid,
                                     queue=spec.queue or self.queue)
+        stopped(exc, "ToolGate", rule)
         if session is not None:
             session.hold(exc)
         self.audit.record(cid, "held_for_review", {"queue": spec.queue or self.queue, "reason": reason})

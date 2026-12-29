@@ -44,6 +44,14 @@ log = logging.getLogger(__name__)
 __all__ = ["register_trace_callback", "emit_trace_event", "llm_invoke", "llm_invoke_stream"]
 
 
+def _agent_of(request: InferenceRequest, default: str = "unknown") -> str:
+    """The agent making the call: inside a governed agent the framework's own record of it (the name its Lifecycle
+    events carry), else what the caller wrote in ``metadata["agent"]``. Unreleased (1.51.0): before, only the
+    caller's word, so one agent could show under two names in the record (its class and its layer label)."""
+    from k9_aif_abb.k9_core.identity.caller_context import current_agent
+    return current_agent() or (request.metadata or {}).get("agent") or default
+
+
 def _call_governance(config: Dict[str, Any], request: InferenceRequest):
     """Governance for a model call made outside a governed entry point (an
     agent's execute()/execute_stream() or an adapter's execute_flow()), or
@@ -54,13 +62,13 @@ def _call_governance(config: Dict[str, Any], request: InferenceRequest):
     if _vision_reading() or (inside_governed_call() and governance_scope(config) != "per_call"):
         return None
     governance = governance_from_config(config)
-    agent = (request.metadata or {}).get("agent", "?")
+    agent = _agent_of(request, "?")
     assert_governed(governance or NoopGovernance(), f"llm_invoke(agent={agent})", log)
     return governance
 
 
 def _gov_ctx(request: InferenceRequest) -> Dict[str, Any]:
-    return {"layer": "llm_invoke", "component": (request.metadata or {}).get("agent", "?"),
+    return {"layer": "llm_invoke", "component": _agent_of(request, "?"),
             "component_type": "model_call"}
 
 
@@ -157,7 +165,7 @@ def llm_invoke(
         check_images(config, request.images, _gov_ctx(request))
 
     router = ModelRouterFactory.get_router(config)
-    agent = (request.metadata or {}).get("agent", "?")
+    agent = _agent_of(request, "?")
     max_retries, retry_delay_s, unreachable_delay_s = _retry_settings(config, max_retries, retry_delay_s,
                                                                       unreachable_delay_s)
 
@@ -224,7 +232,7 @@ def llm_invoke(
     tokens_out = tokens.get("completion", tokens.get("output"))
     event: Dict[str, Any] = {
         "type":       "LLMCall",
-        "agent":      (request.metadata or {}).get("agent", "unknown"),
+        "agent":      _agent_of(request),
         "task_type":  request.task_type or "general",
         "model":      real_model or resp.model_alias or "?",
         "model_alias": resp.model_alias,
@@ -252,7 +260,7 @@ def llm_invoke(
 
     log.info(
         "[llm_invoke] agent=%s task=%s model=%s latency_ms=%d",
-        (request.metadata or {}).get("agent", "?"),
+        _agent_of(request, "?"),
         request.task_type,
         resp.model_alias,
         elapsed_ms,
@@ -311,16 +319,25 @@ def llm_route(config: Dict[str, Any], request: InferenceRequest) -> Dict[str, An
     endpoint = LLMFactory.endpoint_for(llm_ref)
     emit_trace_event({
         "type":       "LLMRoute",
-        "agent":      (request.metadata or {}).get("agent", "unknown"),
+        "agent":      _agent_of(request),
         "task_type":  request.task_type or "general",
         "model":      endpoint["model"],
         "model_alias": alias,
         "provider":   endpoint["backend"],
         "rationale":  (decision.rationale or "")[:300],
     })
-    log.info("[llm_route] agent=%s task=%s -> %s (%s via %s)", (request.metadata or {}).get("agent", "?"),
+    log.info("[llm_route] agent=%s task=%s -> %s (%s via %s)", _agent_of(request, "?"),
              request.task_type, alias, endpoint["model"], endpoint["backend"])
-    return {"alias": alias, "llm_ref": llm_ref, "rationale": decision.rationale, **endpoint}
+    # Unreleased (1.51.0): how the model was chosen and the catalog entry (its pricing), so the runtime's own
+    # LLMCall events carry the same routing fields and cost as llm_invoke()'s.
+    try:
+        from k9_aif_abb.k9_inference.routers.k9_model_router import route_summary
+        route = route_summary(router, decision)
+    except Exception as exc:          # a solution's own router may give a decision without every field
+        log.warning("[llm_route] route details not read: %s", exc)
+        route = {}
+    return {"alias": alias, "llm_ref": llm_ref, "rationale": decision.rationale, **endpoint,
+            "route": route, "catalog_entry": entry or {}}
 
 
 async def llm_invoke_stream(config: Dict[str, Any], request: InferenceRequest):
@@ -371,7 +388,7 @@ async def llm_invoke_stream(config: Dict[str, Any], request: InferenceRequest):
 
     emit_trace_event({
         "type":       "LLMCall",
-        "agent":      (request.metadata or {}).get("agent", "unknown"),
+        "agent":      _agent_of(request),
         "task_type":  request.task_type or "general",
         "model":      request.metadata.get("model_alias") if request.metadata else None,
         "latency_ms": elapsed_ms,
@@ -380,7 +397,7 @@ async def llm_invoke_stream(config: Dict[str, Any], request: InferenceRequest):
 
     log.info(
         "[llm_invoke_stream] agent=%s task=%s latency_ms=%d chunks=%d",
-        (request.metadata or {}).get("agent", "?"),
+        _agent_of(request, "?"),
         request.task_type,
         elapsed_ms,
         len(full_output),

@@ -844,6 +844,12 @@ records a request's whole path, and no content).
   and the `BaseAgent` wrapper (governance included, so a Shield block is the agent's `kind: blocked`). Router,
   squad and agent are wrapped at class definition (`traced()`), so overrides are covered and `super().execute()`
   is one run. `route()` always opens the trace scope from the payload, like `execute_squads()`.
+  Unreleased (1.51.0): an error event names what stopped the request, `stopped_by` (a Shield check's class,
+  `GraniteGuardian`, `VisionGovernance`, `ToolGate`, a rules agent) and `stopped_rule`, kept by a metadata-only sink
+  where the message is not; the raise site sets them with `trace_events.stopped(exc, by, rule)`, and a new block or
+  hold must do the same. A model call inside an agent carries the agent's own name, the one on its Lifecycle events.
+- `Decision` (unreleased 1.51.0, sinks only): `K9RulesAgent`'s decision, the rule's name and `by` (`rules`,
+  `person`, `unavailable`), never the facts. Before, a declined request ended as a bare "completed".
 - `HIL` raised: `BaseHILOrchestrator.execute_flow()` (under the run's trace id: `handle_requires_hil()` opens the
   scope). Resumed: `K9EventRouter._resume()`, with the decision, who and `wait_ms`; never the reviewer's comment.
 - **Sinks: `BaseSignalSink`** (`k9_core/signals/`; OOB `k9_signals/`: `JsonlSignalSink`, `KafkaSignalSink` to
@@ -872,7 +878,9 @@ records a request's whole path, and no content).
   that calls a tool directly (a rules step looking up a record) shows in the record like the model's calls.
   Test: `tests/test_tool_call_trace_1_50.py`.
 - `LLMCall` (1.41.0) also carries the token counts the server reported, how the router chose the model, attempts,
-  `finish_reason` and, with catalog pricing, cost (Model routers, "What a model call records").
+  `finish_reason` and, with catalog pricing, cost (Model routers, "What a model call records"). Unreleased
+  (1.51.0): an OpenAI agent's model calls (`K9GovernedModel`) carry the same routing fields and cost; the SDK makes
+  the call itself, so attempts and the finish reason are not known there.
 - Consumer: K9X Signals (`k9x-ecosystem/k9x_signals`). Developer Guide 15.4, `SKILLS.md` Skill 19.
 
 ## Pre-Push Checklist

@@ -11,7 +11,7 @@ anywhere unless an application attaches something to receive it:
 - ``register_trace_callback(fn)``: the default callback, one per process
   (e.g. a per-request UI trace). Registering again replaces it; ``None``
   clears it. It receives the event types it received before 1.40.0, not the
-  Lifecycle, HIL and ToolCall (1.50.0) events (``SINK_ONLY_TYPES``), so an existing callback
+  Lifecycle, HIL, ToolCall (1.50.0) and Decision (unreleased 1.51.0) events (``SINK_ONLY_TYPES``), so an existing callback
   sees no new traffic.
 - ``add_trace_sink(fn, name)`` (1.40.0): any number of named sinks (K9X
   Signals, a file, OTel), each receiving every event, Lifecycle, HIL and ToolCall
@@ -43,7 +43,10 @@ Event shapes (``type`` discriminates):
     {"type": "ZeroTrust",  "agent", "decision", "allowed", "risk", "reason"}
     {"type": "Lifecycle",  "level": "router"|"orchestrator"|"squad"|"agent", "name",
                             "phase": "start"|"end"|"error", "duration_ms"? (end, error),
-                            "kind"? (error: "failure"|"blocked"|"hil"), "error_type"?, "error"?}
+                            "kind"? (error: "failure"|"blocked"|"hil"), "error_type"?, "error"?,
+                            unreleased 1.51.0: "stopped_by"?, "stopped_rule"? (what blocked or held it, by name)}
+    {"type": "Decision",   "agent", "decision", "rule"? (unreleased 1.51.0: a rules agent's decision, by
+                            the rule's name; never the facts it decided on)}
     {"type": "HIL",        "phase": "raised"|"resumed", "correlation_id", "queue"?,
                             "reason"? (raised), "decision"?, "actor"?, "wait_ms"? (resumed)}
     {"type": "ToolCall",   "tool", "connector", "latency_ms", "ok", "error_type"? (1.50.0: every
@@ -87,7 +90,7 @@ _app: Optional[str] = None
 
 DEFAULT_CALLBACK = "default"
 # Event types only named sinks receive: the default callback gets what it got before 1.40.0.
-SINK_ONLY_TYPES = frozenset({"Lifecycle", "HIL", "ToolCall"})
+SINK_ONLY_TYPES = frozenset({"Lifecycle", "HIL", "ToolCall", "Decision"})
 _ERROR_TEXT_MAX = 300
 # Order of emission in this process (``seq``): events in the same millisecond keep their order.
 _SEQ = itertools.count(1)
@@ -130,7 +133,7 @@ def trace_scope(trace_id: Optional[str] = None) -> Iterator[str]:
 
 def register_trace_callback(fn: Optional[TraceSink]) -> None:
     """Set the default callback: one per process, replaced by a second call, cleared by ``None``.
-    It receives every event except ``SINK_ONLY_TYPES`` (Lifecycle, HIL, ToolCall), as before 1.40.0. To
+    It receives every event except ``SINK_ONLY_TYPES`` (Lifecycle, HIL, ToolCall, Decision), as before 1.40.0. To
     receive those, or to attach more than one receiver, use ``add_trace_sink()``. A failing
     callback is logged and counted, and never breaks the caller."""
     global _trace_callback
@@ -265,6 +268,29 @@ def emit_trace_event(event: Dict[str, Any]) -> None:
 
 # ── Lifecycle and HIL events (1.40.0): emitted only when a named sink is attached ─────────────
 
+def stopped(exc: BaseException, by: str, rule: Optional[str] = None) -> BaseException:
+    """Name what blocked or held a request on the exception that says so: ``by`` the component (a Shield check's
+    class, ``GraniteGuardian``, ``VisionGovernance``, a rules agent's name), ``rule`` the rule it applied, if any.
+    The Lifecycle error events the exception passes through carry both (``stopped_by``, ``stopped_rule``), so a
+    record names what stopped a request even where its message, which can quote the document, is not kept.
+    Unreleased (1.51.0): before, a sink had only the exception's class (``PermissionError``) to go by.
+    Returns ``exc``: ``raise stopped(PermissionError(...), "PromptInjectionCheck")``."""
+    try:
+        exc.k9_stopped_by = by
+        exc.k9_stopped_rule = rule
+    except AttributeError:            # an exception type that takes no attributes: named nowhere, still raised
+        pass
+    return exc
+
+
+def _stopped_fields(exc: BaseException) -> Dict[str, Any]:
+    by = getattr(exc, "k9_stopped_by", None)
+    if not by:
+        return {}
+    rule = getattr(exc, "k9_stopped_rule", None)
+    return {"stopped_by": by, **({"stopped_rule": rule} if rule else {})}
+
+
 def _error_kind(exc: BaseException) -> str:
     from k9_aif_abb.k9_core.orchestration.hil_signal import RequiresHIL
     if isinstance(exc, RequiresHIL):
@@ -291,7 +317,7 @@ def lifecycle(level: str, name: str, **fields: Any) -> Iterator[None]:
     except BaseException as exc:
         emit_trace_event({**base, "phase": "error", "duration_ms": int((time.monotonic() - t0) * 1000),
                           "kind": _error_kind(exc), "error_type": type(exc).__name__,
-                          "error": str(exc)[:_ERROR_TEXT_MAX]})
+                          "error": str(exc)[:_ERROR_TEXT_MAX], **_stopped_fields(exc)})
         raise
     emit_trace_event({**base, "phase": "end", "duration_ms": int((time.monotonic() - t0) * 1000)})
 

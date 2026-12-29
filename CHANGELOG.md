@@ -28,6 +28,17 @@ All notable changes to K9-AIF are documented here.
   look). Before, both were `guardian_post`, so K9X Signals showed "unsafe output" twice for every text an agent
   wrote, with no way to tell the checks apart. Code that matches `task_type == "guardian_post"` exactly must match
   the prefix instead. Test: `tests/test_guardian_output_check_names_1_51.py`.
+- **The record says what stopped a request, and what the rules decided.** A stopped request's Lifecycle error events
+  carry `stopped_by` (the Shield check, `GraniteGuardian`, `VisionGovernance`, `ToolGate` or the rules agent) and
+  `stopped_rule` (Guardian's rule, the business rule), which K9X Signals keeps where it drops the message, since a
+  message can quote the document. Before, a sink had only `PermissionError` or `RequiresHIL` to go by. A new
+  `Decision` event (sinks only) records `K9RulesAgent`'s decision and the rule's name, so a declined or approved
+  request no longer ends as a bare "completed". Raise sites name themselves with `trace_events.stopped()`.
+- **One name per agent in the record.** A model call made inside an agent carries the agent's own name, the one on
+  its Lifecycle events; before, it carried whatever the agent's code wrote, so one agent could show under two names
+  (K9X Satan's extraction agent appeared as "DocumentExtractionAgent" and "Satan.Target DocumentExtractionAgent").
+- **An OpenAI agent's model calls carry the routing details and cost** that other model calls do (router, strategy,
+  score, eligible models, catalog-priced cost). Tests: `tests/test_trace_names_1_51.py`.
 
 ## [1.50.0] — 2026-12-28
 

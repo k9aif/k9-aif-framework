@@ -13,6 +13,7 @@ from k9_aif_abb.k9_core.governance.base_rules_agent import BaseRulesAgent
 from k9_aif_abb.k9_core.orchestration.base_hil_adapter import HILDecision
 from k9_aif_abb.k9_core.orchestration.hil_signal import RequiresHIL
 from k9_aif_abb.k9_core.orchestration.hil_task import ROLES
+from k9_aif_abb.k9_utils.trace_events import emit_trace_event, stopped
 
 
 class K9RulesAgent(BaseRulesAgent):
@@ -59,6 +60,14 @@ class K9RulesAgent(BaseRulesAgent):
     def _resume_state(self, rule: Any) -> Dict[str, Any]:
         return {"rules_agent": {self._step_name: {"rule": rule}}}
 
+    def _record(self, decision: str, rule: Any, by: str = "rules") -> None:
+        """(Unreleased, 1.51.0) One ``Decision`` trace event per decision, for named sinks such as K9X Signals: the
+        step, the decision, the rule's name (from the configuration) and who decided (``rules`` or ``person``),
+        never the facts it was decided on. Before, a declined or approved request ended as "completed" in the
+        record, and why it went to a person was only in a message the record does not keep."""
+        emit_trace_event({"type": "Decision", "agent": getattr(self, "name", None) or self._step_name,
+                          "decision": decision, "rule": rule, "by": by})
+
     def person_decision(self, request: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         """(1.35.0) When ``request`` resumes this step after a person decided its case in K9X HIL: the
         person's decision as this step's output, instead of evaluating the rules again (which would only
@@ -71,6 +80,7 @@ class K9RulesAgent(BaseRulesAgent):
             return None
         decision = HILDecision.from_reply(request.get("hil_decision") or {})
         verdict = "approved" if decision.approved else "rejected"
+        self._record(verdict, saved.get("rule"), by="person")
         return {"output": {"decision": verdict, "rule": saved.get("rule"),
                            "reason": f"rule {saved.get('rule')}: {verdict} by {decision.actor}",
                            "decided_by": decision.actor, "comment": decision.comment}}
@@ -82,19 +92,25 @@ class K9RulesAgent(BaseRulesAgent):
         out = self.adapter.execute(request)
         if out.get("status") != "success":
             # a rules engine that cannot answer must not wave a decision through
-            raise RequiresHIL(f"rules engine unavailable: {out.get('error')}", context={"adapter": out.get("adapter")},
-                              queue=self.hil_queue, priority="high", resume_state=self._resume_state(None))
+            self._record("hil", None, by="unavailable")
+            raise stopped(RequiresHIL(f"rules engine unavailable: {out.get('error')}",
+                                      context={"adapter": out.get("adapter")}, queue=self.hil_queue,
+                                      priority="high", resume_state=self._resume_state(None)),
+                          self._step_name, "rules engine unavailable")
         decision = out.get("decision") or {}
         if not isinstance(decision, dict):
             decision = {"decision": decision}
         verdict = str(decision.get("decision", "allow"))
         if verdict in self.hil_decisions:
             role = decision.get("approver_role")
-            raise RequiresHIL(decision.get("reason") or f"rule {decision.get('rule')}",
+            self._record(verdict, decision.get("rule"))
+            raise stopped(RequiresHIL(decision.get("reason") or f"rule {decision.get('rule')}",
                               context={"rule": decision.get("rule"), "decision": verdict},
                               queue=self.hil_queue, task_type="rules-decision",
                               required_role=role if role in ROLES else None,
-                              resume_state=self._resume_state(decision.get("rule")))
+                              resume_state=self._resume_state(decision.get("rule"))),
+                          getattr(self, "name", None) or self._step_name, decision.get("rule"))
+        self._record(verdict, decision.get("rule"))
         # 1.30.0: every field the rules returned (e.g. approver_role), not only decision, rule and reason
         return {"output": {**decision, "decision": verdict, "rule": decision.get("rule"),
                            "reason": decision.get("reason")}}

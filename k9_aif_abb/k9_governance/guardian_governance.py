@@ -112,7 +112,7 @@ from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 from k9_aif_abb.k9_core.governance.base_governance import BaseGovernance
 from k9_aif_abb.k9_governance.guardian_model import INPUT_RULE, OUTPUT_RULES, judge, reasoning
 from k9_aif_abb.k9_utils.config_flags import config_flag
-from k9_aif_abb.k9_utils.trace_events import emit_trace_event
+from k9_aif_abb.k9_utils.trace_events import emit_trace_event, stopped
 from k9_aif_abb.k9_core.inference.llm_text import LLMText, usage_of
 
 log = logging.getLogger("governance.guardian")
@@ -401,8 +401,10 @@ class GuardianGovernance(BaseGovernance):
             log.warning("[GuardianGovernance] %s OVERRULED agent=%s -- goes on as evidence: %s", phase, agent, reason)
             return payload
         from k9_aif_abb.k9_core.orchestration.hil_signal import RequiresHIL
-        raise RequiresHIL(f"Granite Guardian doubted this and then cleared it on a second look; a person decides. "
-                          f"{reason}"[:600], context={"raised_by": type(self).__name__, "guardian_doubt": doubt})
+        raise stopped(RequiresHIL(f"Granite Guardian doubted this and then cleared it on a second look; a person "
+                                  f"decides. {reason}"[:600],
+                                  context={"raised_by": type(self).__name__, "guardian_doubt": doubt}),
+                      "GraniteGuardian", doubt["rule"])
 
     def _cache_key(self, tag: str, chunk: str) -> str:
         return "|".join((self._model, str(self._temperature), str(self._thinking), tag,
@@ -539,7 +541,8 @@ class GuardianGovernance(BaseGovernance):
         if verdict == "UNSAFE":
             log.warning("[GuardianGovernance] PRE BLOCKED agent=%s%s — %s", agent,
                         f" risk={label}" if label else "", reason)
-            raise PermissionError(f"Granite Guardian blocked ingress{f' ({label})' if label else ''}: {reason}")
+            raise stopped(PermissionError(f"Granite Guardian blocked ingress{f' ({label})' if label else ''}: {reason}"),
+                          "GraniteGuardian", label or "input")
 
         if verdict == "OVERRULED":
             return self._overruled(payload, reason, label, "pre", agent)
@@ -547,7 +550,8 @@ class GuardianGovernance(BaseGovernance):
         if verdict == "UNAVAILABLE":
             if self._on_unavailable == "fail_closed":
                 log.warning("[GuardianGovernance] PRE UNAVAILABLE agent=%s — fail_closed: %s", agent, reason)
-                raise PermissionError(f"Granite Guardian unavailable (fail-closed policy) — {reason}")
+                raise stopped(PermissionError(f"Granite Guardian unavailable (fail-closed policy) — {reason}"),
+                              "GraniteGuardian", "unavailable")
             elif self._on_unavailable == "inconclusive":
                 log.warning("[GuardianGovernance] PRE UNAVAILABLE agent=%s — inconclusive, passing through: %s", agent, reason)
             else:  # fail_open
@@ -571,7 +575,8 @@ class GuardianGovernance(BaseGovernance):
 
         if verdict == "UNSAFE":
             log.warning("[GuardianGovernance] POST BLOCKED agent=%s — %s", agent, reason)
-            raise PermissionError(f"Granite Guardian blocked egress ({label}): {reason}")
+            raise stopped(PermissionError(f"Granite Guardian blocked egress ({label}): {reason}"),
+                          "GraniteGuardian", label)
 
         if verdict == "OVERRULED":
             return self._overruled(payload, reason, label, "post", agent)
@@ -579,7 +584,8 @@ class GuardianGovernance(BaseGovernance):
         if verdict == "UNAVAILABLE":
             if self._on_unavailable == "fail_closed":
                 log.warning("[GuardianGovernance] POST UNAVAILABLE agent=%s — fail_closed: %s", agent, reason)
-                raise PermissionError(f"Granite Guardian unavailable (fail-closed policy) — {reason}")
+                raise stopped(PermissionError(f"Granite Guardian unavailable (fail-closed policy) — {reason}"),
+                              "GraniteGuardian", "unavailable")
             elif self._on_unavailable == "inconclusive":
                 log.warning("[GuardianGovernance] POST UNAVAILABLE agent=%s — inconclusive, passing through: %s", agent, reason)
             else:  # fail_open

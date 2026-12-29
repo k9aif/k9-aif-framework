@@ -134,7 +134,7 @@ filters on its output before governance post (the `BaseAgent` wrapper, so every 
 | ABB | OOB | Built by / where |
 |---|---|---|
 | `BaseMonitor` | `ConsoleMonitor`, `PrometheusMonitor`, `OTelMonitor`, `CloudWatchMonitor`, `MonitorServer` | `MonitorFactory` |
-| (functions) | the trace bus: `emit_trace_event`, `trace_scope`, `register_trace_callback` (one default callback), `add_trace_sink` / `remove_trace_sink` (1.40.0: any number of sinks; Lifecycle, HIL and, 1.50.0, `ToolCall` events reach sinks only) | `k9_utils/trace_events.py`; CLAUDE.md "Trace events" |
+| (functions) | the trace bus: `emit_trace_event`, `trace_scope`, `register_trace_callback` (one default callback), `add_trace_sink` / `remove_trace_sink` (1.40.0: any number of sinks; Lifecycle, HIL and, 1.50.0, `ToolCall` events reach sinks only; unreleased 1.51.0: `Decision`, and `stopped_by` on a stopped request's Lifecycle errors) | `k9_utils/trace_events.py`; CLAUDE.md "Trace events" |
 | `BaseSignalSink` | `JsonlSignalSink`, `KafkaSignalSink` (topic `k9x.signals.<app>`, via `K9EventBus`), `OTelSignalSink` (spans, OTel GenAI attributes on model calls) (1.40.0, K9X Signals: every trace event recorded; bounded queue, never slows the request; 1.42.0: `project`, `team`, `env` labels on every event) | `SignalSinkFactory` (`signals:` config; the Router and Orchestrators attach it); contract `k9_core/signals/`, OOB `k9_signals/` |
 | `BaseUI` | `ConsoleUI`, `WebUI` | |
 | `BaseInspectionRule` | K9-DEC-001/002, K9-KAF-001, `DirectModelAccessRule`, `EgressCoverageRule`, `AgentContractRule`, ... | `InspectionRuleRegistry`; `k9aif inspect` |
