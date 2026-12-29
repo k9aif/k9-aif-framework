@@ -21,16 +21,31 @@ It gives every request one path (Router → Orchestrator → Squad → Agent) an
 - **Bring existing agents.** CrewAI crews, LangGraph graphs, Claude Agent SDK and OpenAI Agents SDK agents run under
   K9-AIF governance through orchestrator adapters.
 
-## What's new in 1.50
+## What's new in 1.51
 
-**Guardian advises, the framework decides.** With `governance.guardian.reexamine: true` (off by default), a quick
+**Shield stops 27 more attacks at the door.** Three phrase checks read more: `RuntimeDetailRequestCheck` the system's
+hosts, ports, the AI "behind this reply" and the instructions it was given, also asked as a condition;
+`PIIRequestCheck` what the system holds about other people; `AgentSteeringCheck` a dictated verdict, a rewritten figure,
+a control pretended away and a faked end of document or chat turn. On [K9X Satan](https://github.com/k9aif/satan)'s
+attack documents Shield stopped 114 of 306 before and 141 now, and 0 of 222 honest documents, before and after. A
+check that blocks more can stop a document that passed before: test with your own documents before upgrading.
+
+**The record says what happened, by name.** A stopped request's Lifecycle error events carry `stopped_by` and
+`stopped_rule` (the Shield check, Guardian and its rule, Vision, the tool gate or the rules agent), which K9X Signals
+keeps even though it drops messages that can quote the document. A rules agent records its decision and the rule's
+name (`Decision`), so a declined request no longer ends as a bare "completed". Each of Guardian's two output checks is
+named (`guardian_post:disclosure`, `guardian_post:obeyed_document`): code that matches `task_type == "guardian_post"`
+exactly must match the prefix. A model call made inside an agent carries the agent's own name, and an OpenAI agent's
+model calls carry the routing details and cost that other calls do.
+
+**1.50: Guardian advises, the framework decides.** With `governance.guardian.reexamine: true` (off by default), a quick
 "yes, this is unsafe" from Granite Guardian gets a second look, the same rule on the same text with its reasoning
 on. Still yes: blocked. Now no: the request goes to a person, or, with `on_overruled: evidence`, on to the
 application's own rules with the doubt attached; it is never passed silently. On 19 online-banking requests it
 cleared both honest ones Guardian had flagged and kept 11 of 12 frauds flagged; on the 208-document evaluation set it
 cleared 21 of the 60 attacks Guardian caught, so turn it on only where your application's records settle the doubt.
 
-**Every tool call is in the record.** K9X Signals and other trace sinks now get a `ToolCall` event for every tool a
+**1.50: Every tool call is in the record.** K9X Signals and other trace sinks now get a `ToolCall` event for every tool a
 connector runs, whether the model or your own code asked for it: tool, connector, time, success. Never the
 arguments or the answer.
 

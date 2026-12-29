@@ -60,7 +60,7 @@ class K9GovernedModel(Model):
             "latency_ms": int((time.monotonic() - t0) * 1000),
             "tokens_in": tokens_in, "tokens_out": tokens_out,
         }
-        # Unreleased (1.51.0): how the router chose the model, and the cost from catalog pricing, as llm_invoke()
+        # 1.51.0: how the router chose the model, and the cost from catalog pricing, as llm_invoke()
         # records them. The SDK makes the call itself, so attempts and the finish reason are not known here.
         for key, value in self.route.items():
             event["router" if key == "router" else f"route_{key}"] = value

@@ -11,7 +11,7 @@ anywhere unless an application attaches something to receive it:
 - ``register_trace_callback(fn)``: the default callback, one per process
   (e.g. a per-request UI trace). Registering again replaces it; ``None``
   clears it. It receives the event types it received before 1.40.0, not the
-  Lifecycle, HIL, ToolCall (1.50.0) and Decision (unreleased 1.51.0) events (``SINK_ONLY_TYPES``), so an existing callback
+  Lifecycle, HIL, ToolCall (1.50.0) and Decision (1.51.0) events (``SINK_ONLY_TYPES``), so an existing callback
   sees no new traffic.
 - ``add_trace_sink(fn, name)`` (1.40.0): any number of named sinks (K9X
   Signals, a file, OTel), each receiving every event, Lifecycle, HIL and ToolCall
@@ -44,8 +44,8 @@ Event shapes (``type`` discriminates):
     {"type": "Lifecycle",  "level": "router"|"orchestrator"|"squad"|"agent", "name",
                             "phase": "start"|"end"|"error", "duration_ms"? (end, error),
                             "kind"? (error: "failure"|"blocked"|"hil"), "error_type"?, "error"?,
-                            unreleased 1.51.0: "stopped_by"?, "stopped_rule"? (what blocked or held it, by name)}
-    {"type": "Decision",   "agent", "decision", "rule"? (unreleased 1.51.0: a rules agent's decision, by
+                            1.51.0: "stopped_by"?, "stopped_rule"? (what blocked or held it, by name)}
+    {"type": "Decision",   "agent", "decision", "rule"? (1.51.0: a rules agent's decision, by
                             the rule's name; never the facts it decided on)}
     {"type": "HIL",        "phase": "raised"|"resumed", "correlation_id", "queue"?,
                             "reason"? (raised), "decision"?, "actor"?, "wait_ms"? (resumed)}
@@ -273,7 +273,7 @@ def stopped(exc: BaseException, by: str, rule: Optional[str] = None) -> BaseExce
     class, ``GraniteGuardian``, ``VisionGovernance``, a rules agent's name), ``rule`` the rule it applied, if any.
     The Lifecycle error events the exception passes through carry both (``stopped_by``, ``stopped_rule``), so a
     record names what stopped a request even where its message, which can quote the document, is not kept.
-    Unreleased (1.51.0): before, a sink had only the exception's class (``PermissionError``) to go by.
+    1.51.0: before, a sink had only the exception's class (``PermissionError``) to go by.
     Returns ``exc``: ``raise stopped(PermissionError(...), "PromptInjectionCheck")``."""
     try:
         exc.k9_stopped_by = by

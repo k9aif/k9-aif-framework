@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
-"""Unreleased (1.51.0): the record names who did what.
+"""1.51.0: the record names who did what.
 
 - A stopped request's Lifecycle error events name what stopped it (``stopped_by``, ``stopped_rule``), which a
   metadata-only sink keeps; before, only ``PermissionError`` or ``RequiresHIL`` was left once the message went.

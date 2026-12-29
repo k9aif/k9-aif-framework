@@ -61,7 +61,7 @@ class K9RulesAgent(BaseRulesAgent):
         return {"rules_agent": {self._step_name: {"rule": rule}}}
 
     def _record(self, decision: str, rule: Any, by: str = "rules") -> None:
-        """(Unreleased, 1.51.0) One ``Decision`` trace event per decision, for named sinks such as K9X Signals: the
+        """(1.51.0) One ``Decision`` trace event per decision, for named sinks such as K9X Signals: the
         step, the decision, the rule's name (from the configuration) and who decided (``rules`` or ``person``),
         never the facts it was decided on. Before, a declined or approved request ended as "completed" in the
         record, and why it went to a person was only in a message the record does not keep."""

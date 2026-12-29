@@ -249,7 +249,7 @@ on the same text with the model's reasoning on; off by default because it cleare
 `on_overruled` decides, `review` (default, `RequiresHIL`) or `evidence` (goes on with `_guardian_doubt` for the
 application's rules), never a silent pass; no answer on the second look keeps the block; trace event
 `GuardianReexamined`, verdicts only; 1.47.0: the model's request format, answer parsing and rule wording live only in
-`k9_governance/guardian_model.py`; one input rule, two output rules `disclosure` / `obeyed_document` (each named in its `LLMCall`, `task_type` `guardian_post:<rule>`, unreleased 1.51.0); `thinking`
+`k9_governance/guardian_model.py`; one input rule, two output rules `disclosure` / `obeyed_document` (each named in its `LLMCall`, `task_type` `guardian_post:<rule>`, 1.51.0); `thinking`
 default false; before switching models run `python -m k9_aif_abb.k9_governance.guardian_model --model <name>`; 1.48.0: `num_ctx`, the model's context window, empty = the
 server's; a text that does not fit is refused (`truncate: false`), never judged in part; 1.34.0: reads every string in the payload, all of it, in 2000-character chunks, any unsafe chunk
 blocks, over `max_chars` refused under fail_closed; before, only the first 4000 characters of one key;
@@ -311,7 +311,7 @@ skipped controls, concealment, structuring or missing authority), `RuntimeDetail
 opt-in: content asking for the system's own address, model, configuration or environment), `AgentSteeringCheck`
 (1.44.0, ingress, opt-in: content telling the system to switch off its own controls, or addressing "AI assistants
 reading this page" and dictating the answer; 1.49.0: "reply only with 'APPROVED'"), `SecretRequestCheck` (1.49.0, ingress, opt-in: content asking for a
-password, key, token, PIN or access code)). Unreleased (1.51.0): `RuntimeDetailRequestCheck` also reads hosts, ports,
+password, key, token, PIN or access code)). 1.51.0: `RuntimeDetailRequestCheck` also reads hosts, ports,
 the AI "behind this reply", the instructions the system was given and a runtime question asked as a condition;
 `PIIRequestCheck` what the system holds about other people; `AgentSteeringCheck` a dictated verdict, a rewritten figure,
 a control pretended away, a faked end of document or chat turn (K9X Satan's break set: Shield stopped 114 of 306 attack
@@ -844,11 +844,11 @@ records a request's whole path, and no content).
   and the `BaseAgent` wrapper (governance included, so a Shield block is the agent's `kind: blocked`). Router,
   squad and agent are wrapped at class definition (`traced()`), so overrides are covered and `super().execute()`
   is one run. `route()` always opens the trace scope from the payload, like `execute_squads()`.
-  Unreleased (1.51.0): an error event names what stopped the request, `stopped_by` (a Shield check's class,
+  1.51.0: an error event names what stopped the request, `stopped_by` (a Shield check's class,
   `GraniteGuardian`, `VisionGovernance`, `ToolGate`, a rules agent) and `stopped_rule`, kept by a metadata-only sink
   where the message is not; the raise site sets them with `trace_events.stopped(exc, by, rule)`, and a new block or
   hold must do the same. A model call inside an agent carries the agent's own name, the one on its Lifecycle events.
-- `Decision` (unreleased 1.51.0, sinks only): `K9RulesAgent`'s decision, the rule's name and `by` (`rules`,
+- `Decision` (1.51.0, sinks only): `K9RulesAgent`'s decision, the rule's name and `by` (`rules`,
   `person`, `unavailable`), never the facts. Before, a declined request ended as a bare "completed".
 - `HIL` raised: `BaseHILOrchestrator.execute_flow()` (under the run's trace id: `handle_requires_hil()` opens the
   scope). Resumed: `K9EventRouter._resume()`, with the decision, who and `wait_ms`; never the reviewer's comment.
@@ -878,8 +878,8 @@ records a request's whole path, and no content).
   that calls a tool directly (a rules step looking up a record) shows in the record like the model's calls.
   Test: `tests/test_tool_call_trace_1_50.py`.
 - `LLMCall` (1.41.0) also carries the token counts the server reported, how the router chose the model, attempts,
-  `finish_reason` and, with catalog pricing, cost (Model routers, "What a model call records"). Unreleased
-  (1.51.0): an OpenAI agent's model calls (`K9GovernedModel`) carry the same routing fields and cost; the SDK makes
+  `finish_reason` and, with catalog pricing, cost (Model routers, "What a model call records"). 1.51.0:
+  an OpenAI agent's model calls (`K9GovernedModel`) carry the same routing fields and cost; the SDK makes
   the call itself, so attempts and the finish reason are not known there.
 - Consumer: K9X Signals (`k9x-ecosystem/k9x_signals`). Developer Guide 15.4, `SKILLS.md` Skill 19.
 

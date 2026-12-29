@@ -46,7 +46,7 @@ __all__ = ["register_trace_callback", "emit_trace_event", "llm_invoke", "llm_inv
 
 def _agent_of(request: InferenceRequest, default: str = "unknown") -> str:
     """The agent making the call: inside a governed agent the framework's own record of it (the name its Lifecycle
-    events carry), else what the caller wrote in ``metadata["agent"]``. Unreleased (1.51.0): before, only the
+    events carry), else what the caller wrote in ``metadata["agent"]``. 1.51.0: before, only the
     caller's word, so one agent could show under two names in the record (its class and its layer label)."""
     from k9_aif_abb.k9_core.identity.caller_context import current_agent
     return current_agent() or (request.metadata or {}).get("agent") or default
@@ -328,7 +328,7 @@ def llm_route(config: Dict[str, Any], request: InferenceRequest) -> Dict[str, An
     })
     log.info("[llm_route] agent=%s task=%s -> %s (%s via %s)", _agent_of(request, "?"),
              request.task_type, alias, endpoint["model"], endpoint["backend"])
-    # Unreleased (1.51.0): how the model was chosen and the catalog entry (its pricing), so the runtime's own
+    # 1.51.0: how the model was chosen and the catalog entry (its pricing), so the runtime's own
     # LLMCall events carry the same routing fields and cost as llm_invoke()'s.
     try:
         from k9_aif_abb.k9_inference.routers.k9_model_router import route_summary

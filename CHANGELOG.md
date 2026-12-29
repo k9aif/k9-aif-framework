@@ -4,7 +4,7 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
-## [Unreleased]
+## [1.51.0] — 2026-12-29
 
 ### Changed
 - **Shield stops 27 more of K9X Satan's break-set attacks at the door** (114 of 306 attack documents stopped before,

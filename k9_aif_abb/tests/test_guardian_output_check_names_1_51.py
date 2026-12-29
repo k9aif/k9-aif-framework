@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Ravi Natarajan
 # K9-AIF Framework
-"""Unreleased (1.51.0): each of Guardian's output checks is named in its trace event, as the input checks are.
+"""1.51.0: each of Guardian's output checks is named in its trace event, as the input checks are.
 Before, every output call was ``guardian_post``, so a record such as K9X Signals could only say "unsafe output"
 for both rules, and one agent's output looked like the same check made twice."""
 
