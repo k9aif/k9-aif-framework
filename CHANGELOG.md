@@ -4,7 +4,7 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
-## Unreleased (1.52.0)
+## [1.52.0] — 2026-12-29
 
 ### Added
 - **An application adds its own Shield check with one config entry.** A gate's list takes a check's name, or a
