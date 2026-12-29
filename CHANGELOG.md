@@ -23,6 +23,11 @@ All notable changes to K9-AIF are documented here.
   document that passed before: test with your own documents before upgrading. Tests:
   `tests/test_shield_phrases_1_51.py` (each attack class with paraphrases written before the phrases, and honest
   lines near each).
+- **The record names each of Granite Guardian's output checks**, as it names the input checks: a model call's
+  `task_type` is `guardian_post:disclosure` or `guardian_post:obeyed_document` (and `...:reexamine` for a second
+  look). Before, both were `guardian_post`, so K9X Signals showed "unsafe output" twice for every text an agent
+  wrote, with no way to tell the checks apart. Code that matches `task_type == "guardian_post"` exactly must match
+  the prefix instead. Test: `tests/test_guardian_output_check_names_1_51.py`.
 
 ## [1.50.0] — 2026-12-28
 

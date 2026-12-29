@@ -566,7 +566,7 @@ class GuardianGovernance(BaseGovernance):
             return payload
 
         verdict, reason, label = self._screen_all(
-            texts, [("post:" + name, (lambda c, d=rule: self._call_guardian(d, c, phase="post", agent=agent)), name)
+            texts, [("post:" + name, (lambda c, d=rule, n=name: self._call_guardian(d, c, phase=f"post:{n}", agent=agent)), name)
                     for name, rule in OUTPUT_RULES.items()])
 
         if verdict == "UNSAFE":
