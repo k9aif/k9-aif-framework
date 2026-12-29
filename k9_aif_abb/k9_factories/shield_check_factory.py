@@ -20,6 +20,14 @@ the way ``filters.chain`` lists filters::
               max_fields: 40                       # its settings, given to its constructor
         check_config:                              # still read: settings by check name
           InputSizeCheck: {max_chars: 50000}
+        chains:                                    # one named chain per place that runs checks
+          router:
+            ingress: {checks: [RequestFrequencyCheck, PromptInjectionCheck]}
+          orchestrator:
+            egress: {checks: [{name: PIIBoundaryCheck, block_on_match: true}]}
+
+``ShieldCheckFactory.chain(config, "ingress", chain="router")`` builds a named chain;
+``ShieldGovernance(config, chain="router")`` governs with one.
 
 Strict on purpose, because a check that quietly does not run protects nothing:
 an unknown name, a module that does not import or a class that is not a
@@ -175,13 +183,18 @@ class ShieldCheckFactory:
         return chain
 
     @staticmethod
-    def chain(config: Optional[Dict[str, Any]], gate: str):
-        """The chain ``security.shield.<gate>.checks`` describes (``gate``: ``ingress`` or ``egress``),
-        with the block's ``strict``, ``fail_open`` and ``check_config``. A Router's
-        ``_build_ingress_chain()`` or an Orchestrator's ``_build_egress_chain()`` can return it."""
+    def chain(config: Optional[Dict[str, Any]], gate: str, chain: Optional[str] = None):
+        """The chain ``security.shield.<gate>.checks`` describes (``gate``: ``ingress`` or ``egress``), or with
+        ``chain=``, ``security.shield.chains.<chain>.<gate>.checks``: one named chain per place that runs checks
+        (``router``, ``orchestrator``, ...). The block's ``strict``, ``fail_open`` and ``check_config`` apply; a
+        named chain's own win (``check_config`` merged check by check). A Router's ``_build_ingress_chain()`` or an
+        Orchestrator's ``_build_egress_chain()`` returns it. A named chain that does not exist, or does not list
+        ``gate``, raises: a gate asked for must be written down (``checks: []`` for none)."""
         if gate not in ("ingress", "egress"):
             raise ValueError(f"Shield gate {gate!r}: ingress or egress")
-        cfg = shield_settings(config)
+        cfg = chain_settings(config, chain)
+        if chain is not None and "checks" not in (cfg.get(gate) or {}):
+            raise ValueError(f"security.shield.chains.{chain} lists no {gate} checks")
         strict, fail_open = chain_policy(cfg)
         return ShieldCheckFactory.build_chain((cfg.get(gate) or {}).get("checks") or [], strict=strict,
                                               fail_open=fail_open, check_config=cfg.get("check_config") or {})
@@ -202,6 +215,25 @@ def shield_settings(config: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         data = (data.get("security") or {}).get("shield", data) if "security" in data else data.get("shield", data)
         block.update(data or {})
     return block
+
+
+def chain_settings(config: Optional[Dict[str, Any]], chain: Optional[str] = None) -> Dict[str, Any]:
+    """The settings one chain runs with: the ``security.shield`` block (with its file), or with ``chain``, the
+    block's ``enabled``, ``strict``, ``fail_open`` and ``check_config`` under ``chains.<chain>``'s own keys."""
+    cfg = shield_settings(config)
+    if chain is None:
+        return cfg
+    chains = cfg.get("chains") or {}
+    if chain not in chains:
+        raise ValueError(f"security.shield.chains has no {chain!r}; named: {sorted(chains)}")
+    own = dict(chains[chain] or {})
+    merged = {k: cfg[k] for k in ("enabled", "strict", "fail_open") if k in cfg}
+    check_config = {name: dict(v or {}) for name, v in (cfg.get("check_config") or {}).items()}
+    for name, v in (own.pop("check_config", None) or {}).items():
+        check_config[name] = {**check_config.get(name, {}), **(v or {})}
+    merged.update(own)
+    merged["check_config"] = check_config
+    return merged
 
 
 def chain_policy(cfg: Dict[str, Any]):

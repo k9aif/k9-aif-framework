@@ -56,8 +56,25 @@ security:
           max_fields: 40
 ```
 
-A Router or Orchestrator that runs a chain itself builds it from the same YAML:
-`ShieldCheckFactory.chain(config, "ingress")`.
+**Named chains: one per place that runs checks.** A Router or Orchestrator that runs a chain itself
+gets it by name; the code holds no list:
+
+```yaml
+security:
+  shield:
+    check_config:                      # shared by every chain; a chain's own check_config wins
+      OutboundLinkCheck: {allowed_domains: [example.com]}
+    chains:
+      router:
+        ingress: {checks: [InputSizeCheck, PromptInjectionCheck, PaymentDiversionCheck]}
+      orchestrator:
+        egress: {checks: [{name: PIIBoundaryCheck, block_on_match: true}, OutboundLinkCheck]}
+```
+
+`ShieldCheckFactory.chain(config, "ingress", chain="router")` (from the Router's
+`_build_ingress_chain()`), or `ShieldGovernance(config, chain="router")`. A chain that does not exist,
+or a gate it does not list, raises; write `checks: []` for a gate with none. K9X Satan's Router and
+Orchestrators are built this way.
 
 Wire it into an agent as a governance backend:
 

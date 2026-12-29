@@ -16,10 +16,18 @@ All notable changes to K9-AIF are documented here.
   `ShieldCheckFactory.chain(config, "ingress")`. One class can run twice under two names with different settings, and
   the record uses the name the config gave. Before, `ShieldGovernance` knew only a fixed dict of its own checks, so an
   application's check (K9X Satan's `FieldAnomalyCheck`) ran only in a chain built by hand in code.
+- **Named chains: every place that runs checks has its chain in YAML.** `security.shield.chains.<name>` holds one
+  chain per place (`router`, `orchestrator`, ...), each with its `ingress` / `egress` lists; the block's `strict`,
+  `fail_open` and `check_config` apply, and a chain's own win (`check_config` check by check).
+  `ShieldCheckFactory.chain(config, "ingress", chain="router")` builds one, `ShieldGovernance(config, chain=...)`
+  governs with one. A chain that does not exist, or a gate it does not list, raises (`checks: []` for none). K9X
+  Satan's Router and Orchestrators now take their 12 and 9 checks from its config, and decide exactly as their
+  hand-built chains did: 460 payloads (every break-set attack, sample and upload sample, with tool and field
+  variants), the same verdict from every check.
 - A config mistake stops the chain being built, never leaves a check out: an unknown name, a module that does not
   import, a class that is not a `BaseVulnerabilityCheck`, a name twice in one gate, a missing `security.shield.file`,
   or a framework check's name taken by another class without `replace: true`. Existing configs are unchanged (a list
-  of names, `check_config`). k9_inspect K9-GOV-002 reads the new entries and the file. Test:
+  of names, `check_config`). k9_inspect K9-GOV-002 reads the new entries, the file and each named chain. Test:
   `tests/test_shield_check_factory_1_52.py`.
 
 ## [1.51.0] — 2026-12-29

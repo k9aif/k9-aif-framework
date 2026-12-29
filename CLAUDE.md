@@ -360,7 +360,10 @@ builds every chain: the framework's checks are listed in `k9_security/vulnerabil
 module; nothing else names them, and a new framework check gets its entry there); a gate's entry is a name, or a
 mapping with `name:`, `class:` + `module:` and the check's settings (an application's own check, like
 `filters.chain`), or `ShieldCheckFactory.register()`. `security.shield.file` reads the block from its own file,
-like `router.file`. A chain a Router or Orchestrator runs itself: `ShieldCheckFactory.chain(config, "ingress")`.
+like `router.file`. Named chains, one per place that runs checks: `security.shield.chains.<name>.{ingress,egress}`
+(the block's `strict`, `fail_open`, `check_config` apply, the chain's own win); a Router or Orchestrator that runs a
+chain itself returns `ShieldCheckFactory.chain(config, "ingress", chain="router")` from its hook, and
+`ShieldGovernance(config, chain=...)` governs with one. Write a chain in YAML, never `.add()` it in code.
 An unknown name, a bad module or class, a name twice in one gate, a missing file, or a framework name taken
 without `replace: true` raises; never a chain missing a check. Test: `tests/test_shield_check_factory_1_52.py`.
 

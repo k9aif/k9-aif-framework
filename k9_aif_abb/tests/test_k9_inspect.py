@@ -245,6 +245,17 @@ def test_shield_entries_with_class_and_module_and_a_shield_file_are_read(tmp_pat
     assert len(found) == 1 and "PromptInjectionCheck" in found[0].message
 
 
+def test_each_named_shield_chain_is_held_to_the_rule(tmp_path):
+    clean(tmp_path)
+    write(tmp_path, "config/config.yaml", CLEAN_CONFIG.replace(
+        "    egress: {checks: [PIIBoundaryCheck, OutboundLinkCheck]}\n",
+        "    egress: {checks: [PIIBoundaryCheck, OutboundLinkCheck]}\n"
+        "    chains:\n      router: {ingress: {checks: [InputSizeCheck]}}\n"
+        "      orchestrator: {egress: {checks: [PIIBoundaryCheck]}}\n"))
+    found = [f.message for f in K9Inspector().inspect(tmp_path).findings if f.rule_id == "K9-GOV-002"]
+    assert found == ["security.shield.chains.router.ingress does not run PromptInjectionCheck"]
+
+
 def test_private_network_opt_out_and_unpinned_models_are_reported(tmp_path):
     clean(tmp_path)
     write(tmp_path, "config/adapters.yaml", "erp:\n  type: http\n  allow_private_networks: true\n")

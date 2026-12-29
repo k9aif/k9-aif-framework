@@ -112,8 +112,22 @@ class ShieldChecksConfiguredRule(BaseInspectionRule):
                 data = doc.data or {}
                 data = (data.get("security") or {}).get("shield", data) if "security" in data else data.get("shield", data)
                 shield.update(data or {})
+            from k9_aif_abb.k9_factories.shield_check_factory import check_names
+            # 1.52.0: each named chain (security.shield.chains.<name>) is held to the same rule, on the gates it lists
+            for chain, block in (shield.get("chains") or {}).items():
+                for side in ("ingress", "egress"):
+                    if "checks" not in ((block or {}).get(side) or {}):
+                        continue
+                    listed = check_names(block[side]["checks"] or [])
+                    missing = [c for c in self.REQUIRED[side]
+                               if c not in listed and not _code_mentions(project, f"{c}(")]
+                    if not listed or missing:
+                        what = "is empty" if not listed else f"does not run {', '.join(missing)}"
+                        out.append(self.finding(f"security.shield.chains.{chain}.{side} {what}", d.rel,
+                                                _line_of(d, f"{chain}:")))
             for side in ("ingress", "egress"):
-                from k9_aif_abb.k9_factories.shield_check_factory import check_names
+                if shield.get("chains") and side not in shield:
+                    continue   # only named chains: no agent-level gate on this side
                 listed = check_names(_get(shield, side, "checks") or [])
                 if not listed:
                     out.append(self.finding(f"security.shield.{side}.checks is empty", d.rel, _line_of(d, "shield:")))
