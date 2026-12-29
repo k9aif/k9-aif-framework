@@ -99,11 +99,22 @@ class ShieldChecksConfiguredRule(BaseInspectionRule):
     def inspect(self, project: SolutionProject) -> List[Finding]:
         out = []
         for d in project.config_docs():
-            shield = _get(d.data, "security", "shield") or {}
+            shield = dict(_get(d.data, "security", "shield") or {})
             if config_flag(shield.get("enabled")) is not True:
                 continue
+            path = shield.get("file")
+            if path:   # 1.52.0: security.shield.file holds the block (the file's keys win)
+                doc = _shield_file(project, str(path))
+                if doc is None:
+                    out.append(self.finding(f"security.shield.file {path!r} is not in the project", d.rel,
+                                            _line_of(d, "file:"), fix="Add the file, or list the checks here."))
+                    continue
+                data = doc.data or {}
+                data = (data.get("security") or {}).get("shield", data) if "security" in data else data.get("shield", data)
+                shield.update(data or {})
             for side in ("ingress", "egress"):
-                listed = _get(shield, side, "checks") or []
+                from k9_aif_abb.k9_factories.shield_check_factory import check_names
+                listed = check_names(_get(shield, side, "checks") or [])
                 if not listed:
                     out.append(self.finding(f"security.shield.{side}.checks is empty", d.rel, _line_of(d, "shield:")))
                     continue
@@ -115,6 +126,17 @@ class ShieldChecksConfiguredRule(BaseInspectionRule):
                                             _line_of(d, f"{side}:"),
                                             fix=f"Add {', '.join(missing)} to security.shield.{side}.checks."))
         return out
+
+
+def _shield_file(project: SolutionProject, path: str):
+    """The project's YAML file that ``security.shield.file`` names (the path is relative to where the
+    application runs, so match on the path's tail)."""
+    tail = path.replace("\\", "/").lstrip("./")
+    for doc in project.yaml_docs:
+        rel = doc.rel.replace("\\", "/")
+        if rel == tail or rel.endswith("/" + tail):
+            return doc
+    return None
 
 
 @InspectionRuleRegistry.register

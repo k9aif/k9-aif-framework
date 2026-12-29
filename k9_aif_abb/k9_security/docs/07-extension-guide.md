@@ -93,17 +93,28 @@ __all__ = [..., "MyNewCheck"]
 from .checks import ..., MyNewCheck
 __all__ = [..., "MyNewCheck"]
 
-# k9_aif_abb/k9_security/vulnerability/shield_governance.py
-from .checks import ..., MyNewCheck
-_CHECK_REGISTRY = {..., "MyNewCheck": MyNewCheck}
 ```
 
-Registering makes it wireable by name from `config.yaml` (`checks:
+```yaml
+# k9_aif_abb/k9_security/vulnerability/checks.yaml (1.52.0: the framework's checks, read by ShieldCheckFactory)
+  - name: MyNewCheck
+    class: MyNewCheck
+    module: k9_aif_abb.k9_security.vulnerability.checks.my_new_check
+```
+
+`tests/test_shield_check_factory_1_52.py` fails when `checks.yaml` and `checks/__init__.py` differ.
+Listing it makes it wireable by name from `config.yaml` (`checks:
 [MyNewCheck]`) — do not add it to the *default* `ingress`/`egress` lists in
 `config/config.yaml` unless it's genuinely safe with zero configuration
 (most new checks aren't — see how `ToolAuthorizationCheck` and
 `SystemPromptLeakageCheck` were deliberately left out of the defaults in
 G8, each documented with why).
+
+**An application's own check (1.52.0)** needs no framework change: one entry in the gate's
+list, `{name: MyCheck, class: MyCheck, module: my_app.checks.my_check, <its settings>}`, or
+`ShieldCheckFactory.register("MyCheck", MyCheck)` at start-up. An unknown name, a module that does
+not import or a class that is not a `BaseVulnerabilityCheck` stops the chain being built; a
+framework check's name is taken only with `replace: true`.
 
 ### Step 3: Decide the default-safety posture, deliberately
 

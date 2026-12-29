@@ -37,6 +37,28 @@ security:
         block_on_match: true
 ```
 
+**An application's own check, and a file of its own (1.52.0).** An entry is a check's name (the
+framework's are listed in `k9_security/vulnerability/checks.yaml`) or a mapping with `name:`,
+`class:` + `module:` and the check's settings, which win over `check_config`. The block may live in
+its own file, read like `router.file` (the file's keys win; a named file that is missing raises):
+
+```yaml
+security:
+  shield:
+    enabled: true
+    file: config/shield.yaml       # optional
+    ingress:
+      checks:
+        - PromptInjectionCheck
+        - name: FieldAnomalyCheck
+          class: FieldAnomalyCheck
+          module: my_app.checks.field_anomaly
+          max_fields: 40
+```
+
+A Router or Orchestrator that runs a chain itself builds it from the same YAML:
+`ShieldCheckFactory.chain(config, "ingress")`.
+
 Wire it into an agent as a governance backend:
 
 ```python

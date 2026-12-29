@@ -4,6 +4,24 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
+## Unreleased (1.52.0)
+
+### Added
+- **An application adds its own Shield check with one config entry.** A gate's list takes a check's name, or a
+  mapping with `name:`, `class:` + `module:` and the check's own settings, as `filters.chain` does; code can call
+  `ShieldCheckFactory.register()`. The framework's 18 checks are listed in
+  `k9_security/vulnerability/checks.yaml`, which `ShieldCheckFactory` reads; nothing else names them. The
+  `security.shield` block may live in its own file (`security.shield.file: shield.yaml`, read like `router.file`), and a
+  Router or Orchestrator that runs a chain itself builds it from the same YAML with
+  `ShieldCheckFactory.chain(config, "ingress")`. One class can run twice under two names with different settings, and
+  the record uses the name the config gave. Before, `ShieldGovernance` knew only a fixed dict of its own checks, so an
+  application's check (K9X Satan's `FieldAnomalyCheck`) ran only in a chain built by hand in code.
+- A config mistake stops the chain being built, never leaves a check out: an unknown name, a module that does not
+  import, a class that is not a `BaseVulnerabilityCheck`, a name twice in one gate, a missing `security.shield.file`,
+  or a framework check's name taken by another class without `replace: true`. Existing configs are unchanged (a list
+  of names, `check_config`). k9_inspect K9-GOV-002 reads the new entries and the file. Test:
+  `tests/test_shield_check_factory_1_52.py`.
+
 ## [1.51.0] — 2026-12-29
 
 ### Changed

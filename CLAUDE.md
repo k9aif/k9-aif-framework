@@ -355,6 +355,15 @@ automatically (`governance_from_config`); orchestrators/routers still take
 `governance=ShieldGovernance(...)` explicitly. Don't tell anyone Shield is on
 by default without checking which config is loaded.
 
+**Checks come from YAML (unreleased 1.52.0).** `ShieldCheckFactory` (`k9_factories/shield_check_factory.py`)
+builds every chain: the framework's checks are listed in `k9_security/vulnerability/checks.yaml` (name, class,
+module; nothing else names them, and a new framework check gets its entry there); a gate's entry is a name, or a
+mapping with `name:`, `class:` + `module:` and the check's settings (an application's own check, like
+`filters.chain`), or `ShieldCheckFactory.register()`. `security.shield.file` reads the block from its own file,
+like `router.file`. A chain a Router or Orchestrator runs itself: `ShieldCheckFactory.chain(config, "ingress")`.
+An unknown name, a bad module or class, a name twice in one gate, a missing file, or a framework name taken
+without `replace: true` raises; never a chain missing a check. Test: `tests/test_shield_check_factory_1_52.py`.
+
 **`ShieldGovernance(config)` runs only the checks listed** under
 `security.shield.ingress.checks` / `egress.checks`, and takes the *whole*
 config (it reads `config["security"]["shield"]`). With `enabled: true` and

@@ -137,8 +137,10 @@ with future OWASP releases without being tied to a fixed version or count
 of checks." Nothing in this review's design hardcodes "12 checks" or
 "OWASP LLM Top 10 2025" as a ceiling:
 
-- `_CHECK_REGISTRY` in `shield_governance.py` is a plain dict — adding a
-  13th, 20th, or 50th check is a registration, not a schema change.
+- The framework's checks are listed in `vulnerability/checks.yaml` and an application adds its own
+  in its config (`class:` + `module:`) or with `ShieldCheckFactory.register()` (1.52.0; before, a
+  plain dict in `shield_governance.py`) — adding a 20th or 50th check is a list entry, not a schema
+  change.
 - `VulnerabilityChain` has no upper bound on chain length and no
   assumption about what threat classes exist — it only knows
   `BaseVulnerabilityCheck` instances produce `PASS`/`FLAG`/`BLOCK`.

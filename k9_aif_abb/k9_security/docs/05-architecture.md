@@ -81,6 +81,8 @@ ShieldGovernance                          <-- reads security.shield from config
   _post_chain (egress  — after the LLM, before tool execution)
   check_config: threads config.yaml overrides into each check's           (G1)
   constructor (cls(config=check_config.get(name)))
+  chains built by ShieldCheckFactory (1.52.0): checks.yaml lists the
+  framework's checks; an entry with class: + module: adds the application's
   raises PermissionError on BLOCK from either gate
 ```
 
@@ -191,7 +193,7 @@ something this review changed.
 | G4 | Contract-shape + 2 bug fixes | `ProfanityGovernance` (standalone SBB, no wiring change) |
 | G5 | SASL/TLS support | `K9EventBus` (`_security_kwargs()`, threaded via `MessageFactory`) |
 | G6 | `fail_open` policy | `VulnerabilityChain` (constructor param, threaded through `ShieldGovernance`) |
-| G8 | 5 ported checks | `_CHECK_REGISTRY` in `shield_governance.py` (opt-in, not default-enabled) |
+| G8 | 5 ported checks | listed in `vulnerability/checks.yaml` (1.52.0; was `_CHECK_REGISTRY` in `shield_governance.py`), opt-in, not default-enabled |
 
 None of these required a new architectural layer — every fix extended an
 existing ABB/SBB/factory seam that was already there, which is itself a

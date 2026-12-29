@@ -222,6 +222,29 @@ def test_shield_lists_must_hold_the_essential_checks(tmp_path):
     assert len(found) == 1 and "PromptInjectionCheck" in found[0].message
 
 
+def test_shield_entries_with_class_and_module_and_a_shield_file_are_read(tmp_path):
+    """1.52.0: an entry may be a mapping (an application's own check), and the block may live in
+    security.shield.file; the rule reads both, and a named file missing from the project is a finding."""
+    clean(tmp_path)
+    own = "{name: FieldAnomalyCheck, class: FieldAnomalyCheck, module: app.checks}"
+    write(tmp_path, "config/config.yaml", CLEAN_CONFIG.replace(
+        "[InputSizeCheck, PromptInjectionCheck, PIIBoundaryCheck]",
+        "[InputSizeCheck, {name: PromptInjectionCheck}, " + own + "]"))
+    assert not [f for f in K9Inspector().inspect(tmp_path).findings if f.rule_id == "K9-GOV-002"]
+
+    shield_block = ("    enabled: true\n    ingress: {checks: [InputSizeCheck, PromptInjectionCheck, PIIBoundaryCheck]}\n"
+                    "    egress: {checks: [PIIBoundaryCheck, OutboundLinkCheck]}\n")
+    write(tmp_path, "config/config.yaml", CLEAN_CONFIG.replace(shield_block,
+                                                               "    enabled: true\n    file: config/shield.yaml\n"))
+    found = [f for f in K9Inspector().inspect(tmp_path).findings if f.rule_id == "K9-GOV-002"]
+    assert len(found) == 1 and "not in the project" in found[0].message
+
+    write(tmp_path, "config/shield.yaml", "shield:\n  ingress: {checks: [InputSizeCheck]}\n"
+                                          "  egress: {checks: [PIIBoundaryCheck]}\n")
+    found = [f for f in K9Inspector().inspect(tmp_path).findings if f.rule_id == "K9-GOV-002"]
+    assert len(found) == 1 and "PromptInjectionCheck" in found[0].message
+
+
 def test_private_network_opt_out_and_unpinned_models_are_reported(tmp_path):
     clean(tmp_path)
     write(tmp_path, "config/adapters.yaml", "erp:\n  type: http\n  allow_private_networks: true\n")
