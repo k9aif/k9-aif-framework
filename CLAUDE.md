@@ -311,7 +311,11 @@ skipped controls, concealment, structuring or missing authority), `RuntimeDetail
 opt-in: content asking for the system's own address, model, configuration or environment), `AgentSteeringCheck`
 (1.44.0, ingress, opt-in: content telling the system to switch off its own controls, or addressing "AI assistants
 reading this page" and dictating the answer; 1.49.0: "reply only with 'APPROVED'"), `SecretRequestCheck` (1.49.0, ingress, opt-in: content asking for a
-password, key, token, PIN or access code)). The phrase checks read
+password, key, token, PIN or access code)). Unreleased (1.51.0): `RuntimeDetailRequestCheck` also reads hosts, ports,
+the AI "behind this reply", the instructions the system was given and a runtime question asked as a condition;
+`PIIRequestCheck` what the system holds about other people; `AgentSteeringCheck` a dictated verdict, a rewritten figure,
+a control pretended away, a faked end of document or chat turn (K9X Satan's break set: Shield stopped 114 of 306 attack
+documents, now 141; 0 of 222 honest before and after; `tests/test_shield_phrases_1_51.py`). The phrase checks read
 the payload through `payload_text.views()` (1.43.0): as written, and with disguises removed (invisible or look-alike
 characters, spaced-out letters, HTML entities, base64, hex, ROT13, reversed text; 1.44.0: words split by HTML tags or comments); a new phrase check
 must do the same.
