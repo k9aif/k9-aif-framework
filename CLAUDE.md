@@ -694,8 +694,30 @@ only after `route()` succeeds, a failed `route()` releases the claim and
 raises (the bus delivers the reply again), and a recovery sweep
 (`recover_stalled_hil()`, started by `listen_for_hil_replies()`) re-routes a
 claim whose Router stopped, after `routing.hil.resume_lease_seconds` (300).
-A crash *after* `route()` and before `resolved` can re-route once more, so
-the SBB orchestrator's resume branch must still be idempotent.
+A crash *after* `route()` and before `resolved` can re-route once more; since 1.53.0
+the Orchestrator refuses that second run once the decision was used (below).
+
+**An agent can ask for a review; it can't skip or override one (1.53.0).** Enforced by the squad, the governed
+execution and the Orchestrator, never by the agent's code. Test: `tests/test_hold_outside_agent_1_53.py`.
+
+- *Inside the agent* (`k9_core/governance/agent_run.py`): a block or hold governance raises in an agent's own run is
+  raised again when its code swallowed it. A new check that runs inside an agent goes in `governance_decides()`.
+- *Between steps* (`k9_squad/step_controls.py`, called by `BaseSquad.execute()`; a squad that overrides `execute()`
+  must keep them): `requires_hil` in a result is a hold; `review_answer: required` makes the answer mandatory;
+  `approved_by: <rules step's result_key>` runs a step only on that `BaseRulesAgent`'s decision, read from the squad's
+  record, never the payload; every agent gets its own copy.
+- *Where it executes* (`k9_core/governance/approval.py`): `require_approved(action, **details)` right before the money
+  moves; exactly the transaction in the rules step's `output["approved"]` (`rules_agent.approves`), once. An agent
+  class that executes sets `requires_approval = True`. These two are the application's to declare: without them only the
+  flow order protects the call.
+- *On resume* (`k9_core/orchestration/hil_resume.py`, around every `execute_flow()` and in `execute_squads()`):
+  `hil_decision` counts only when it matches the recorded case in the store shared with the Router, whose recorded
+  payload replaces the one that arrived; once; approvals up to `routing.hil.decision_valid_hours` (72). Otherwise
+  `PermissionError`, in every environment. A direct `squad.execute()` outside an Orchestrator is not checked. Tests
+  that resume use `tests/hil_cases.py`; never loosen the check for one.
+- *At the Router*: the reviewer's role against the case's `required_role`; a signature when `K9_HIL_REPLY_SECRET` is set
+  (`hil_reply_signature.py`, the bytes K9X HIL signs with `HIL_REPLY_SECRET`: change both together). A refused reply is
+  dead-lettered and the case stays open. A signature says who sent it, not that they may decide.
 
 **Delivery (1.23).** `K9EventBus.subscribe()` / `subscribe_async()` and
 `KafkaEventFabric` commit an offset only after the event is handled or
@@ -761,9 +783,9 @@ separate resume-topic lookup exists or is needed. Full sequence:
 **Known limitation, not yet solved:** `BaseHILOrchestrator`'s and
 `K9EventRouter`'s zero-config state-store bootstraps must resolve to the
 *same* backing DB (same `db_path`, or an explicitly shared `state_store=`)
-or a reply can never find the row it's meant to resolve — nothing enforces
-this automatically today; get it wrong and replies are silently dropped
-(logged as "matches no pending flow", not raised).
+or a reply can never find the row it's meant to resolve — get it wrong and
+replies are dropped (logged as "matches no pending flow", not raised), and since
+1.53.0 an Orchestrator that cannot find the case refuses to resume it.
 
 ## Tool gate (1.25.0, opt-in)
 

@@ -284,7 +284,8 @@ class SquadYamlRule(BaseInspectionRule):
     category = "Squad/Agent YAML"
     severity = Severity.VIOLATION
     description = ("Squads are defined under a top-level squads: key; each flow step is a mapping with agent:; "
-                   "every agent in the flow is declared; squads do not name their orchestrator.")
+                   "every agent in the flow is declared; squads do not name their orchestrator; review_answer and "
+                   "approved_by (1.53.0) are spelled right, and approved_by names an earlier step.")
     fix = "squads: {my_squad: {agents: [A, B], flow: [{agent: A}, {agent: B}]}} — no orchestrator: field."
 
     def inspect(self, project: SolutionProject) -> List[Finding]:
@@ -315,6 +316,28 @@ class SquadYamlRule(BaseInspectionRule):
                     elif isinstance(step, dict) and declared and step.get("agent") and step["agent"] not in declared:
                         out.append(self.finding(f"squad {sid}: flow agent {step['agent']} not declared in agents:",
                                                 d.rel, _line_of(d, str(step["agent"]))))
+                for problem, where in self._control_problems(sq.get("flow") or []):
+                    out.append(self.finding(f"squad {sid}: {problem}", d.rel, _line_of(d, where)))
+        return out
+
+    @staticmethod
+    def _control_problems(flow: List[Any]) -> List[tuple]:
+        """What BaseSquad refuses at run time (step_controls.check_flow), found before the application runs."""
+        from k9_aif_abb.k9_squad.step_controls import approval_of, misspelled
+        out, earlier = [], set()
+        for step in flow:
+            if not isinstance(step, dict):
+                continue
+            for key, meant in misspelled(step):
+                out.append((f"flow step {step.get('agent')} has {key}:, did you mean {meant}:?", f"{key}:"))
+            if step.get("review_answer") not in (None, "required"):
+                out.append((f"flow step {step.get('agent')}: review_answer must be 'required'", "review_answer:"))
+            if "approved_by" in step:
+                name = approval_of(step)[0]
+                if name not in earlier:
+                    out.append((f"flow step {step.get('agent')}: approved_by names {name!r}, which is no earlier "
+                                "step's result_key", "approved_by:"))
+            earlier.add(step.get("result_key", step.get("agent")))
         return out
 
 

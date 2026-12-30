@@ -8,6 +8,7 @@
 import asyncio
 import concurrent.futures
 import contextvars
+import functools
 import inspect
 import logging
 from abc import ABC, abstractmethod
@@ -15,6 +16,7 @@ from typing import Any, Coroutine, Dict, Optional
 
 from k9_aif_abb.k9_core.governance.pipeline import NoopGovernance, is_permissive_env, require_governance
 from k9_aif_abb.k9_core.identity.caller_context import CallerContext, caller_scope
+from k9_aif_abb.k9_core.orchestration.hil_resume import resumed_flow
 from k9_aif_abb.k9_core.orchestration.hil_signal import RequiresHIL
 from k9_aif_abb.k9_security.vulnerability.review_state import approved_reviews, carried_state
 from k9_aif_abb.k9_utils.trace_events import emit_trace_event, lifecycle, trace_id_from, trace_scope
@@ -71,6 +73,30 @@ except ImportError as _zt_import_error:
     RuntimePolicyEnforcer = None
 
 
+def _checked_flow(fn):
+    """``execute_flow()`` inside ``resumed_flow()``, sync or async."""
+    def _with(payload, args, kwargs):
+        return ((payload,) + tuple(args[1:]), kwargs) if args else (args, {**kwargs, "payload": payload})
+
+    def _payload(args, kwargs):
+        return args[0] if args else kwargs.get("payload")
+
+    if inspect.iscoroutinefunction(fn):
+        @functools.wraps(fn)
+        async def flow(self, *args, **kwargs):
+            with resumed_flow(self, _payload(args, kwargs)) as payload:
+                args, kwargs = _with(payload, args, kwargs)
+                return await fn(self, *args, **kwargs)
+    else:
+        @functools.wraps(fn)
+        def flow(self, *args, **kwargs):
+            with resumed_flow(self, _payload(args, kwargs)) as payload:
+                args, kwargs = _with(payload, args, kwargs)
+                return fn(self, *args, **kwargs)
+    flow._k9_checked = True
+    return flow
+
+
 class BaseOrchestrator(ABC):
     """
     BaseOrchestrator
@@ -89,6 +115,14 @@ class BaseOrchestrator(ABC):
     """
 
     layer: str = "Orchestrator Base"
+
+    def __init_subclass__(cls, **kwargs):
+        """Every ``execute_flow()`` starts from a checked payload (1.53.0): a person's decision in it must be the
+        one recorded for a case that was waiting (``hil_resume``), or the request is refused."""
+        super().__init_subclass__(**kwargs)
+        fn = cls.__dict__.get("execute_flow")
+        if fn is not None and not getattr(fn, "__isabstractmethod__", False) and not getattr(fn, "_k9_checked", False):
+            cls.execute_flow = _checked_flow(fn)
 
     # ------------------------------------------------------------------
     def __init__(
@@ -200,6 +234,10 @@ class BaseOrchestrator(ABC):
         """
         if not squads:
             return {}
+        with resumed_flow(self, payload) as payload:    # also when called from an entry point of its own
+            return self._execute_squads_traced(squads, payload, parallel)
+
+    def _execute_squads_traced(self, squads, payload: Dict[str, Any], parallel: bool) -> Dict[str, Dict[str, Any]]:
         with trace_scope(trace_id_from(payload)), approved_reviews(payload):   # one id across this whole run
             # Lifecycle events (1.40.0): one orchestrator run per execute_squads() call
             with lifecycle("orchestrator", self.layer, squads=[getattr(s, "squad_id", None) for s in squads],

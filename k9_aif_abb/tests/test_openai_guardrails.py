@@ -26,6 +26,7 @@ from k9_aif_abb.k9_adapters.openai_agents import K9OpenAIAgent  # noqa: E402
 from k9_aif_abb.k9_adapters.openai_agents.k9_openai_agents_adapter import K9OpenAIAgentsAdapter  # noqa: E402
 from k9_aif_abb.k9_core.orchestration.base_orchestrator import resume_payload_with_state  # noqa: E402
 from k9_aif_abb.k9_core.orchestration.hil_signal import RequiresHIL  # noqa: E402
+from k9_aif_abb.tests.hil_cases import decided, new_store  # noqa: E402
 from k9_aif_abb.k9_security.vulnerability.shield_governance import ShieldGovernance  # noqa: E402
 
 CONFIG = {"security": {"shield": {"enabled": True, "ingress": {"checks": ["PromptInjectionCheck"]},
@@ -179,9 +180,10 @@ def test_adapter_review_then_approval_runs_without_the_guardrail():
     with pytest.raises(RequiresHIL) as exc:
         _adapter(_reply("x"), specs).execute({"message": "I want to cancel"})
     assert exc.value.resume_state == {"guardrail": {"OpenAIAgentsOrchestratorAdapter": "churn_tripwire"}}
-    resumed = {**resume_payload_with_state({"message": "I want to cancel"}, exc.value.resume_state),
-               "hil_decision": {"action": "complete", "actor": "pat"}}
-    out = _adapter(_reply("Let me help you with that."), specs).execute(resumed)
+    adapter = _adapter(_reply("Let me help you with that."), specs)
+    store = adapter.orchestrator_adapter.hil_state_store = new_store()
+    out = adapter.execute(decided(store, resume_payload_with_state(
+        {"message": "I want to cancel"}, exc.value.resume_state), {"action": "complete", "actor": "pat"}))
     assert out["output_text"] == "Let me help you with that."
 
 

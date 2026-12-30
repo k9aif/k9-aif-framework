@@ -29,6 +29,8 @@ from k9_aif_abb.k9_core.governance.pipeline import (
 # llm_invoke() that the model call it makes is already governed.
 from k9_aif_abb.k9_core.governance.call_context import GOVERNED_CALL as _GOVERNING  # noqa: E402
 from k9_aif_abb.k9_core.tools.tool_gate_context import ACTIVE_GATE as _ACTIVE_GATE  # noqa: E402
+from k9_aif_abb.k9_core.governance import agent_run as _agent_run  # noqa: E402
+from k9_aif_abb.k9_core.governance.approval import refuse_unapproved as _refuse_unapproved  # noqa: E402
 from k9_aif_abb.k9_core.identity.caller_context import ACTIVE_AGENT as _ACTIVE_AGENT  # noqa: E402
 
 
@@ -137,6 +139,7 @@ def _governed_stream(fn):
 
     def _pre(self, args, kwargs):
         assert_governed(self.governance, self.layer, self.logger)
+        _refuse_unapproved(self)
         if _opts_out(self):
             return args, kwargs, False
         payload, rebuild = _payload_of(args, kwargs)
@@ -164,40 +167,48 @@ def _governed_stream(fn):
         async def wrapper(self, *args, **kwargs):
             args, kwargs, pre_post = _pre(self, args, kwargs)
             parts = []
+            run = _agent_run.AgentRun()
             agen = fn(self, *args, **kwargs)
             try:
                 while True:
                     token = _GOVERNING.set(_GOVERNING.get() | {id(self)})
+                    run_token = _agent_run.enter(run)
                     try:
                         chunk = await agen.__anext__()
                     except StopAsyncIteration:
                         break
                     finally:
+                        _agent_run.end_run(run_token)
                         _GOVERNING.reset(token)
                     parts.append(chunk)
                     yield chunk
             finally:
                 await agen.aclose()
+            run.surface()
             _post(self, parts, pre_post)
     else:
         @functools.wraps(fn)
         def wrapper(self, *args, **kwargs):
             args, kwargs, pre_post = _pre(self, args, kwargs)
             parts = []
+            run = _agent_run.AgentRun()
             gen = fn(self, *args, **kwargs)
             try:
                 while True:
                     token = _GOVERNING.set(_GOVERNING.get() | {id(self)})
+                    run_token = _agent_run.enter(run)
                     try:
                         chunk = next(gen)
                     except StopIteration:
                         break
                     finally:
+                        _agent_run.end_run(run_token)
                         _GOVERNING.reset(token)
                     parts.append(chunk)
                     yield chunk
             finally:
                 gen.close()
+            run.surface()
             _post(self, parts, pre_post)
 
     wrapper._k9_governed = True
@@ -250,8 +261,10 @@ def _governed_execute(fn, *, pre_post: bool):
                 return await fn(self, *args, **kwargs)
             token = _GOVERNING.set(active | {id(self)})
             agent_token = _ACTIVE_AGENT.set(getattr(self, "name", None) or type(self).__name__)  # on_behalf_of audit (1.36.0)
+            run, run_token = _agent_run.start_run()   # what governance decides inside this call stands (1.53.0)
             try:
                 assert_governed(self.governance, self.layer, self.logger)
+                _refuse_unapproved(self)      # requires_approval: only in a step the rules approved (1.53.0)
                 if not pre_post:
                     _opts_out(self)  # an opt-out outside the framework is refused in production
                 call = None
@@ -271,11 +284,13 @@ def _governed_execute(fn, *, pre_post: bool):
                     result = await fn(self, *args, **kwargs)
                 except BaseException as exc:
                     _surface_review(session, exc)
+                    run.surface(exc)
                     raise
                 finally:
                     if gate_token is not None:
                         _ACTIVE_GATE.reset(gate_token)
                 _surface_review(session)
+                run.surface()
                 result, fields = _filters_out(call, result)
                 if pre_post and isinstance(result, dict) and "output" in result:
                     out = self.governance.post_process(result["output"], self._governance_context())
@@ -288,7 +303,11 @@ def _governed_execute(fn, *, pre_post: bool):
                             screened = await screened
                         result[key] = _screened_field(key, value, screened)
                 return result
+            except BaseException as exc:
+                _agent_run.note_hold_in_caller(run, exc)
+                raise
             finally:
+                _agent_run.end_run(run_token)
                 _ACTIVE_AGENT.reset(agent_token)
                 _GOVERNING.reset(token)
     else:
@@ -299,8 +318,10 @@ def _governed_execute(fn, *, pre_post: bool):
                 return fn(self, *args, **kwargs)
             token = _GOVERNING.set(active | {id(self)})
             agent_token = _ACTIVE_AGENT.set(getattr(self, "name", None) or type(self).__name__)  # on_behalf_of audit (1.36.0)
+            run, run_token = _agent_run.start_run()   # what governance decides inside this call stands (1.53.0)
             try:
                 assert_governed(self.governance, self.layer, self.logger)
+                _refuse_unapproved(self)      # requires_approval: only in a step the rules approved (1.53.0)
                 if not pre_post:
                     _opts_out(self)  # an opt-out outside the framework is refused in production
                 call = None
@@ -318,11 +339,13 @@ def _governed_execute(fn, *, pre_post: bool):
                     result = fn(self, *args, **kwargs)
                 except BaseException as exc:
                     _surface_review(session, exc)
+                    run.surface(exc)
                     raise
                 finally:
                     if gate_token is not None:
                         _ACTIVE_GATE.reset(gate_token)
                 _surface_review(session)
+                run.surface()
                 result, fields = _filters_out(call, result)
                 if pre_post and isinstance(result, dict) and "output" in result:
                     out = _resolve_sync(self.governance.post_process(result["output"], self._governance_context()))
@@ -331,7 +354,11 @@ def _governed_execute(fn, *, pre_post: bool):
                         screened = _resolve_sync(self.governance.post_process({key: value}, self._governance_context()))
                         result[key] = _screened_field(key, value, screened)
                 return result
+            except BaseException as exc:
+                _agent_run.note_hold_in_caller(run, exc)
+                raise
             finally:
+                _agent_run.end_run(run_token)
                 _ACTIVE_AGENT.reset(agent_token)
                 _GOVERNING.reset(token)
 
@@ -379,6 +406,9 @@ class BaseAgent(ABC):
 
     layer: str = "Agent Base"
     _governs_own_execute: bool = False
+    # 1.53.0: True on an agent that moves money or does anything else that needs an approval. It then runs only in a
+    # flow step with ``approved_by`` (k9_core/governance/approval.py), however it is called.
+    requires_approval: bool = False
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)

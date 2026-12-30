@@ -929,7 +929,13 @@ Orchestrator catches it in `execute_flow()` and returns `self.handle_requires_hi
 (publishes `hil.requests.<queue>`, records `hil_pending`, returns `pending_hil` — never blocks).
 `K9EventRouter.listen_for_hil_replies()` resumes the flow once per decision by re-routing the
 original payload with `hil_decision` attached; the orchestrator's resume branch must apply it
-without re-running agents, and must be idempotent.
+without re-running agents. The Orchestrator accepts only a decision it finds in the case it
+recorded (share the Router's state store), once.
+
+An agent asks for a review by returning `requires_hil: "<why>"`; it can't skip one. In the squad's
+flow, `review_answer: required` holds the request when an agent leaves that answer out, and
+`approved_by: <rules step>` lets a step run only on that K9RulesAgent's approval. Call
+`require_approved(action, **details)` right before money moves.
 
 ## MCP tools
 

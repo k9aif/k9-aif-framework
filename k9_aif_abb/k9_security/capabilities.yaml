@@ -515,10 +515,11 @@ capabilities:
     kind: component
     component: k9_aif_abb.k9_core.orchestration.hil_signal.RequiresHIL
     stage: orchestrator
-    mechanism: agent/squad raises, orchestrator halts and publishes a HIL request
+    mechanism: agent/squad raises, orchestrator halts and publishes a HIL request; enforced outside the agent (1.53.0) - a swallowed hold or block is raised again, an agent's requires_hil becomes a hold, a step with approved_by runs only on the rules' decision, require_approved() lets the approved transaction through once, a flow resumes only on the decision recorded for its case, replies can be signed
     enabled_by_default: true
     covers: {LLM06: partial, ASI09: partial, ASI10: partial}
     summary: High-risk decisions stop for a human instead of completing autonomously.
+    limits: approved_by, review_answer, rules_agent.approves and require_approved() protect the steps an application declares them on; signed replies are opt-in; a squad run outside an Orchestrator is not checked for a recorded case; code in the same process can bypass any of them.
 
 # Gaps the maintainers already know about. Sentinel links a new threat to one
 # of these instead of raising it as new, unless the threat changes its severity.

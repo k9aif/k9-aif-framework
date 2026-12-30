@@ -18,14 +18,14 @@ Detail on each concern: `CLAUDE.md` (rules, gotchas) and `SKILLS.md` (recipes).
 | `BaseComponent` | (infra base: logging, monitor, bus) | `k9_core/base_component.py` |
 | `BaseRouter` | `K9EventRouter` (1.38.0: `router.messaging: off` calls the routed orchestrator in-process, routes in `router.yaml`, no Kafka; `on`, the default, publishes as before; 1.39.0: topic from the route in `router.yaml`, then `routing.table`; a route with no topic or no bus refuses to start, k9_inspect K9-RTR-001), `RouterAgent` | `RouterFactory`; `BaseRouter.admit()` is the auth edge; `BaseRouter.deliver()`, `topic_for()`, `check_messaging()` |
 | `BaseOrchestrator` | `IntentOrchestrator`, `GovernanceOrchestrator`, `DiagnosticOrchestrator`, the three framework adapters below | `OrchestrationFactory`, `OrchestratorRegistry` |
-| `BaseHILOrchestrator` | used by `handle_requires_hil()`; 1.30.0: every request follows K9X HIL's task contract `k9x.hil.task/v1` (`build_hil_task_message`, `HILArtifact`) | publishes `hil.requests.<queue>`; see CLAUDE.md HIL |
+| `BaseHILOrchestrator` | used by `handle_requires_hil()`; 1.53.0: a flow resumes only on the decision recorded for its case, once (`hil_resume.py`), and replies can be signed (`hil_reply_signature.py`); 1.30.0: every request follows K9X HIL's task contract `k9x.hil.task/v1` (`build_hil_task_message`, `HILArtifact`) | publishes `hil.requests.<queue>`; see CLAUDE.md HIL |
 | `BaseHILAdapter` | `OpenAIHILAdapter` (1.29.0: the OpenAI Agents SDK's `needs_approval` pause, routed through K9X HIL and resumed after the decision) | `k9_core/orchestration/base_hil_adapter.py`; paused runs in `PausedRunStore` (PostgreSQL schema or SQLite) |
-| `BaseSquad` | `IntentSquad`; any squad YAML runs on `BaseSquad` | `SquadLoader.from_agents()` |
+| `BaseSquad` | `IntentSquad`; any squad YAML runs on `BaseSquad` (1.53.0, `step_controls.py`: an agent's `requires_hil` is a hold, `review_answer: required`, `approved_by: <rules step>`, each agent gets its own copy of the results) | `SquadLoader.from_agents()` |
 | `BaseAgent` | `K9ContextSynthesizerAgent`, `EnrichmentAgent`, `K9RetrievalAgent`, `K9EmbeddingAgent`, `K9DocPreprocessor`, `DoclingParser` (1.37.0: `pipeline: vlm`), `AsyncAgent`, `ChatAgentABB`, `EncryptionAgent`, `AuthAgent`, `SecretManagerAgent`, `MessageAgent`, `ProcessorAgent`, `K9OpenAIAgent` (1.28.0: one OpenAI agent as a squad step; the squad sets the order) | `AgentLoader` (`class:` + `module:` in agent YAML), `AgentRegistry` |
 | `BaseValidationLoopAgent` | `K9ValidationLoopAgent`, `K9PlanningLoopAgent` | SKILLS.md Skill 10 |
 | `BaseCriticActorAgent` | `K9CriticActorAgent` | |
 | `BaseIntentAgent` | `K9IntentAgent` | unknown `event_type` → `intent.in` |
-| `BaseRulesAgent` | `K9RulesAgent` (rule → `hil` raises `RequiresHIL`; 1.35.0: on resume returns the person's decision) | evaluates through a `BaseRulesAdapter` |
+| `BaseRulesAgent` | `K9RulesAgent` (rule → `hil` raises `RequiresHIL`; 1.35.0: on resume returns the person's decision; 1.53.0: no decision is a hold, `approves:` names the transaction an approval covers) | evaluates through a `BaseRulesAdapter` |
 | `BaseFormatterAgent` | `WebFormatterAgent` | |
 | `BaseMCPAgent` | `WebSearchAgent`; `MCPClientAgent` is a stub | |
 | `BaseIoTAgent` | `MQTTAgent` | |
@@ -62,6 +62,7 @@ Detail on each concern: `CLAUDE.md` (rules, gotchas) and `SKILLS.md` (recipes).
 | `BaseIdentityResolver` | `PayloadIdentityResolver` (1.x default), `SignedIdentityResolver` | `security.identity.mode` |
 | `BaseCredentialBroker` | `TokenExchangeCredentialBroker` (1.36.0: OAuth token exchange, RFC 8693; a connector with `on_behalf_of: {audience}` reaches its server with a token naming the verified caller; the caller's token kept server side by `admit()`, never in a payload) | `CredentialBrokerFactory` (`security.on_behalf_of`, opt-in, needs signed identity); `k9_core/identity/` |
 | `BaseSecretManager` | `EnvSecretAdapter`, `VaultSecretAdapter` (HashiCorp Vault KV v2), `AwsSecretAdapter`, `IbmSecretAdapter` (IBM Secrets Manager) | `SecretManagerFactory`, `SecurityFactory` |
+| (functions) | `require_approved()`, `requires_approval` (1.53.0: only the approved transaction runs, once) | `k9_core/governance/approval.py` |
 | (functions) | `@govern_tool_call`, `screen_tool_call`, `@govern_tool_result`, `screen_tool_result` | `k9_security/tool_result_guard.py` |
 
 ## Tool gate (1.25.0, opt-in: `security.tool_gate.enabled`)

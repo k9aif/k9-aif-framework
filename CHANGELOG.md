@@ -6,6 +6,45 @@ All notable changes to K9-AIF are documented here.
 
 ## Unreleased (1.53.0)
 
+### A person's review holds, whatever the agent does
+An agent can ask for a review; it cannot skip or override one. The enforcement is outside the agent's code. Test:
+`tests/test_hold_outside_agent_1_53.py`.
+
+- **A block or a hold raised inside an agent's run stands.** Governance on a model call or a picture, or a hold from an
+  agent it calls, is raised again by `BaseAgent`'s governed execution when the agent's code caught it and went on.
+- **`requires_hil` in a result is a hold.** An agent that returns it (`true`, a reason, or `{reason, priority}`), in its
+  result or its `output`, stops the flow before the next step. `review_answer: required` on a flow step makes the answer
+  mandatory: a missing or unusable one goes to a person. The queue comes from the step (`hil_queue`), not the agent.
+- **`approved_by: <rules step>` on a flow step.** The step runs only on that `K9RulesAgent`'s own decision, as the squad
+  recorded it. `require_approved(action, **details)` where the money moves lets exactly the approved transaction
+  through, once; `requires_approval = True` on an agent class refuses it anywhere else. `rules_agent.approves` names the
+  transaction's fields; the reviewer sees them, and approves those and no others.
+- **Rules that give no decision hold.** An empty or odd answer from a rules engine goes to a person.
+- **Each agent gets its own copy** of the request and of earlier results.
+- **A flow resumes only on a decision the Orchestrator finds in its own record** of the case: the recorded request, the
+  recorded decision, once, and an approval at most `routing.hil.decision_valid_hours` (72) old. The Router checks the
+  reviewer's role when the case has a `required_role`.
+- **Signed HIL replies, opt-in.** With `K9_HIL_REPLY_SECRET` set, the Router accepts only replies K9X HIL signed with the
+  same value (`HIL_REPLY_SECRET` there). `routing.hil.require_signed_replies: true` refuses to start without it. Unset,
+  start-up logs that replies are not checked.
+- `k9aif inspect` K9-YAML-001 finds a misspelled or misplaced `review_answer` / `approved_by`.
+
+### Upgrading: what behaves differently
+- **An Orchestrator must share the Router's state store** (`hil_state_store=`, or the same database). One that cannot
+  find the case refuses to resume (`PermissionError`); before, it went on. A custom store needs `get_hil_pending`,
+  `claim_hil_use`, `release_hil_use` and `spend_hil_use`. `hil_pending` gets three columns, added at start-up.
+- **Cases already waiting at the upgrade** resume normally when their row is in the shared store. An approval older than
+  72 hours is refused: ask again, or raise `decision_valid_hours` for the change-over. A rejection always counts.
+- **A second resume on one decision is refused**, where an idempotent resume branch used to absorb it.
+- **Code or tests that resume with a made-up `hil_decision`** must record a case first (`tests/hil_cases.py`).
+- **A result field named `requires_hil`** now has this meaning.
+- **An agent that changed the shared request or an earlier result in place** no longer affects later steps or the caller:
+  return the change instead.
+- **A rules service that answers without a decision** used to pass; now it is a hold.
+- **A reply approving a case with a `required_role`** needs `actor_role` (K9X HIL 1.3.0 or later sends it).
+- **Turn signing on in K9X HIL first, then on the Router.** A Router with the secret refuses unsigned replies, including
+  those already on the topic: they go to the dead-letter topic and their cases stay open.
+
 ### Added
 - **An application's own model router, named in config.** `inference.router` takes `class:` + `module:`, or a `type`
   registered with `ModelRouterFactory.register()`, as filters and Shield checks do; `BaseModelRouter.from_config()`

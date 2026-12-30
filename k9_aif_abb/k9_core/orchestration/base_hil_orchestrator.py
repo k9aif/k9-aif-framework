@@ -144,6 +144,8 @@ class BaseHILOrchestrator(BaseOrchestrator):
                 payload=payload.get("resume_payload", payload.get("context", {})),
                 reason=payload.get("reason"),
                 priority=payload.get("priority", "medium"),
+                # who may decide, checked again by the Router when the reply comes (1.53.0)
+                **({"required_role": task["required_role"]} if task.get("required_role") else {}),
             )
 
         self.publish_status("pending_hil", {

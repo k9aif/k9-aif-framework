@@ -475,3 +475,18 @@ def test_router_file_missing_is_reported(tmp_path):
     clean(tmp_path)
     write(tmp_path, "config/config.yaml", CLEAN_CONFIG + "router: {file: config/nope.yaml}\n")
     assert "not found" in _rtr(tmp_path)[0].message
+
+
+def test_review_and_approval_mistakes_in_a_flow_are_found(tmp_path):
+    """1.53.0: a misspelled control is a control that is off; the inspector finds it before the squad refuses to run."""
+    clean(tmp_path)
+    good = ("squads:\n  s2:\n    agents: [A, R, P]\n    flow:\n      - {agent: A, review_answer: required}\n"
+            "      - {agent: R, result_key: rules}\n      - {agent: P, approved_by: rules}\n")
+    write(tmp_path, "squads/s2.yaml", good)
+    yaml_001 = lambda: [f.message for f in K9Inspector().inspect(tmp_path).findings if f.rule_id == "K9-YAML-001"]  # noqa: E731
+    assert yaml_001() == []
+    for bad, says in ((good.replace("approved_by", "aproved_by"), "did you mean approved_by"),
+                      (good.replace("approved_by: rules", "approved_by: R"), "no earlier step"),
+                      (good.replace("review_answer: required", "review_answer: yes"), "must be 'required'")):
+        write(tmp_path, "squads/s2.yaml", bad)
+        assert any(says in m for m in yaml_001()), bad

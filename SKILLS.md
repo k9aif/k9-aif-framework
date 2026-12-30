@@ -424,6 +424,43 @@ kinds: `SquadLoader` passes each agent only the `agent_kwargs` its constructor t
 `K9RulesAgent` sits in an OpenAI squad with no subclass (squad YAML names it `K9RulesAgent`). Example: OpenAI's
 churn guardrail as a squad, `tests/test_structured_output_conditions.py`.
 
+### Reviews and approvals in a flow (1.53.0)
+
+An agent can ask for a person; the squad makes it a hold. The agent can't skip a review or approve itself:
+
+```yaml
+    flow:
+      - {agent: ReaderAgent, review_answer: required}     # must say requires_hil: false, or why a person is needed
+      - {agent: K9RulesAgent, result_key: rules}          # the decision: rules, never a model
+      - {agent: PaymentAgent, approved_by: rules}         # runs only on the rules' approval
+```
+
+```yaml
+# the rules step's agent YAML: the transaction an approval approves (the reviewer sees and approves the same fields)
+rules_agent:
+  approves: {amount: facts.amount, account: facts.account, currency: facts.currency}
+```
+
+```python
+from k9_aif_abb.k9_core.governance.approval import require_approved
+
+class PaymentAgent(BaseAgent):
+    requires_approval = True                       # refused outside a step with approved_by
+    def execute(self, payload):
+        ...
+        require_approved("pay", amount=amount, account=account, currency=currency)   # right before the call
+        return {"output": bank.pay(...)}
+```
+
+- In a result: `requires_hil: false`, `true`, `"the names differ"` or `{reason, priority}`, at the top or inside `output`.
+  `false` clears nothing: every other check stands. The review's queue is the step's `hil_queue:`.
+- `approved_by` runs the step on `allow` or `approved`; `{step: rules, decisions: [pay]}` for other words. Another decision
+  skips it; no decision stops the flow.
+- `require_approved()` refuses a different, missing or extra field, and a second call. Put it in the code that sends the
+  payment, so every path to it is checked. Read the facts the rules decide on from the source, not from an agent's copy.
+- To show the boundary holds, make the agent misbehave in a test (a subclass of the real one) and check what reached the
+  payment system.
+
 ### Agent YAML
 
 Agent YAML describes behavior only — no squad references, no routing fields.

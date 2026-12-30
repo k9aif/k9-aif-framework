@@ -59,6 +59,8 @@ from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
 from k9_aif_abb.k9_core.messaging.delivery import PermanentMessageError
+from k9_aif_abb.k9_core.orchestration.hil_reply_signature import SECRET_ENV, is_signed, reply_secret
+from k9_aif_abb.k9_core.orchestration.hil_task import ROLES
 from k9_aif_abb.k9_core.router.base_router import BaseRouter
 from k9_aif_abb.k9_utils.trace_events import emit_hil_event, trace_id_from, trace_scope
 
@@ -209,6 +211,7 @@ class K9EventRouter(BaseRouter):
             # 1.23: raise, as route() does without a bus; returning left every decision unconsumed
             raise RuntimeError(f"[{self.layer}] no pattern-capable message_bus: HIL replies cannot be "
                                "consumed. Pass message_bus= (K9EventBus).")
+        self._announce_reply_security()
         sweep = asyncio.create_task(self._recovery_sweep_forever())
         try:
             await self.message_bus.subscribe_async(
@@ -264,11 +267,40 @@ class K9EventRouter(BaseRouter):
                 raise
         self.state_store.finish_hil_resume(correlation_id)
 
+    # Who sent the decision, and whether they may take it (1.53.0). A reply that fails either is dead-lettered and the
+    # case stays open for a decision that passes.
+    def _check_signature(self, message: Dict[str, Any]) -> None:
+        secret = reply_secret()
+        if secret and not is_signed(message, secret):
+            raise PermanentMessageError(f"[{self.layer}] HIL reply correlation_id={message.get('correlation_id')}: "
+                                        "not signed by K9X HIL")
+
+    def _check_role(self, message: Dict[str, Any], pending: Dict[str, Any]) -> None:
+        needed, role = pending.get("required_role"), message.get("actor_role")
+        if not needed or message.get("action") != "complete":
+            return
+        if role not in ROLES or needed not in ROLES or ROLES.index(role) < ROLES.index(needed):
+            raise PermanentMessageError(f"[{self.layer}] HIL reply correlation_id={message.get('correlation_id')}: "
+                                        f"approved by a {role or 'person without a role'}; this case needs a {needed}")
+
+    def _announce_reply_security(self) -> None:
+        hil = (self.config.get("routing") or {}).get("hil") or {}
+        if reply_secret():
+            log.info("[%s] HIL replies must be signed by K9X HIL", self.layer)
+        elif hil.get("require_signed_replies"):
+            raise RuntimeError(f"[{self.layer}] routing.hil.require_signed_replies needs ${SECRET_ENV}, the same value "
+                               "as K9X HIL's HIL_REPLY_SECRET")
+        else:
+            log.warning("[%s] HIL replies are not checked for a signature: whoever can write to %s can decide a case. "
+                        "Set $%s here and HIL_REPLY_SECRET in K9X HIL.", self.layer, self._hil_reply_pattern, SECRET_ENV)
+
     async def _on_hil_reply(self, message: Dict[str, Any]) -> None:
         correlation_id = message.get("correlation_id")
         if not correlation_id:
             # 1.23: dead-lettered by the bus (permanent), not silently dropped
             raise PermanentMessageError(f"[{self.layer}] HIL reply has no correlation_id")
+
+        self._check_signature(message)
 
         if not self.state_store:
             # 1.23: raised, so the bus retries and then dead-letters it instead of skipping it
@@ -282,6 +314,8 @@ class K9EventRouter(BaseRouter):
                 "(unknown correlation_id)", self.layer, correlation_id,
             )
             return
+
+        self._check_role(message, pending)
 
         # G-16: the atomic gate, not an optimization -- begin_hil_resume() is a
         # compare-and-swap (pending -> resuming) and only this call's winner re-routes. A

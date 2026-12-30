@@ -56,9 +56,11 @@ Human -> ReplyTopic: decision (approve / reject / escalate)
 ReplyTopic -> Router: (pattern-subscribed via\nmessage_bus.subscribe_async(pattern="hil\\.replies\\..*"))
 Router -> Store: get_hil_pending(correlation_id)
 Store -->> Router: pending row (resume payload)
+Router -> Router: signature (if a secret is set) and\nthe reviewer's role
 Router -> Router: resumed_payload = {**pending.payload,\n  hil_decision: message}
 Router -> Router: route(resumed_payload)\n(reuse — resuming IS re-routing,\nnot a second mechanism)
 Router -> Orch: (domain topic) execute_flow(resumed_payload)
+Orch -> Store: the decision matches the recorded case,\nand is not used yet (1.53.0)
 Router -> Store: resolve_hil_pending(correlation_id)
 
 @enduml

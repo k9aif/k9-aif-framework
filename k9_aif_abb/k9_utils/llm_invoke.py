@@ -28,6 +28,7 @@ from k9_aif_abb.k9_factories.model_router_factory import ModelRouterFactory
 from k9_aif_abb.k9_inference.models.inference_request import InferenceRequest
 from k9_aif_abb.k9_inference.models.inference_response import InferenceResponse
 from k9_aif_abb.k9_utils.trace_events import register_trace_callback, emit_trace_event
+from k9_aif_abb.k9_core.governance.agent_run import governance_decides
 from k9_aif_abb.k9_core.governance.call_context import inside_governed_call
 from k9_aif_abb.k9_core.governance.pipeline import (NoopGovernance, assert_governed, governance_from_config,
                                                       governance_scope)
@@ -82,14 +83,16 @@ def _vision_reading() -> bool:
 
 def _check_request(governance, request: InferenceRequest) -> InferenceRequest:
     payload = {"prompt": request.prompt, "system_prompt": request.system_prompt}
-    checked = _resolve_sync(governance.pre_process(payload, _gov_ctx(request)))
+    with governance_decides():       # inside an agent: its code cannot drop a block or a hold (1.53.0)
+        checked = _resolve_sync(governance.pre_process(payload, _gov_ctx(request)))
     if isinstance(checked, dict) and checked.get("prompt") is not None and checked["prompt"] != request.prompt:
         request = request.model_copy(update={"prompt": checked["prompt"]}) if hasattr(request, "model_copy") else request
     return request
 
 
 def _check_output(governance, request: InferenceRequest, output: str) -> str:
-    checked = _resolve_sync(governance.post_process(output, _gov_ctx(request)))
+    with governance_decides():
+        checked = _resolve_sync(governance.post_process(output, _gov_ctx(request)))
     return checked if isinstance(checked, str) else output
 
 
@@ -162,7 +165,8 @@ def llm_invoke(
         request = _check_request(governance, request)
     if request.images:      # inside an agent too: its input was checked before it attached a picture (1.46.0)
         from k9_aif_abb.k9_governance.vision_governance import check_images
-        check_images(config, request.images, _gov_ctx(request))
+        with governance_decides():
+            check_images(config, request.images, _gov_ctx(request))
 
     router = ModelRouterFactory.get_router(config)
     agent = _agent_of(request, "?")
@@ -371,7 +375,8 @@ async def llm_invoke_stream(config: Dict[str, Any], request: InferenceRequest):
         request = _check_request(governance, request)
     if request.images:      # inside an agent too: its input was checked before it attached a picture (1.46.0)
         from k9_aif_abb.k9_governance.vision_governance import check_images
-        check_images(config, request.images, _gov_ctx(request))
+        with governance_decides():
+            check_images(config, request.images, _gov_ctx(request))
 
     router = ModelRouterFactory.get_router(config)
     t0 = time.monotonic()

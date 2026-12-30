@@ -6,7 +6,10 @@ import json
 import logging
 import time
 
+from k9_aif_abb.k9_core.governance.approval import approval_scope
+from k9_aif_abb.k9_core.orchestration.hil_resume import spend_current_decision
 from k9_aif_abb.k9_core.orchestration.hil_signal import RequiresHIL
+from k9_aif_abb.k9_squad.step_controls import approval_for, check_flow, own_copy, requested_review
 from k9_aif_abb.k9_utils.async_bridge import resolve as _resolve
 from k9_aif_abb.k9_utils.step_outputs import resolve_path as _resolve_step_path
 from k9_aif_abb.k9_utils.trace_events import traced as _traced
@@ -133,6 +136,11 @@ class BaseSquad:
 
         Steps with a ``when:`` field are skipped if the condition evaluates
         to False against the current context.
+
+        Between steps (1.53.0, ``step_controls``): a result with ``requires_hil`` is a
+        hold before the next step; ``review_answer: required`` makes that answer
+        mandatory; ``approved_by: <rules step>`` runs a step only on that step's
+        approval; and each agent gets its own copy of the earlier results.
         """
         if not self.flow:
             raise RuntimeError(
@@ -147,6 +155,7 @@ class BaseSquad:
                 )
 
         agent_map = {a.__class__.__name__: a for a in self.agents}
+        check_flow(self.squad_id, self.flow, agent_map)
         # Only check agents for unconditional steps (conditional ones may legitimately be absent)
         unconditional = [s["agent"] for s in self.flow if s.get("when") is None]
         missing = [name for name in unconditional if name not in agent_map]
@@ -185,6 +194,12 @@ class BaseSquad:
                           self.squad_id, step_idx + 1, agent_name)
                 continue
 
+            approval = approval_for(self.squad_id, step, results) if "approved_by" in step else None
+            if "approved_by" in step and approval is None:
+                log.info("[%s] step %d agent=%s not run: the rules did not approve it",
+                         self.squad_id, step_idx + 1, agent_name)
+                continue
+
             if agent_name not in agent_map:
                 raise RuntimeError(
                     f"[{self.squad_id}] Agent '{agent_name}' required by step {step_idx + 1} "
@@ -204,16 +219,22 @@ class BaseSquad:
                     step_idx, agent_name, step_context, results, synthesis,
                     digest_cache, synthesis_log)
             step_context.update(step.get("context", {}))
+            step_context = own_copy(step_context)     # an agent changes its copy, never the squad's results
             self.before_step(agent_name, step_context)
             log.info("[%s] step %d executing agent=%s", self.squad_id, step_idx + 1, agent_name)
             t0 = time.monotonic()
             try:
                 # An async agent's execute() returns a coroutine: run it here (1.31.0). Before, the
                 # coroutine itself was stored as the step's result and the squad reported completed.
-                result = _resolve(agent_map[agent_name].execute(step_context))
+                if approval is None:
+                    result = _resolve(agent_map[agent_name].execute(step_context))
+                else:
+                    spend_current_decision()      # a person's approval starts this step once (1.53.0)
+                    with approval_scope(approval):
+                        result = _resolve(agent_map[agent_name].execute(step_context))
             except RequiresHIL as exc:
                 # The orchestrator stores this with the resume payload, so the squad resumes at this step.
-                exc.resume_state.setdefault("squad", {})[self.squad_id] = {"results": dict(results)}
+                exc.resume_state.setdefault("squad", {})[self.squad_id] = {"results": own_copy(results)}
                 log.info("[%s] step %d agent=%s needs a human decision; flow paused",
                          self.squad_id, step_idx + 1, agent_name)
                 raise
@@ -225,8 +246,16 @@ class BaseSquad:
             elapsed_ms = int((time.monotonic() - t0) * 1000)
             log.info("[%s] step %d agent=%s done elapsed_ms=%d",
                      self.squad_id, step_idx + 1, agent_name, elapsed_ms)
+            result = own_copy(result)                 # nor through a reference it kept
             context[result_key] = result
             results[result_key] = result
+
+            review = requested_review(result, step, agent_name)
+            if review is not None:
+                review.resume_state["squad"] = {self.squad_id: {"results": own_copy(results), "asked_by": agent_name}}
+                log.info("[%s] step %d agent=%s asked for a person; flow paused",
+                         self.squad_id, step_idx + 1, agent_name)
+                raise review
 
         if self.monitor:
             self.monitor.on_squad_end(self.squad_id)
@@ -242,6 +271,12 @@ class BaseSquad:
         if "hil_decision" not in payload:
             return {}
         saved = ((payload.get("_k9_resume") or {}).get("squad") or {}).get(self.squad_id) or {}
+        if saved.get("asked_by"):      # the squad held it for this agent, so the squad applies the answer (1.53.0)
+            from k9_aif_abb.k9_core.orchestration.base_hil_adapter import HILDecision
+            decision = HILDecision.from_reply(payload.get("hil_decision") or {})
+            if not decision.approved:
+                raise PermissionError(f"[{self.squad_id}] the review {saved['asked_by']} asked for: "
+                                      f"{decision.rejection_message()}")
         return dict(saved.get("results") or {})
 
     # ------------------------------------------------------------------

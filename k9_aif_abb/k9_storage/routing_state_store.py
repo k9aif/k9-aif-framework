@@ -160,10 +160,15 @@ class RoutingStateStore:
                 Column("resolved_at", DateTime),
                 Column("decision", JSON),
                 Column("resuming_at", DateTime),
+                Column("required_role", String),
+                Column("running_at", DateTime),
+                Column("used_at", DateTime),
             )
             metadata.create_all(engine)
         self.hil_pending = self._add_missing_columns(
-            engine, metadata, self.hil_pending, [Column("decision", JSON), Column("resuming_at", DateTime)])
+            engine, metadata, self.hil_pending, [Column("decision", JSON), Column("resuming_at", DateTime),
+                                                  Column("required_role", String), Column("running_at", DateTime),
+                                                  Column("used_at", DateTime)])
 
         # routing_outcomes is also reflected/created on its own, for the same
         # reason as hil_pending: existing databases predate it.
@@ -404,10 +409,12 @@ class RoutingStateStore:
         payload: Dict[str, Any],
         reason: Optional[str] = None,
         priority: str = "medium",
+        required_role: Optional[str] = None,
     ) -> None:
         with self.db.get_session() as session:
             session.execute(
                 insert(self.hil_pending).values(
+                    required_role=required_role,
                     correlation_id=correlation_id,
                     orchestrator_module=orchestrator_module,
                     orchestrator_class=orchestrator_class,
@@ -509,6 +516,31 @@ class RoutingStateStore:
                 .values(status="pending", resuming_at=None)
             )
             session.commit()
+
+    # Using a decision (1.53.0). The Router's claim above says who re-routes the flow; this one says who runs it on the
+    # decision, and that it runs once: claim_hil_use --completes, or starts a step it approved--> spend_hil_use;
+    # --fails before that--> release_hil_use, so the redelivered request may run it again.
+    def claim_hil_use(self, correlation_id: str, lease_seconds: float = 3600.0) -> bool:
+        """True only for the one caller that may run the flow now: never used, and not running."""
+        now, hp = datetime.utcnow(), self.hil_pending.c
+        expired = now - timedelta(seconds=lease_seconds)
+        return self._update_use(correlation_id, or_(hp.running_at.is_(None), hp.running_at < expired), running_at=now)
+
+    def release_hil_use(self, correlation_id: str) -> None:
+        self._update_use(correlation_id, None, running_at=None)
+
+    def spend_hil_use(self, correlation_id: str) -> bool:
+        """The decision is used up. False when it already was."""
+        return self._update_use(correlation_id, None, used_at=datetime.utcnow())
+
+    def _update_use(self, correlation_id: str, condition, **values) -> bool:
+        hp = self.hil_pending.c
+        where = [hp.correlation_id == correlation_id, hp.used_at.is_(None)]
+        with self.db.get_session() as session:
+            result = session.execute(update(self.hil_pending)
+                                     .where(*where, *([condition] if condition is not None else [])).values(**values))
+            session.commit()
+            return result.rowcount == 1
 
     def stalled_hil_resumes(self, lease_seconds: float = 300.0) -> List[Dict[str, Any]]:
         """Flows claimed for resuming whose lease expired: the Router that claimed them stopped

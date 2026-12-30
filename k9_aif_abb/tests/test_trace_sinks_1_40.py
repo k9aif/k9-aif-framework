@@ -21,6 +21,7 @@ from k9_aif_abb.k9_core.agent.base_agent import BaseAgent
 from k9_aif_abb.k9_core.orchestration.base_hil_orchestrator import BaseHILOrchestrator
 from k9_aif_abb.k9_core.orchestration.base_orchestrator import BaseOrchestrator
 from k9_aif_abb.k9_core.orchestration.hil_signal import RequiresHIL
+from k9_aif_abb.tests.hil_cases import decided, new_store
 from k9_aif_abb.k9_core.router.k9_event_router import K9EventRouter
 from k9_aif_abb.k9_squad.base_squad import BaseSquad
 from k9_aif_abb.k9_utils import trace_events
@@ -260,6 +261,8 @@ def test_the_resume_records_the_decision_who_and_how_long_never_the_comment(tmp_
                "created_at": datetime.utcnow() - timedelta(seconds=90)}
     decision = {"correlation_id": "c-1", "task_id": 42, "action": "complete", "actor": "maria",
                 "actor_role": "controller", "comment": "vendor confirmed by phone"}
+    orch.hil_state_store = new_store()       # the case itself, as recorded and decided
+    decided(orch.hil_state_store, pending["payload"], decision, cid="c-1")
     r._resume("c-1", pending, decision)
     resumed = next(e for e in sink if e["type"] == "HIL")
     assert resumed["phase"] == "resumed" and resumed["decision"] == "complete"

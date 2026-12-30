@@ -11,6 +11,7 @@ import pytest
 from k9_aif_abb.k9_core.agent.base_agent import BaseAgent
 from k9_aif_abb.k9_core.orchestration.base_orchestrator import BaseOrchestrator, resume_payload_with_state
 from k9_aif_abb.k9_core.orchestration.hil_signal import RequiresHIL
+from k9_aif_abb.tests.hil_cases import decided, new_store
 from k9_aif_abb.k9_core.router.base_router import BaseRouter
 from k9_aif_abb.k9_governance.chained_governance import ChainedGovernance
 from k9_aif_abb.k9_security.tool_result_guard import screen_tool_result
@@ -119,8 +120,8 @@ def test_an_approval_resumes_the_flow_once_for_every_agent():
     flow, payload = _flow(first, second), {"text": NOTICE}
     with pytest.raises(RequiresHIL) as exc:
         flow.execute_flow(payload)
-    resumed = {**resume_payload_with_state(payload, exc.value.resume_state), "hil_decision": YES}
-    flow.execute_flow(resumed)
+    flow.hil_state_store = new_store()
+    flow.execute_flow(decided(flow.hil_state_store, resume_payload_with_state(payload, exc.value.resume_state), YES))
     assert (first.calls, second.calls) == (1, 1)
 
 
@@ -130,7 +131,9 @@ def test_a_refusal_blocks_the_resumed_flow():
     with pytest.raises(RequiresHIL) as exc:
         flow.execute_flow({"text": NOTICE})
     with pytest.raises(PermissionError, match="not approved by dana"):
-        flow.execute_flow({**resume_payload_with_state({"text": NOTICE}, exc.value.resume_state), "hil_decision": NO})
+        flow.hil_state_store = new_store()
+        flow.execute_flow(decided(flow.hil_state_store,
+                                  resume_payload_with_state({"text": NOTICE}, exc.value.resume_state), NO))
     assert agent.calls == 0
 
 

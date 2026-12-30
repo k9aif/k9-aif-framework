@@ -457,5 +457,6 @@ def test_round_trip_router_orchestrator_agent_and_back(tmp_path):
     asyncio.run(router._on_hil_reply({"correlation_id": cid, "action": "complete", "actor": "clerk@acme"}))
     resumed = [e for t, e in bus.published if t == "payments.in"][-1]
     assert orch.execute_flow(resumed)["status"] == "executed"
-    assert orch.execute_flow(resumed)["status"] == "already_decided"
+    with pytest.raises(PermissionError, match="already used"):     # delivered twice: refused at the door (1.53.0)
+        orch.execute_flow(resumed)
     assert CountingConnector.calls == [("release_payment", PAYMENT)]
