@@ -245,6 +245,10 @@ class LLMFactory:
                     "timeout": model_cfg.get("timeout"),
                 }
                 extra_kwargs = {k: v for k, v in extra_kwargs.items() if v is not None}
+                # 1.53.0: json, or a JSON schema, that Ollama holds the model to. Other backends keep seeing it as
+                # they did, among the model's connection settings.
+                if model_cfg.get("format") is not None and cls.backend_for(alias) == "ollama":
+                    extra_kwargs["format"] = model_cfg["format"]
                 # Model integrity (1.18.6): a pinned digest, checked by the provider before each prompt.
                 if model_cfg.get("digest"):
                     extra_kwargs["digest"] = model_cfg["digest"]

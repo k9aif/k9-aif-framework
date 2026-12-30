@@ -224,6 +224,7 @@ If a solution needs different routing logic (cost optimization, compliance routi
 ```python
 # examples/<App>/routers/my_router.py
 
+from k9_aif_abb.k9_utils.async_bridge import run_sync
 from k9_aif_abb.k9_inference.routers.base_model_router import BaseModelRouter
 from k9_aif_abb.k9_inference.models.inference_request import InferenceRequest
 from k9_aif_abb.k9_inference.models.inference_response import InferenceResponse
@@ -238,24 +239,29 @@ class MyRouter(BaseModelRouter):
         return RouteDecision(model_alias=alias)
 
     def invoke(self, request: InferenceRequest) -> InferenceResponse:
-        decision = self.route(request)
-        llm = LLMFactory.get(decision.model_alias)
-        return llm.invoke(request.prompt)
+        return run_sync(self.ainvoke(request))
 
     async def ainvoke(self, request: InferenceRequest) -> InferenceResponse:
         decision = self.route(request)
         llm = LLMFactory.get(decision.model_alias)
-        return await llm.ainvoke(request.prompt)
+        output = await llm.generate(request.prompt, system_prompt=request.system_prompt)
+        return InferenceResponse(output=output, model_alias=decision.model_alias)
 ```
+
+To keep K9's eligibility rules, learning and records, extend `K9ModelRouter` and override only `route()`, as
+`EOCModelRouter` does. To ask a routing service, extend `BaseExternalModelRouter` and write only `select()`.
+A router that needs the catalog or the routing store overrides `from_config()`.
 
 ### Step 2: Register in `config.yaml`
 
 ```yaml
 inference:
 
-  # Declare your router — replaces K9ModelRouter
+  # Declare your router — replaces K9ModelRouter (class: + module: since 1.53.0)
   router:
-    type: my_router                   # registered name of your BaseModelRouter implementation
+    type: my_router                   # your name for it, not one of the framework's
+    class: MyRouter
+    module: examples.my_app.routers.my_router
     default_model: general
     persistence:
       enabled: true
@@ -289,6 +295,51 @@ inference:
         latency_tier: interactive
         cost_tier: standard
 ```
+
+In code instead: `ModelRouterFactory.register("my_router", MyRouter)` at start-up, then only `type: my_router`.
+
+### Exercise: let a routing service pick the model
+
+Not Diamond, vLLM Semantic Router, or a service of your own can choose the model while K9 keeps control: K9's rules
+decide which catalog models the request may use, the service picks among those, K9 checks the pick and makes the call.
+Write `select()` for the service's API; the base class does the rest (timeout, cooldown, fallback, retries).
+
+```python
+# examples/<App>/routers/service_router.py
+import requests
+
+from k9_aif_abb.k9_inference.routers.base_external_model_router import (
+    BaseExternalModelRouter, ExternalPick, ExternalRouterRefusal)
+
+
+class ServiceModelRouter(BaseExternalModelRouter):
+    service_name = "my routing service"
+
+    def select(self, request, candidates):
+        reply = requests.post(f"{self.service['url']}/select", timeout=self.timeout_seconds, allow_redirects=False,
+                              headers={"Authorization": f"Bearer {self.service.get('api_key', '')}"},
+                              json={"prompt": request.prompt, "task_type": request.task_type, "models": candidates})
+        if 400 <= reply.status_code < 500:
+            raise ExternalRouterRefusal(f"HTTP {reply.status_code}")     # this request only; no cooldown
+        if reply.status_code != 200:
+            raise RuntimeError(f"HTTP {reply.status_code}")              # K9's rules decide, and it rests a while
+        answer = reply.json()
+        return ExternalPick(model=answer["model"], reason=answer.get("reason"), score=answer.get("score"),
+                            session_id=answer.get("session_id"))
+```
+
+```yaml
+inference:
+  router:
+    type: my_service
+    class: ServiceModelRouter
+    module: examples.my_app.routers.service_router
+    service: {url: "http://localhost:9000", timeout_seconds: 2, api_key: "${ROUTER_API_KEY}"}
+```
+
+Check your work: stop the service and call an agent (K9's rules should answer); return a model you did not offer (it
+should not be used); send a request with `sensitivity="confidential"` (the service should not see it). A hosted
+service receives your prompts: read its terms first. `tests/test_external_model_router_1_53.py` runs this class.
 
 ### Using the OOB K9ModelRouter (no code needed)
 

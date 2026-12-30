@@ -45,7 +45,6 @@ from examples.K9X_Enterprise_Insurance_OperationsCenter.utils.agent_loader impor
 
 from examples.K9X_Enterprise_Insurance_OperationsCenter.orchestrators.eoc_orchestrator import EOCOrchestrator
 from examples.K9X_Enterprise_Insurance_OperationsCenter.utils.systems_check import run_all_checks
-from examples.K9X_Enterprise_Insurance_OperationsCenter.router.eoc_model_router import EOCModelRouter, register_sse_callback as register_model_router_sse
 from examples.K9X_Enterprise_Insurance_OperationsCenter.utils.llm_invoke import register_sse_callback as register_llm_invoke_sse
 from examples.K9X_Enterprise_Insurance_OperationsCenter.agents.src.audit_agent import AuditAgent
 from examples.K9X_Enterprise_Insurance_OperationsCenter.agents.src.escalation_agent import EscalationAgent
@@ -194,17 +193,10 @@ async def lifespan(app: FastAPI):
 
     LLMFactory.bootstrap(_config)
 
-    # Build EOCModelRouter (our SBB) and inject it into the factory cache so
-    # all agents receive it when they call ModelRouterFactory.get_router().
-    _norm  = ModelRouterFactory._normalize_config(_config)
-    _cat   = ModelRouterFactory._build_catalog(_norm)
-    _store = ModelRouterFactory._build_router_state_store(_norm)
-    _eoc_router = EOCModelRouter(catalog=_cat, config=_norm, state_store=_store)
-    _router_key = "k9_model_router:True:postgres"
-    ModelRouterFactory._instances[_router_key] = _eoc_router
-    register_model_router_sse(_push_sse)
+    # inference.router in config.yaml names EOCModelRouter (class: + module:), so every process that reads
+    # the config routes with it. Built here so a config mistake stops the start.
+    log.info("[EOC API] model router: %s", type(ModelRouterFactory.get_router(_config)).__name__)
     register_llm_invoke_sse(_push_sse)
-    log.info("[EOC API] EOCModelRouter injected into factory cache (key=%s)", _router_key)
 
     _orchestrator = EOCOrchestrator(config=_config)
     _audit_agent = AuditAgent(config=_config)

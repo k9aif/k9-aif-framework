@@ -38,6 +38,7 @@ k9_inference
 │   └── route_decision.py
 ├── routers
 │   ├── base_model_router.py
+│   ├── base_external_model_router.py
 │   ├── default_model_router.py
 │   └── k9_model_router.py
 ├── catalog
@@ -115,7 +116,7 @@ K9ModelRouter (SBB)
 
 Evidence comes from `record_feedback(prompt, model_alias, quality, task_type=...)` and is stored in `routing_outcomes`. Every routed call also stores its success and latency there, which feeds the circuit breaker. Confidential requests stay on confidential-capable models whatever the evidence says.
 
-The `RouteDecision` carries `strategy` (`rules`/`learned`), `predicted_quality`, every candidate's `predictions` and a `rationale`.
+The `RouteDecision` carries `strategy` (`rules`/`learned`/`default`, or `external` when a routing service picked), `predicted_quality`, every candidate's `predictions` and a `rationale`.
 
 Prompt vectors come from `learning.embedder`:
 - `hashing` (default): word unigrams and bigrams, stop-words removed, hashed into a sparse vector. It needs no model and gives the same vector in every process. It matches prompts that share wording, not meaning.

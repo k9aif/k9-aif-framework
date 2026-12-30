@@ -5,21 +5,26 @@
 # File: k9_aif_abb/k9_factories/model_router_factory.py
 
 import hashlib
+import importlib
 import json
 import logging
 import threading
-from typing import Dict, Any, Optional
+from typing import Dict, Any, List, Optional, Type, Union
 
 from k9_aif_abb.k9_factories.factory_errors import ConfigConflictError
 from k9_aif_abb.k9_factories.llm_factory import LLMFactory
 from k9_aif_abb.k9_inference.catalog.model_catalog import ModelCatalog
 from k9_aif_abb.k9_inference.routers.base_model_router import BaseModelRouter
-from k9_aif_abb.k9_inference.routers.default_model_router import DefaultModelRouter
-from k9_aif_abb.k9_inference.routers.k9_model_router import K9ModelRouter
 
 from k9_aif_abb.k9_storage.sqlite_database_storage import SQLiteDatabaseStorage
 from k9_aif_abb.k9_storage.postgres_database_storage import PostgresDatabaseStorage
 from k9_aif_abb.k9_storage.routing_state_store import RoutingStateStore
+
+_OOB: Dict[str, str] = {
+    "k9":              "k9_aif_abb.k9_inference.routers.k9_model_router:K9ModelRouter",
+    "k9_model_router": "k9_aif_abb.k9_inference.routers.k9_model_router:K9ModelRouter",
+    "default":         "k9_aif_abb.k9_inference.routers.default_model_router:DefaultModelRouter",
+}
 
 
 class ModelRouterFactory:
@@ -39,12 +44,63 @@ class ModelRouterFactory:
     ``inference`` section (an agent's config that carries none) gets the router already built;
     a config whose inference section differs from it raises :class:`ConfigConflictError`
     instead of silently receiving the first application's router and models.
+
+    An application's own router (1.53.0), as filters and Shield checks: ``class:`` + ``module:`` under
+    ``inference.router``, or ``register(name, cls)`` at start-up and ``type: name``.
     """
+
+    _registry: Dict[str, Union[str, Type[BaseModelRouter]]] = dict(_OOB)
 
     _instances: Dict[str, BaseModelRouter] = {}
     _current: Optional[str] = None
     _lock = threading.RLock()
     logger = logging.getLogger("ModelRouterFactory")
+
+    @classmethod
+    def register(cls, name: str, router_cls: Type[BaseModelRouter], replace: bool = False) -> None:
+        """Register a router class under ``name`` (``inference.router.type``). A name taken by another class,
+        a framework router included, is refused unless ``replace=True``; the same class again is a no-op."""
+        cls._require_router(name, router_cls)
+        key = name.lower()
+        with cls._lock:
+            current = cls._registry.get(key)
+            known = cls._load(current) if isinstance(current, str) else current
+            if known is not None and known is not router_cls and not replace:
+                raise ValueError(f"ModelRouterFactory.register({name!r}): the name belongs to {known.__qualname__}; "
+                                 "pass replace=True to replace it")
+            cls._registry[key] = router_cls
+
+    @classmethod
+    def available(cls) -> List[str]:
+        return sorted(cls._registry)
+
+    @staticmethod
+    def _load(path: str):
+        module, _, name = path.partition(":")
+        return getattr(importlib.import_module(module), name)
+
+    @staticmethod
+    def _require_router(name: str, router_cls: Any) -> None:
+        if not (isinstance(router_cls, type) and issubclass(router_cls, BaseModelRouter)):
+            raise TypeError(f"model router {name}: {router_cls!r} is not a BaseModelRouter subclass")
+
+    @classmethod
+    def _router_class(cls, router_type: str, router_cfg: Dict[str, Any]) -> Type[BaseModelRouter]:
+        if router_cfg.get("class") or router_cfg.get("module"):
+            if not (router_cfg.get("class") and router_cfg.get("module")):
+                raise ValueError("inference.router: class: and module: go together")
+            if router_cfg.get("type") and router_type in _OOB:
+                raise ValueError(f"inference.router: type '{router_type}' is the framework's; give your own router "
+                                 "another type, or leave type out")
+            router_cls = getattr(importlib.import_module(router_cfg["module"]), router_cfg["class"])
+        else:
+            entry = cls._registry.get(router_type)
+            if entry is None:
+                raise ValueError(f"Unsupported router type: {router_type}. Known: {', '.join(cls.available())}. Your own "
+                                 "router needs class: and module:, or ModelRouterFactory.register()")
+            router_cls = cls._load(entry) if isinstance(entry, str) else entry
+        cls._require_router(router_type, router_cls)
+        return router_cls
 
     @classmethod
     def get_router(cls, config: Dict[str, Any]) -> BaseModelRouter:
@@ -71,7 +127,7 @@ class ModelRouterFactory:
             return cls._instances[cls._current]      # no opinion on inference: the process's router
 
         router_cfg = inf_cfg.get("router", {})
-        router_type = (router_cfg.get("type") or "k9").lower()
+        router_type = (router_cfg.get("type") or router_cfg.get("class") or "k9").lower()
 
         LLMFactory.ensure_bootstrapped(config)
 
@@ -106,22 +162,8 @@ class ModelRouterFactory:
         catalog = cls._build_catalog(cfg)
         cls._check_catalog_providers(cfg)
 
-        if router_type in ("k9", "k9_model_router"):
-            state_store = cls._build_router_state_store(cfg)
-            router = K9ModelRouter(
-                catalog=catalog,
-                config=cfg,
-                state_store=state_store,
-            )
-
-        elif router_type == "default":
-            default_alias = router_cfg.get("default_model_alias", "general")
-            router = DefaultModelRouter(default_alias)
-
-        else:
-            raise ValueError(f"Unsupported router type: {router_type}")
-
-        return router
+        return cls._router_class(router_type, router_cfg).from_config(
+            catalog=catalog, config=cfg, build_state_store=lambda: cls._build_router_state_store(cfg))
 
     @classmethod
     def _check_catalog_providers(cls, cfg: Dict[str, Any]) -> None:

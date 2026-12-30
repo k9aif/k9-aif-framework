@@ -38,7 +38,9 @@ inference:
         think: false
 
   router:
-    type: k9_model_router
+    type: eoc
+    class: EOCModelRouter
+    module: examples.K9X_Enterprise_Insurance_OperationsCenter.router.eoc_model_router
     default_model: general
     persistence:
       enabled: true

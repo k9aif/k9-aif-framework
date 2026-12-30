@@ -16,7 +16,8 @@ class RouteDecision(BaseModel):
 
     rationale: Optional[str] = None
 
-    # Learned routing (K9ModelRouter): "rules", "learned" or (1.41.0) "default" when no rule matched, the chosen
+    # Learned routing (K9ModelRouter): "rules", "learned", (1.41.0) "default" when no rule matched or
+    # (1.53.0) "external" when a routing service picked; the chosen
     # model's predicted quality (0-100), and every candidate's prediction.
     strategy: Optional[str] = None
     predicted_quality: Optional[float] = None
@@ -27,3 +28,6 @@ class RouteDecision(BaseModel):
     required_capabilities: Optional[List[str]] = None
     eligible: Optional[List[str]] = None
     rule_scores: Optional[Dict[str, float]] = None
+
+    # 1.53.0: the decision's id at an external routing service, for feedback on it.
+    router_session_id: Optional[str] = None

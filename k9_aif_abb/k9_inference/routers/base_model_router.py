@@ -17,6 +17,12 @@ class BaseModelRouter(ABC):
     a given inference request.
     """
 
+    @classmethod
+    def from_config(cls, *, catalog, config, build_state_store):
+        """How ModelRouterFactory builds this router (1.53.0). The default takes no arguments; override it to
+        use the model ``catalog``, the ``config`` or the routing store (``build_state_store()`` opens it)."""
+        return cls()
+
     @abstractmethod
     def route(self, request: InferenceRequest) -> RouteDecision:
         """

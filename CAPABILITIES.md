@@ -40,7 +40,8 @@ Detail on each concern: `CLAUDE.md` (rules, gotchas) and `SKILLS.md` (recipes).
 |---|---|---|
 | `BaseLLM` | `OllamaLLM`, `OpenAILLM`, `AzureOpenAILLM`, `WatsonxLLM`, `K9XLiteLLMBridgeAdapter`, `MockLLM` (1.37.0: `supports_images`; OpenAI, Ollama and Mock take page images; 1.41.0: replies are `LLMText`, a `str` with the server's token counts and finish reason) | `LLMFactory`; agents call only `llm_invoke()` |
 | `BaseProviderAdapter` | Ollama, OpenAI, Azure OpenAI, watsonx, Mock | `ProviderAdapterRegistry` |
-| `BaseModelRouter` | `K9ModelRouter` (learned routing, eligibility first; 1.37.0: a request with images needs a `vision` model; 1.41.0: the decision, token usage and catalog-priced cost on every model-call trace event), `DefaultModelRouter` | `ModelRouterFactory` |
+| `BaseModelRouter` | `K9ModelRouter` (learned routing, eligibility first; 1.37.0: a request with images needs a `vision` model; 1.41.0: the decision, token usage and catalog-priced cost on every model-call trace event), `DefaultModelRouter` | `ModelRouterFactory` (1.53.0: an application's own router by `class:` + `module:` or `register()`) |
+| `BaseExternalModelRouter` | (SBB implements `select()`; 1.53.0: a routing service picks among the models K9 allows; K9 checks the pick and makes the call; service down, slow or wrong: K9's rules decide) | `ModelRouterFactory`; `inference.router.service`; exercise in SKILLS.md Skill 3 |
 | `BaseEmbeddingService` | `OllamaEmbeddingService` | `EmbeddingServiceFactory` |
 | `BasePromptEvaluator` | `K9PromptEvaluator` | `EvaluationFactory` |
 

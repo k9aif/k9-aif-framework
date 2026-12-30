@@ -55,7 +55,8 @@ def route_summary(router: Any, decision: RouteDecision) -> Dict[str, Any]:
                                "required_capabilities": decision.required_capabilities,
                                "eligible": decision.eligible, "rule_scores": decision.rule_scores,
                                "predicted_quality": decision.predicted_quality,
-                               "predictions": decision.predictions}
+                               "predictions": decision.predictions,
+                               "router_session_id": decision.router_session_id}
     return {k: v for k, v in summary.items() if v is not None}
 
 
@@ -187,6 +188,10 @@ class K9ModelRouter(BaseModelRouter):
         self._vectors: Dict[str, Any] = {}
         self._lock = threading.Lock()
 
+    @classmethod
+    def from_config(cls, *, catalog, config, build_state_store):
+        return cls(catalog=catalog, config=config, state_store=build_state_store())
+
     # ------------------------------------------------------------------
     # Internal Helpers
     # ------------------------------------------------------------------
@@ -244,7 +249,7 @@ class K9ModelRouter(BaseModelRouter):
             prompt_hash=None,
             metadata={
                 "provider": decision.provider,
-                "router": "K9ModelRouter",
+                "router": type(self).__name__,
                 "score": decision.score,
             },
         )
@@ -392,6 +397,11 @@ class K9ModelRouter(BaseModelRouter):
             eligible=list(scores),
             rule_scores=dict(scores),
         )
+
+    async def _aroute(self, request: InferenceRequest) -> RouteDecision:
+        """``route()`` for the async paths. A router that asks a service overrides it, so the wait never
+        blocks the event loop (1.53.0)."""
+        return self.route(request)
 
     # ------------------------------------------------------------------
     # Learning: evidence, prediction, feedback
@@ -580,7 +590,7 @@ class K9ModelRouter(BaseModelRouter):
     async def ainvoke(self, request: InferenceRequest) -> InferenceResponse:
         session_id, user_id, turn_id = self._persist_request_context(request)
 
-        decision = self.route(request)
+        decision = await self._aroute(request)
         self._persist_route_decision(session_id, turn_id, decision, request)
 
         model_info = self.catalog.get_model(decision.model_alias)
@@ -642,7 +652,7 @@ class K9ModelRouter(BaseModelRouter):
         """
         session_id, user_id, turn_id = self._persist_request_context(request)
 
-        decision = self.route(request)
+        decision = await self._aroute(request)
         self._persist_route_decision(session_id, turn_id, decision, request)
 
         model_info = self.catalog.get_model(decision.model_alias)

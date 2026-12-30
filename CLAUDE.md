@@ -515,15 +515,28 @@ message bus. `MonitorFactory.create(config)` uses `config["monitors"]`;
 ## Model routers
 
 Every call goes through `llm_invoke` → `ModelRouterFactory.get_router(config)`
-→ a `BaseModelRouter`. `inference.router.type` selects only the built-ins
-(`k9` / `k9_model_router`, or `default`; anything else raises
-`ValueError: Unsupported router type`); there is **no public
-registry for a custom router type yet** (a router registry mirroring the
-provider registry is proposed). Today a solution plugs in its own router by
-building it at start-up and placing it in `ModelRouterFactory._instances`
-under the factory's cache key — exactly what the EOC does with
-`EOCModelRouter` (`examples/K9X_Enterprise_Insurance_OperationsCenter/api/app.py`).
+→ a `BaseModelRouter`. `inference.router.type` names one: `k9` / `k9_model_router`
+(the default), `default`, or an application's own (1.53.0), given by
+`class:` + `module:` or `ModelRouterFactory.register(name, cls)`. An unknown name,
+a class that is not a `BaseModelRouter`, or a framework type with `class:` raises
+at start-up. The factory builds it with `from_config(catalog, config,
+build_state_store)`; the default takes no arguments. Never write to
+`ModelRouterFactory._instances`: its keys carry a config fingerprint, so an entry
+put there is never found. Example: `EOCModelRouter`
+(`examples/K9X_Enterprise_Insurance_OperationsCenter/config/config.yaml`).
 Agents are unaffected either way.
+
+**A router that asks a service (1.53.0): `BaseExternalModelRouter`.**
+No vendor adapter ships; SKILLS.md Skill 3 has the exercise. K9's rules decide which models
+are allowed, the service picks among those, K9 checks the pick and makes the call.
+A subclass writes only `select(request, candidates)`. Service down, slow or wrong:
+K9's rules decide, and it is not asked again for `cooldown_seconds`; a 4xx
+(`ExternalRouterRefusal`) affects that request alone. Confidential requests are not
+sent unless `service.send_confidential`. One request asks once across
+`llm_invoke()` attempts, unless the chosen model failed; then the rest are offered.
+`_aroute()` keeps the wait off the event loop: async paths call it, never `route()`.
+The pick is `strategy: external`, and `router_session_id` is the service's id for it, for feedback.
+Test: `tests/test_external_model_router_1_53.py`.
 
 **`K9ModelRouter` learns only from graded evidence.** Rules (capability
 +3, latency/cost tier +2, `default_model`) decide until

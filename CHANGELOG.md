@@ -4,6 +4,24 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
+## Unreleased (1.53.0)
+
+### Added
+- **An application's own model router, named in config.** `inference.router` takes `class:` + `module:`, or a `type`
+  registered with `ModelRouterFactory.register()`, as filters and Shield checks do; `BaseModelRouter.from_config()`
+  builds it. A mistake raises at start-up. Before, only `k9` and `default` were accepted and SKILLS.md showed a
+  `type: my_router` the factory refused. The EOC example's `EOCModelRouter` is now named in its config and in use:
+  since 1.18.8 the entry it wrote into the factory's private cache was never found, so `K9ModelRouter` routed instead.
+- **A routing service can pick the model: `BaseExternalModelRouter`.** An application writes one method, `select()`,
+  for the service it uses (SKILLS.md Skill 3 has it as an exercise). K9's rules decide which models a request may use,
+  the service picks among those, K9 checks the pick and makes the call. Service down, slow or wrong: K9's rules decide.
+  Confidential requests are not sent unless `send_confidential: true`. Retries of one request ask once, and a model that
+  failed is not offered again. The trace event says `strategy: external` with the service's reason and `router_session_id`.
+- **`format` in an Ollama model's settings** (`json`, or a JSON schema) reaches Ollama, which then holds the model to
+  it. Before, the setting was ignored.
+- Existing configs route as before. A stored routing decision's metadata now names the router class that made it.
+  Test: `tests/test_external_model_router_1_53.py`.
+
 ## [1.52.0] — 2026-12-29
 
 ### Added

@@ -106,6 +106,9 @@ class OllamaLLM(BaseLLM):
         think = self.kwargs.get("think")
         if think is not None:
             payload["think"] = think
+        # 1.53.0: ``format: json`` or a JSON schema makes Ollama hold the model to it (top level, like think)
+        if self.kwargs.get("format") is not None:
+            payload["format"] = self.kwargs["format"]
 
         try:
             async with aiohttp.ClientSession(timeout=self.timeout) as session:
@@ -151,6 +154,9 @@ class OllamaLLM(BaseLLM):
         think = self.kwargs.get("think")
         if think is not None:
             payload["think"] = think
+        # 1.53.0: ``format: json`` or a JSON schema makes Ollama hold the model to it (top level, like think)
+        if self.kwargs.get("format") is not None:
+            payload["format"] = self.kwargs["format"]
 
         try:
             async with aiohttp.ClientSession(timeout=self.timeout) as session:

@@ -13,6 +13,10 @@ class DefaultModelRouter(BaseModelRouter):
     def __init__(self, default_model_alias: str):
         self.default_model_alias = default_model_alias
 
+    @classmethod
+    def from_config(cls, *, catalog, config, build_state_store):
+        return cls(((config.get("inference") or {}).get("router") or {}).get("default_model_alias", "general"))
+
     def route(self, request: InferenceRequest) -> RouteDecision:
         return RouteDecision(
             model_alias=self.default_model_alias,
