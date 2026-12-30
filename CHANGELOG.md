@@ -4,7 +4,7 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
-## Unreleased (1.53.0)
+## [1.53.0] — 2026-12-30
 
 ### A person's review holds, whatever the agent does
 An agent can ask for a review; it cannot skip or override one. The enforcement is outside the agent's code. Test:

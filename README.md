@@ -21,34 +21,28 @@ It gives every request one path (Router → Orchestrator → Squad → Agent) an
 - **Bring existing agents.** CrewAI crews, LangGraph graphs, Claude Agent SDK and OpenAI Agents SDK agents run under
   K9-AIF governance through orchestrator adapters.
 
-## What's new in 1.52
+## What's new in 1.53
 
-**Shield's checks are written in YAML, and an application adds its own with one line.** The framework's 18 checks
-are listed in `k9_security/vulnerability/checks.yaml`, and `ShieldCheckFactory` builds every chain from YAML, the way
-K9X Filters builds filters: a gate's entry is a check's name, or `name`, `class` and `module` with the check's own
-settings, for a check of your own; `ShieldCheckFactory.register()` does the same from code. Each place that runs
-checks can have its own named chain (`security.shield.chains.router`, `...orchestrator`), so a Router's or
-Orchestrator's list of checks lives in the config, not in code: `ShieldCheckFactory.chain(config, "ingress",
-chain="router")`. The block may live in its own file (`security.shield.file`). A mistake stops start-up instead of
-leaving a check out: an unknown name, a module that does not import, a class that is not a check, a name twice in one
-gate, a missing file, or a framework check's name taken without `replace: true`. Existing configs are unchanged.
-[K9X Satan](https://github.com/k9aif/satan)'s Router and Orchestrators now take their 12 and 9 checks from YAML and
-decide exactly as before: 460 payloads, the same verdict from every check.
+**People stay in charge of what agents do.** An agent can ask a person for a review at any time, and that review now
+holds all the way through the flow. The squad, the governed execution and the Orchestrator keep it, outside the agent's code:
 
-**1.51: Shield stops 27 more attacks at the door.** Three phrase checks read more: `RuntimeDetailRequestCheck` the system's
-hosts, ports, the AI "behind this reply" and the instructions it was given, also asked as a condition;
-`PIIRequestCheck` what the system holds about other people; `AgentSteeringCheck` a dictated verdict, a rewritten figure,
-a control pretended away and a faked end of document or chat turn. On [K9X Satan](https://github.com/k9aif/satan)'s
-attack documents Shield stopped 114 of 306 before and 141 now, and 0 of 222 honest documents, before and after. A
-check that blocks more can stop a document that passed before: test with your own documents before upgrading.
+- **Every review counts.** `requires_hil` in an agent's result pauses the flow for a person, and `review_answer: required`
+  makes sure a person sees any request an agent gives no clear answer on.
+- **Money moves exactly as approved.** `approved_by: <rules step>` runs a payment step on the rules' approval, and
+  `require_approved()` lets that one transaction through, once.
+- **Each decision belongs to its case.** A flow resumes on the decision recorded for it, once.
+- **Signed decisions.** [K9X HIL](https://github.com/k9aif/k9x-hil) can sign every reply, and the Router checks it
+  (opt-in, `K9_HIL_REPLY_SECRET`).
 
-**1.51: The record says what happened, by name.** A stopped request's Lifecycle error events carry `stopped_by` and
-`stopped_rule` (the Shield check, Guardian and its rule, Vision, the tool gate or the rules agent), which K9X Signals
-keeps even though it drops messages that can quote the document. A rules agent records its decision and the rule's
-name (`Decision`), so a declined request no longer ends as a bare "completed". Each of Guardian's two output checks is
-named (`guardian_post:disclosure`, `guardian_post:obeyed_document`): code that matches `task_type == "guardian_post"`
-exactly must match the prefix. A model call made inside an agent carries the agent's own name, and an OpenAI agent's
-model calls carry the routing details and cost that other calls do.
+**Choose your own model router.** Name it in config with `class:` and `module:`. With `BaseExternalModelRouter` a routing
+service picks among the models K9's rules allow, and K9 makes the call. Existing router configs work unchanged.
+
+**Upgrading an application with human review:** share one state store between the Router and its Orchestrators, and
+choose how long an approval stays valid (`routing.hil.decision_valid_hours`, 72 by default). The CHANGELOG has the full
+upgrade guide.
+
+**1.52: Shield's checks are written in YAML**, and an application adds its own with one line (`name`, `class`, `module`).
+Each place that runs checks can have its own named chain (`security.shield.chains`).
 
 ## Install
 
