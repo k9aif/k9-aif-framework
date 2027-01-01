@@ -279,7 +279,7 @@ capabilities:
     enabled_by_default: true
     covers: {LLM01: partial, ASI02: partial, ASI06: partial}
     summary: Indirect prompt injection in fetched pages, documents and other agents' replies.
-    limits: Automatic only in the Claude Agent SDK adapter; CrewAI/LangGraph need @govern_tool_result. With no governance configured it refuses in production, before the tool runs (1.22).
+    limits: Automatic in the Claude Agent SDK, OpenAI Agents SDK and Perplexity adapters; CrewAI/LangGraph need @govern_tool_result. With no governance configured it refuses in production, before the tool runs (1.22).
 
   - id: tool_call_guard
     kind: component
@@ -289,7 +289,7 @@ capabilities:
     enabled_by_default: false
     covers: {LLM06: partial, ASI02: partial, ASI05: partial}
     summary: A model-proposed tool action (shell command, SQL, internal URL) is refused before it executes, even when the agent's input and final output are benign.
-    limits: Opt-in per tool function (decorator); the Claude Agent SDK adapter approves every tool call itself, through a PreToolUse hook. With no governance configured it refuses in production (1.22; before, it let every call through).
+    limits: Opt-in per tool function (decorator); the Claude Agent SDK, OpenAI Agents SDK and Perplexity adapters ask BaseAgentAdapter.approve_tool_call() before every tool call (Zero Trust, then governance). With no governance configured it refuses in production (1.22; before, it let every call through).
 
   - id: tool_gate
     kind: component
@@ -472,8 +472,9 @@ capabilities:
       the output); built from security.shield config when none is passed;
       overriding execute() is wrapped too; the streaming entry point
       execute_stream() is wrapped the same way (request checked before the
-      first chunk, complete reply checked at the end); the CrewAI, LangGraph
-      and Claude SDK adapters assert it around execute_flow(); llm_invoke()
+      first chunk, complete reply checked at the end); every agent-framework
+      adapter runs inside BaseAgentAdapter's governed flow, which its
+      run_agent() cannot start without; llm_invoke()
       and llm_invoke_stream() check a model call themselves when it is not
       inside a governed agent or adapter flow (and refuse in production
       without governance), so every inference call is governed exactly once;

@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
+from k9_aif_abb.k9_core.orchestration.base_agent_adapter import MappedPayload
+
 
 class LangGraphPayloadMapper:
     """Translate K9-AIF payloads into normalized LangGraph inputs."""
@@ -35,13 +37,13 @@ class LangGraphPayloadMapper:
             or ""
         )
 
-        return {
+        return MappedPayload({
             "message": message,
             "intent": payload.get("intent"),
             "context": payload.get("context", {}),
             "metadata": payload.get("metadata", {}),
             "raw_payload": payload,
-        }
+        }, caller=payload)
 
     def from_langgraph_output(self, result: Any) -> Dict[str, Any]:
         """

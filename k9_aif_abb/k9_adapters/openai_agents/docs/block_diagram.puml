@@ -13,7 +13,7 @@ rectangle "Native K9-AIF path" as Native {
 }
 
 rectangle "OpenAI path" as OAI {
-  rectangle "OpenAIAgentsOrchestratorAdapter\n(is an Orchestrator: BaseOrchestrator + BaseAdapter)" as Adapter
+  rectangle "OpenAIAgentsOrchestratorAdapter\n(is an Orchestrator: BaseAgentAdapter)" as Adapter
   rectangle "OpenAI Agents SDK Runner\n(agent loop)" as Runner
   rectangle "OpenAI Agent + handoff agents\n(built by the adapter)" as OAgents
 }

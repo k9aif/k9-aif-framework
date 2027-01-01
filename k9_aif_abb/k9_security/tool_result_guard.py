@@ -179,6 +179,23 @@ async def screen_tool_call(governance: Any, tool_name: str, arguments: Any,
     emit_trace_event({"type": "ToolCallScreen", "tool": tool_name, "allowed": True})
 
 
+async def check_tool_call(governance: Any, tool_name: str, arguments: Any,
+                          ctx: Optional[Dict[str, Any]] = None) -> None:
+    """Raise PermissionError unless governance approves an agent's tool call. Applications list
+    ToolArgumentCheck under ingress or under egress: both stages are run."""
+    await screen_tool_call(governance, tool_name, arguments, ctx=ctx)
+    try:
+        outcome = governance.post_process({"tool_name": tool_name, "tool_arguments": arguments},
+                                          {"component": f"tool:{tool_name}", **(ctx or {})})
+        if inspect.isawaitable(outcome):
+            await outcome
+    except (PermissionError, RequiresHIL) as exc:
+        emit_trace_event({"type": "ToolCallScreen", "tool": tool_name, "allowed": False, "reason": str(exc)[:300]})
+        if isinstance(exc, RequiresHIL):   # no resume point inside a tool call, so it is refused
+            raise PermissionError(str(exc)) from exc
+        raise
+
+
 def govern_tool_call(governance: Any, *, tool_name: Optional[str] = None) -> Callable:
     """Decorator for a sync or async tool function: its arguments are checked
     before it runs, and a refused call raises PermissionError without running

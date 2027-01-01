@@ -32,10 +32,11 @@ class K9CrewAIAdapter:
         orchestrator_adapter: Optional[CrewAIOrchestratorAdapter] = None,
         config: Optional[Dict[str, Any]] = None,
         governance: Optional[Any] = None,
+        **orchestrator_kwargs: Any,
     ) -> None:
         self.mapper = mapper or CrewAIPayloadMapper()
         self.orchestrator_adapter = orchestrator_adapter or CrewAIOrchestratorAdapter(
-            crew=crew, config=config, governance=governance
+            crew=crew, config=config, governance=governance, **orchestrator_kwargs
         )
 
     def execute(self, payload: Dict[str, Any]) -> Dict[str, Any]:

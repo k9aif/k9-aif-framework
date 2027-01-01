@@ -16,6 +16,15 @@ package "K9-AIF ABBs" {
     +apply_zero_trust(payload): dict
     +publish_status(status, context)
   }
+
+  abstract class BaseAgentAdapter {
+    +coverage: dict
+    +execute_flow(payload): dict
+    +execute_flow_async(payload): dict
+    +approve_tool_call(name, arguments): reason or None
+    #{abstract} run_agent(request, payload): Any
+    #{abstract} answer_of(result): Any
+  }
   abstract class BaseModelRouter {
     +route(request): RouteDecision
   }
@@ -37,8 +46,7 @@ package "k9_adapters.openai_agents" {
     -_capabilities: dict
     -_agent_specs: dict
     -_max_handoffs: int
-    +execute_flow(payload): dict
-    +execute_flow_async(payload): dict
+    +run_agent(request, payload): Any
     -_build_agents(): dict[str, Agent]
     -_function_tool(cap): FunctionTool
     -_run_config(): RunConfig
@@ -82,8 +90,9 @@ package "openai-agents (external)" {
   class ToolOutputGuardrail
 }
 
-BaseAdapter <|-- OpenAIAgentsOrchestratorAdapter
-BaseOrchestrator <|-- OpenAIAgentsOrchestratorAdapter
+BaseAdapter <|-- BaseAgentAdapter
+BaseOrchestrator <|-- BaseAgentAdapter
+BaseAgentAdapter <|-- OpenAIAgentsOrchestratorAdapter
 ModelProvider <|-- K9ModelProvider
 Model <|-- K9GovernedModel
 RunHooks <|-- _K9RunHooks

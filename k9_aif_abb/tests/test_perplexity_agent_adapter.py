@@ -63,6 +63,9 @@ CONFIG = {
 }
 
 
+OPEN_CLIENT = perplexity_search.open_client
+
+
 def _config(**shield):
     config = copy.deepcopy(CONFIG)
     config["security"]["shield"].update(shield)
@@ -100,22 +103,23 @@ class FakePerplexity:
             "usage": {"input_tokens": 100, "output_tokens": 50, "total_tokens": 150}, **reply})
 
 
-@pytest.fixture
-def serve(monkeypatch):
+def scripted_server(monkeypatch, *replies):
+    """A Perplexity API on no network: the adapter's client talks to it."""
     monkeypatch.setenv("PERPLEXITY_API_KEY", "test-key")
     monkeypatch.delenv("PERPLEXITY_BASE_URL", raising=False)
-    real = perplexity_search.open_client
+    server = FakePerplexity(*replies)
 
-    def start(*replies):
-        server = FakePerplexity(*replies)
+    def open_client(key, env, **kw):
+        return OPEN_CLIENT(key, env, http_client=httpx.AsyncClient(transport=httpx.MockTransport(server)),
+                           max_retries=0, **kw)
+    monkeypatch.setattr(orchestrator_module, "open_client", open_client)
+    monkeypatch.setattr(perplexity_search, "open_client", open_client)
+    return server
 
-        def open_client(key, env, **kw):
-            return real(key, env, http_client=httpx.AsyncClient(transport=httpx.MockTransport(server)),
-                        max_retries=0, **kw)
-        monkeypatch.setattr(orchestrator_module, "open_client", open_client)
-        monkeypatch.setattr(perplexity_search, "open_client", open_client)
-        return server
-    return start
+
+@pytest.fixture
+def serve(monkeypatch):
+    return lambda *replies: scripted_server(monkeypatch, *replies)
 
 
 @pytest.fixture
@@ -309,7 +313,7 @@ def test_a_refused_tool_call_never_runs(serve, gate):
 def test_zero_trust_decides_each_tool_call(serve):
     calls = []
     guard = DefaultZeroTrustGuard(authorization_guard=RoleBasedAuthorizationGuard(
-        {"perplexity_tool:lookup_zip": ["staff"]}))
+        {"agent_tool:lookup_zip": ["staff"]}))
     for role, ran in (("customer", 0), ("staff", 1)):
         server = serve([_call({"zip_code": "30301"})], [_message("Done.")])
         _adapter([_cap(calls)], enable_zero_trust=True, zero_trust_guard=guard).execute(
@@ -321,7 +325,7 @@ def test_zero_trust_decides_each_tool_call(serve):
 def test_zero_trust_denial_of_the_run_sends_nothing(serve):
     guard = DefaultZeroTrustGuard(authorization_guard=RoleBasedAuthorizationGuard({"ask": ["staff"]}))
     server = serve([_message("should not run")])
-    with pytest.raises(PermissionError, match="Zero Trust denied run"):
+    with pytest.raises(PermissionError, match="Zero Trust denied the run"):
         _adapter(enable_zero_trust=True, zero_trust_guard=guard).execute(
             {"message": "Hi", "roles": ["customer"], "principal_id": "u1", "action_type": "ask"})
     assert server.requests == []

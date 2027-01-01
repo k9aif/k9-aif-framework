@@ -263,8 +263,16 @@ Nothing configured → `NoopGovernance` (fine in development/test, refused in
 production).
 
 **Adapters.** The CrewAI, LangGraph, Claude SDK, OpenAI Agents SDK and Perplexity Agent API orchestrator adapters
-run pre/post at their boundary and call `assert_governed()` at the top of
-`execute_flow()`. The OpenAI adapter (1.27.0) also checks every tool call, tool result and
+extend `BaseAgentAdapter` (`k9_core/orchestration/base_agent_adapter.py`), which owns the governed flow:
+governance configured → Zero Trust → request check → `run_agent()` → answer check. `run_agent()` refuses to start
+outside it, so overriding `execute_flow()` skips nothing. **Property: no tool an adapter covers runs without K9-AIF's
+approval**, asked in one place, `approve_tool_call()`: Zero Trust for the action `agent_tool:<name>`, then governance on
+the name and arguments. A class that defines `run_agent()` must state its `coverage` (covered, marked tools only, not
+covered) for each of `COVERAGE_POINTS`; CrewAI and LangGraph tools are covered only when marked with
+`@govern_tool_call` / `@govern_tool_result`. Identity comes from the caller's payload, never from a nested field; a
+mapper that reshapes the payload returns `MappedPayload`. Never write a second flow in an adapter. **Test:** every
+adapter passes `AgentAdapterContract` (`tests/agent_adapter_contract.py`, `tests/test_agent_adapter_contract.py`).
+The OpenAI adapter (1.27.0) also checks every tool call, tool result and
 model reply, applies Zero Trust to each agent that takes a turn, and lets the K9 Model Router
 pick every model (`llm_route()`, the one router access outside `llm_invoke()`); see
 `k9_adapters/openai_agents/CLAUDE.md`. 1.35.0: the developer's own SDK agent guardrails

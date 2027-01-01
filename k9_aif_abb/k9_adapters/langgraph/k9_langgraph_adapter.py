@@ -32,10 +32,11 @@ class K9LangGraphAdapter:
         orchestrator_adapter: Optional[LangGraphOrchestratorAdapter] = None,
         config: Optional[Dict[str, Any]] = None,
         governance: Optional[Any] = None,
+        **orchestrator_kwargs: Any,
     ) -> None:
         self.mapper = mapper or LangGraphPayloadMapper()
         self.orchestrator_adapter = orchestrator_adapter or LangGraphOrchestratorAdapter(
-            graph=graph, config=config, governance=governance
+            graph=graph, config=config, governance=governance, **orchestrator_kwargs
         )
 
     def execute(self, payload: Dict[str, Any]) -> Dict[str, Any]:

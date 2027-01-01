@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
+from k9_aif_abb.k9_core.orchestration.base_agent_adapter import MappedPayload
+
 
 class CrewAIPayloadMapper:
     """Translate K9-AIF payloads into normalized CrewAI inputs."""
@@ -32,13 +34,13 @@ class CrewAIPayloadMapper:
             or ""
         )
 
-        return {
+        return MappedPayload({
             "message": message,
             "intent": payload.get("intent"),
             "context": payload.get("context", {}),
             "metadata": payload.get("metadata", {}),
             "raw_payload": payload,
-        }
+        }, caller=payload)
 
     def from_crewai_output(self, result: Any) -> Dict[str, Any]:
         """

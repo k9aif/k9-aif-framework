@@ -125,7 +125,7 @@ def test_claude_adapter_uses_the_narrower_tool_result_governance_when_given():
 
 def test_claude_adapter_guard_can_be_switched_off():
     adapter, cap = _adapter(governance=_shield(), govern_tool_results=False)
-    assert adapter._guarded_handler(cap) is cap.handler
+    assert asyncio.run(adapter._guarded_handler(cap)({"bad": True})) == asyncio.run(cap.handler({"bad": True}))
 
 
 def test_claude_facade_forwards_governance_to_its_adapter():

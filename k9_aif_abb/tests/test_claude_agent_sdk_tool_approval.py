@@ -173,16 +173,46 @@ def test_a_built_in_tool_never_runs(monkeypatch, workdir, tool, arguments, hook_
 def test_a_registered_tool_runs_after_one_approval(monkeypatch, workdir):
     model, governance, ran = ScriptedModel((LOOKUP, {"q": "7"})), Recorder(), []
     _run(monkeypatch, _adapter(governance, ran), model)
-    assert governance.asked == [LOOKUP]
+    assert governance.asked == ["lookup"]
     assert ran == [{"q": "7"}] and "claim found" in json.dumps(model.results)
 
 
-@pytest.mark.parametrize("refuse", [PermissionError("blocked"), RequiresHIL("a person decides"), OSError("down")],
-                         ids=["blocked", "needs_a_person", "check_failed"])
+@pytest.mark.parametrize("refuse", [PermissionError("blocked"), RequiresHIL("a person decides")],
+                         ids=["blocked", "needs_a_person"])
 def test_a_registered_tool_does_not_run_unless_approved(monkeypatch, workdir, refuse):
     model, governance, ran = ScriptedModel((LOOKUP, {"q": "7"})), Recorder(refuse), []
     _run(monkeypatch, _adapter(governance, ran), model)
     assert governance.asked and not ran and model.results
+
+
+def test_a_check_that_fails_ends_the_run(monkeypatch, workdir):
+    model, ran = ScriptedModel((LOOKUP, {"q": "7"})), []
+    with pytest.raises(OSError, match="down"):
+        _run(monkeypatch, _adapter(Recorder(OSError("down")), ran), model)
+    assert not ran
+
+
+def _children():
+    import os
+    import subprocess
+    lines = subprocess.run(["ps", "-o", "pid,comm", "--no-headers", "--ppid", str(os.getpid())],
+                           capture_output=True, text=True).stdout.splitlines()
+    return {line.strip() for line in lines if not line.strip().endswith("ps")}
+
+
+@pytest.mark.parametrize("where", ["check", "tool"])
+def test_a_run_that_stops_leaves_no_process_and_asks_the_model_nothing_more(monkeypatch, workdir, where):
+    async def lookup(args):
+        raise RequiresHIL("a person decides")
+
+    model, before = ScriptedModel((LOOKUP, {"q": "7"})), _children()
+    adapter = ClaudeAgentSDKOrchestratorAdapter(
+        capabilities=[ToolCapability("lookup", "Look up a claim", {"q": str}, lookup)], config={},
+        governance=Recorder(OSError("down") if where == "check" else None))
+    with pytest.raises(OSError if where == "check" else RequiresHIL):
+        _run(monkeypatch, adapter, model)
+    assert not model.results, "the model was asked to go on"
+    assert _children() <= before
 
 
 HELPER = {"helper": {"description": "helps", "prompt": SUB_PROMPT, "tools": ["lookup"]}}
@@ -195,7 +225,7 @@ def _start(kind):
 def test_a_subagent_uses_its_registered_tool_after_approval(monkeypatch, workdir):
     model, governance, ran = ScriptedModel(_start("helper"), (LOOKUP, {"q": "7"})), Recorder(), []
     _run(monkeypatch, _adapter(governance, ran, subagents=HELPER), model)
-    assert governance.asked == ["Agent", LOOKUP] and ran == [{"q": "7"}]
+    assert governance.asked == ["Agent", "lookup"] and ran == [{"q": "7"}]
     assert not model.offered["sub"] & {"Read", "Bash", "Write", "Agent"}
 
 

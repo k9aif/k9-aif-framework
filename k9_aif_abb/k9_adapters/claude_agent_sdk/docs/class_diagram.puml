@@ -35,6 +35,15 @@ package "K9-AIF Core ABBs" <<Rectangle>> {
     +publish_status(status, context): None
   }
 
+  abstract class BaseAgentAdapter {
+    +coverage: dict
+    +execute_flow(payload): dict
+    +execute_flow_async(payload): dict
+    +approve_tool_call(name, arguments): reason or None
+    #{abstract} run_agent(request, payload): Any
+    #{abstract} answer_of(result): Any
+  }
+
 }
 
 package "Claude Agent SDK Adapter" <<Rectangle>> {
@@ -55,9 +64,7 @@ package "Claude Agent SDK Adapter" <<Rectangle>> {
     -_agent_definitions: dict[str, AgentDefinition]
     -_mcp_server: McpSdkServerConfig
     --
-    +execute_flow(payload): dict
-    +execute_flow_async(payload): dict
-    -_execute_flow_governed(payload): list
+    +run_agent(request, payload): Any
     -_build_agent_definitions(subagents): dict
     -_build_mcp_server(): McpSdkServerConfig
     -_build_options(): ClaudeAgentOptions
@@ -72,7 +79,7 @@ package "Claude Agent SDK Adapter" <<Rectangle>> {
     - tools only enter via _capabilities
     - the PreToolUse hook asks K9-AIF on every call
       (top-level AND subagent) through
-      apply_post_governance()
+      approve_tool_call()
     - subagent tools validated against
       _capabilities at construction --
       ValueError if not a subset
@@ -129,8 +136,9 @@ package "Claude Agent SDK (external package)" <<Rectangle>> {
 }
 
 ' Inheritance
-BaseAdapter <|-- ClaudeAgentSDKOrchestratorAdapter
-BaseOrchestrator <|-- ClaudeAgentSDKOrchestratorAdapter
+BaseAdapter <|-- BaseAgentAdapter
+BaseOrchestrator <|-- BaseAgentAdapter
+BaseAgentAdapter <|-- ClaudeAgentSDKOrchestratorAdapter
 
 ' Composition
 K9ClaudeAgentSDKAdapter *-- ClaudeAgentSDKOrchestratorAdapter
@@ -138,7 +146,7 @@ K9ClaudeAgentSDKAdapter *-- ClaudeAgentSDKPayloadMapper
 ClaudeAgentSDKOrchestratorAdapter o-- ToolCapability : "capabilities: 1..N"
 
 ' Dependency / usage
-ClaudeAgentSDKOrchestratorAdapter ..> BaseGovernance : "apply_pre/post_governance()\n(inherited from BaseOrchestrator)"
+ClaudeAgentSDKOrchestratorAdapter ..> BaseGovernance : "apply_pre/post_governance()\n(from BaseAgentAdapter's flow)"
 ClaudeAgentSDKOrchestratorAdapter ..> ClaudeAgentOptions : "builds, every call"
 ClaudeAgentSDKOrchestratorAdapter ..> AgentDefinition : "builds from subagents=,\nvalidated against capabilities"
 ClaudeAgentSDKOrchestratorAdapter ..> query_fn : "invokes"

@@ -15,7 +15,28 @@ All notable changes to K9-AIF are documented here.
   Tested with the real SDK over a scripted server (`tests/test_perplexity_agent_adapter.py`); **not yet run against the
   live API** (`tests/test_perplexity_agent_adapter_live.py`, needs `PERPLEXITY_API_KEY` and `K9_PERPLEXITY_LIVE=1`).
 
+- **`BaseAgentAdapter`: one contract for connecting an agent framework** (`k9_core/orchestration/base_agent_adapter.py`).
+  The CrewAI, LangGraph, Claude Agent SDK, OpenAI Agents SDK and Perplexity adapters extend it, and so does one you
+  write. It owns the governed flow (Zero Trust, request check, the agent, answer check), and the agent cannot start
+  outside it. Every tool call asks one method, `approve_tool_call()`. Each adapter states what it covers
+  (`<Adapter>.covers()`) and proves it with the same contract tests, which your own adapter can use
+  (`tests/agent_adapter_contract.py`). Recipe: `SKILLS.md` Skill 16.
+
 ### Changed
+- **The five agent adapters now behave the same.** What an application on one of them may notice:
+  - *CrewAI, LangGraph:* with `enable_zero_trust: true`, Zero Trust now decides the run (before, it was not applied).
+    The adapters and facades take the same keyword arguments as the others (`enable_zero_trust`, `zero_trust_guard`, ...).
+  - *CrewAI, LangGraph, Claude:* with `security.tool_gate.enabled`, a tool that calls an MCP connector goes through the
+    tool gate, and the caller's identity and `action_type` reach Zero Trust through the facades.
+  - *Claude, OpenAI:* Zero Trust also decides each tool call, for the action `agent_tool:<name>`. A name without a role
+    policy is allowed, as before.
+  - *Claude, OpenAI:* a tool call passes the checks listed under `security.shield.ingress` and under `egress`; before,
+    each adapter ran one of the two. This includes `K9OpenAIAgent`.
+  - *Claude:* governance sees a tool under the name you registered (`lookup`, not `mcp__k9x_adapter_tools__lookup`).
+    **Update a `ToolAuthorizationCheck` list that holds the long names.** What a tool or a check raises, `RequiresHIL`
+    included, ends the run and reaches the caller; before, Claude was told and carried on.
+  - `run_agent()` replaces the private `_execute_flow_governed()`. Overriding `execute_flow()` and calling `super()`
+    works as before.
 - **With the Claude Agent SDK adapter, no tool runs without K9-AIF's approval.** A `PreToolUse` hook asks K9-AIF before
   every tool call, the main agent's and a subagent's: an unregistered tool is denied, a registered one runs only when
   governance approves it, and a check that fails is a denial. **Applications on this adapter should upgrade:** through

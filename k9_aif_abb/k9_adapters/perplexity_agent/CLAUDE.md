@@ -9,7 +9,7 @@ server. Before a release, run `python k9_aif_abb/tests/test_perplexity_agent_ada
 
 ## What it is
 
-Same three-part shape as the other agent adapters: facade (`K9PerplexityAgentAdapter`), orchestrator adapter, payload
+Same three-part shape as the other agent adapters, on `BaseAgentAdapter`: facade (`K9PerplexityAgentAdapter`), orchestrator adapter, payload
 mapper. The difference: the Agent API runs the model but not the application's functions, so **K9-AIF runs the tool
 loop**. Both actions and model choice are governed.
 
@@ -67,7 +67,7 @@ inference:
 
 ## Invariants (each has a test in `tests/test_perplexity_agent_adapter.py`)
 
-1. **A refused call never runs.** Zero Trust (`perplexity_tool:<name>`) and governance decide before the handler.
+1. **A refused call never runs.** `approve_tool_call()` (Zero Trust for `agent_tool:<name>`, then governance) decides before the handler.
    Arguments go through both gates, because applications list `ToolArgumentCheck` under either. The key must be
    `tool_arguments`: it is the one the check reads.
 2. **A withheld result never reaches the model**; it gets a notice.

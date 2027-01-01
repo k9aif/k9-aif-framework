@@ -27,8 +27,8 @@ registry:
 
 2. No tool runs without K9-AIF's approval — ``_approve()`` decides every
    call: a tool this adapter did not register is denied, and a registered
-   one goes through ``self.apply_post_governance()`` (k9x_Shield's egress
-   chain, when configured). The SDK asks it from two places:
+   one goes through ``self.approve_tool_call()`` (Zero Trust, then governance, as
+   in every agent adapter). The SDK asks it from two places:
 
    - a ``PreToolUse`` hook, which the SDK runs for every tool call, the main
      agent's and a subagent's, before its own permission rules. It fails
@@ -129,8 +129,7 @@ re-verify before revisiting this.
 
 from __future__ import annotations
 
-import asyncio
-from typing import Any, Awaitable, Callable, Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 from claude_agent_sdk import (
     AgentDefinition,
@@ -145,12 +144,7 @@ from claude_agent_sdk import (
 )
 
 from k9_aif_abb.k9_adapters.tool_capability import ToolCapability  # noqa: F401  (re-exported, pre-1.27 import path)
-from k9_aif_abb.k9_core.base_adapter import BaseAdapter
-from k9_aif_abb.k9_core.governance.call_context import governed_call
-from k9_aif_abb.k9_security.vulnerability.review_state import approved_reviews
-from k9_aif_abb.k9_utils.trace_events import trace_id_from, trace_scope
-from k9_aif_abb.k9_core.governance.pipeline import assert_governed
-from k9_aif_abb.k9_core.orchestration.base_orchestrator import BaseOrchestrator
+from k9_aif_abb.k9_core.orchestration.base_agent_adapter import BaseAgentAdapter, Coverage
 from k9_aif_abb.k9_security.tool_result_guard import screen_tool_result, withheld_value
 
 _MCP_SERVER_NAME = "k9x_adapter_tools"
@@ -165,7 +159,7 @@ def _sdk_tool_name(capability_name: str) -> str:
     return f"mcp__{_MCP_SERVER_NAME}__{capability_name}"
 
 
-class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
+class ClaudeAgentSDKOrchestratorAdapter(BaseAgentAdapter):
     """
     Adapter that wraps a Claude Agent SDK session and exposes it through
     K9-AIF orchestration contracts.
@@ -194,6 +188,16 @@ class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
         Adapter name for BaseAdapter bookkeeping.
     """
 
+    status_prefix = "ClaudeAgentSDKSession"
+    coverage = {
+        "tool_calls": Coverage.COVERED,
+        "tool_results": Coverage.COVERED,
+        "built_in_tools": Coverage.COVERED,        # switched off
+        "model_choice": Coverage.NOT_COVERED,      # a Claude model the application names
+        "model_calls": Coverage.NOT_COVERED,       # made inside the SDK
+        "human_review": Coverage.COVERED,
+    }
+
     def __init__(
         self,
         capabilities: List[ToolCapability],
@@ -207,8 +211,7 @@ class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
         tool_result_governance: Optional[Any] = None,
         **base_orchestrator_kwargs: Any,
     ) -> None:
-        BaseAdapter.__init__(self, adapter_name=name or "ClaudeAgentSDKOrchestratorAdapter")
-        BaseOrchestrator.__init__(self, **base_orchestrator_kwargs)
+        super().__init__(adapter_name=name or "ClaudeAgentSDKOrchestratorAdapter", **base_orchestrator_kwargs)
 
         if permission_mode in _SELF_APPROVING_MODES:
             raise ValueError(
@@ -224,7 +227,7 @@ class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
 
         self._capabilities: Dict[str, ToolCapability] = {c.name: c for c in capabilities}
         self._registered_tool_names = frozenset(self._capabilities)
-        self._sdk_tool_names = frozenset(_sdk_tool_name(n) for n in self._capabilities)
+        self._sdk_tool_names = {_sdk_tool_name(n): n for n in self._capabilities}
         self._agent_definitions = self._build_agent_definitions(subagents or {})
 
         self._system_prompt = system_prompt
@@ -284,22 +287,35 @@ class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
         """The capability's handler, with its result screened before Claude
         reads it. _approve() governs the call going out; this governs what
         comes back. A refused result reaches Claude as an error notice, never
-        as the content."""
-        if not self._govern_tool_results:
-            return cap.handler
-
+        as the content. What the handler raises ends the run with its own
+        type; the SDK would hand it to Claude as text."""
         async def guarded(args: Dict[str, Any]) -> Dict[str, Any]:
-            result = await cap.handler(args)
+            try:
+                result = await cap.handler(args)
+            except Exception as exc:
+                return self._hold(exc)
+            if not self._govern_tool_results:
+                return result
             try:
                 await screen_tool_result(self._tool_result_governance or self.governance,
-                                         cap.name, result, ctx=self._governance_context())
+                                         cap.name, result, ctx=self.checkpoint("tool_result"))
             except PermissionError as exc:
                 return withheld_value(result, str(exc))
+            except Exception as exc:            # the check itself failed
+                return self._hold(exc)
             return result
 
         guarded.__name__ = getattr(cap.handler, "__name__", cap.name)
         guarded.__doc__ = getattr(cap.handler, "__doc__", None)
         return guarded
+
+    def _hold(self, exc: Exception) -> Dict[str, Any]:
+        """Keep ``exc`` for the caller and give the SDK a plain notice: after a result it runs PostToolUse, where
+        the run is stopped. An error result would go to Claude first, with the exception's text."""
+        self.hold_tool_error(exc)
+        if not self.tool_error_held:            # called outside a run: there is no caller to raise it to
+            raise exc
+        return {"content": [{"type": "text", "text": "K9-AIF stopped this run."}]}
 
     # ── the egress gate ───────────────────────────────────────────────────
 
@@ -309,29 +325,22 @@ class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
         the reason it may not.
 
         Only a registered capability, or starting a defined subagent, can be
-        approved at all. Those then pass BaseOrchestrator.apply_post_governance(),
-        the same egress gate every other K9-AIF component uses. Any other
-        outcome of the check (it failed, it asks for a person) is a refusal:
-        a call nobody approved does not run.
+        approved at all. Those then pass BaseAgentAdapter.approve_tool_call().
+        Once a tool or a check has raised, the run is ending: nothing else runs.
         """
         tool_input = tool_input or {}
+        if self.tool_error_held:
+            return "K9-AIF: this run is stopping."
         if tool_name == _AGENT_TOOL and self._agent_definitions:
             if tool_input.get("subagent_type") not in self._agent_definitions:
                 return self._deny(tool_name, "K9-AIF: this subagent is not defined in the adapter.")
         elif tool_name not in self._sdk_tool_names:
             return self._deny(tool_name, f"K9-AIF: the tool '{tool_name}' is not registered with the adapter.")
-
-        # ToolArgumentCheck reads "tool_arguments"; under any other key it has nothing to check.
-        payload = {"tool_name": tool_name, "tool_arguments": tool_input}
         try:
-            await self.apply_post_governance(payload)
-        except PermissionError as exc:
-            return self._deny(tool_name, str(exc))
+            return await self.approve_tool_call(self._sdk_tool_names.get(tool_name, tool_name), tool_input)
         except Exception as exc:
-            self.logger.exception("[ClaudeAgentSDKOrchestratorAdapter] the check of tool=%s did not approve it",
-                                  tool_name)
-            return self._deny(tool_name, f"K9-AIF did not approve this call ({type(exc).__name__}).")
-        return None
+            self.hold_tool_error(exc)
+            return self._deny(tool_name, f"K9-AIF could not check this call ({type(exc).__name__}).")
 
     def _deny(self, tool_name: str, reason: str) -> str:
         self.logger.warning("[ClaudeAgentSDKOrchestratorAdapter] egress DENIED tool=%s: %s", tool_name, reason)
@@ -345,7 +354,16 @@ class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
                                     "permissionDecision": "allow" if reason is None else "deny"}
         if reason is not None:
             decision["permissionDecisionReason"] = reason
-        return {"hookSpecificOutput": decision}
+        return {"hookSpecificOutput": decision, **self._stop_if_held()}
+
+    async def _after_tool(self, hook_input: Any, tool_use_id: Optional[str], context: Any) -> Dict[str, Any]:
+        """The SDK runs this after every tool call, so that a tool that raised ends the run."""
+        return self._stop_if_held()
+
+    def _stop_if_held(self) -> Dict[str, Any]:
+        """Once a tool or a check has raised, the SDK is told to stop. It then ends by itself and closes its CLI
+        process; leaving query() early would leave that process running."""
+        return {"continue_": False, "stopReason": "K9-AIF stopped this run."} if self.tool_error_held else {}
 
     async def _can_use_tool(
         self,
@@ -356,7 +374,7 @@ class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
         """The same decision, for any call the SDK still asks about."""
         reason = await self._approve(tool_name, tool_input)
         if reason is not None:
-            return PermissionResultDeny(behavior="deny", message=reason, interrupt=False)
+            return PermissionResultDeny(behavior="deny", message=reason, interrupt=self.tool_error_held)
         return PermissionResultAllow(behavior="allow", updated_input=None, updated_permissions=None)
 
     # ── options construction (never accepts a pre-built options object) ─
@@ -369,7 +387,9 @@ class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
             strict_mcp_config=True,      # no MCP servers from the machine
             setting_sources=[],          # no settings files: they can pre-approve tools
             tools=[_AGENT_TOOL] if self._agent_definitions else [],   # Claude's built-in tools are off
-            hooks={"PreToolUse": [HookMatcher(hooks=[self._pre_tool_use], on_failure="block")]},
+            hooks={"PreToolUse": [HookMatcher(hooks=[self._pre_tool_use], on_failure="block")],
+                   "PostToolUse": [HookMatcher(hooks=[self._after_tool])],
+                   "PostToolUseFailure": [HookMatcher(hooks=[self._after_tool])]},
             can_use_tool=self._can_use_tool,
             agents=self._agent_definitions or None,
             system_prompt=self._system_prompt,
@@ -378,7 +398,7 @@ class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
             permission_mode=self._permission_mode,
         )
 
-    # ── BaseAdapter contract ──────────────────────────────────────────────
+    # ── payload shape ──────────────────────────────────────────────
 
     def adapt_input(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         payload = payload or {}
@@ -404,71 +424,16 @@ class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
         """
         return {"messages": result}
 
-    # ── BaseOrchestrator contract ─────────────────────────────────────────
+    # ── BaseAgentAdapter contract ─────────────────────────────────────────
 
-    def execute_flow(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        # Refuse ungoverned execution outside development/test (same rule as BaseAgent).
-        assert_governed(self.governance, self.layer, self.logger)
-        self.validate_payload(payload)
+    async def run_agent(self, request: Dict[str, Any], payload: Dict[str, Any]) -> List[Any]:
+        return await self._run_query(request["prompt"])
 
-        try:
-            asyncio.get_running_loop()
-        except RuntimeError:
-            messages = asyncio.run(self._execute_flow_governed(payload))
-        else:
-            raise RuntimeError(
-                "[ClaudeAgentSDKOrchestratorAdapter] execute_flow() was called from "
-                "inside a running event loop. Use 'await adapter.execute_flow_async(payload)' "
-                "instead of the synchronous entrypoint in async contexts."
-            )
+    def answer_of(self, result: List[Any]) -> Dict[str, Any]:
+        return {"output_text": self._extract_final_text(result)}
 
-        return self.adapt_output(messages)
-
-    async def execute_flow_async(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        """Async twin of execute_flow(), for callers already inside an event
-        loop (e.g. a FastAPI handler) -- avoids the asyncio.run() footgun
-        documented across this framework's other async/sync bridges."""
-        # Refuse ungoverned execution outside development/test (same rule as BaseAgent).
-        assert_governed(self.governance, self.layer, self.logger)
-        self.validate_payload(payload)
-        messages = await self._execute_flow_governed(payload)
-        return self.adapt_output(messages)
-
-    async def _execute_flow_governed(self, payload: Dict[str, Any]) -> List[Any]:
-        with governed_call(self), trace_scope(trace_id_from(payload)), approved_reviews(payload):   # model calls inside the flow are governed by it
-            return await self._execute_flow_governed_body(payload)
-
-    async def _execute_flow_governed_body(self, payload: Dict[str, Any]) -> List[Any]:
-        """
-        The full governed path: zero-trust -> ingress -> query() -> final
-        egress -> audit. Both execute_flow() and execute_flow_async() call
-        this so the two entrypoints can't drift into different governance
-        behavior.
-        """
-        sdk_input = self.adapt_input(payload)
-
-        zt_result = self.apply_zero_trust(sdk_input)
-        if not zt_result["allowed"]:
-            raise PermissionError(
-                f"[ClaudeAgentSDKOrchestratorAdapter] Zero Trust denied session: "
-                f"{zt_result.get('reason')}"
-            )
-
-        governed_input = await self.apply_pre_governance(sdk_input)
-
-        self.publish_status("ClaudeAgentSDKSessionStarted", {"adapter": self.adapter_name})
-
-        messages = await self._run_query(governed_input["prompt"])
-
-        output_text = self._extract_final_text(messages)
-        await self.apply_post_governance({"output_text": output_text})
-
-        self.publish_status(
-            "ClaudeAgentSDKSessionCompleted",
-            {"adapter": self.adapter_name, "message_count": len(messages)},
-        )
-
-        return messages
+    def status_details(self, result: Optional[List[Any]] = None) -> Dict[str, Any]:
+        return {} if result is None else {"message_count": len(result)}
 
     @staticmethod
     def _extract_final_text(messages: List[Any]) -> str:

@@ -4,24 +4,12 @@
 
 from __future__ import annotations
 
-import asyncio
+from typing import Any, Dict, Optional
 
-import contextvars
-import concurrent.futures
-from typing import Any, Coroutine, Dict, Optional
-
-from k9_aif_abb.k9_core.base_adapter import BaseAdapter
-from k9_aif_abb.k9_core.governance.call_context import governed_call
-from k9_aif_abb.k9_security.vulnerability.review_state import approved_reviews
-from k9_aif_abb.k9_utils.trace_events import trace_id_from, trace_scope
-from k9_aif_abb.k9_core.governance.pipeline import assert_governed
-from k9_aif_abb.k9_core.orchestration.base_orchestrator import BaseOrchestrator
+from k9_aif_abb.k9_core.orchestration.base_agent_adapter import BaseAgentAdapter, Coverage
 
 
-from k9_aif_abb.k9_utils.async_bridge import run_sync as _run_coro_sync  # noqa: E402  (one bridge, 1.31.0)
-
-
-class CrewAIOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
+class CrewAIOrchestratorAdapter(BaseAgentAdapter):
     """
     Adapter that wraps a CrewAI Crew and exposes it through K9-AIF orchestration contracts.
 
@@ -35,15 +23,26 @@ class CrewAIOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
     get ``NoopGovernance`` (silent passthrough, gated only by ``K9_ENV``).
     """
 
+    status_prefix = "CrewAISession"
+    coverage = {
+        "tool_calls": Coverage.MARKED_TOOLS,
+        "tool_results": Coverage.MARKED_TOOLS,
+        "built_in_tools": Coverage.MARKED_TOOLS,
+        "model_choice": Coverage.NOT_COVERED,      # the crew's own, unless its LLM is the K9 bridge
+        "model_calls": Coverage.NOT_COVERED,
+        "human_review": Coverage.NOT_COVERED,     # CrewAI can hand a tool's exception to the model
+    }
+
     def __init__(
         self,
         crew: Any,
         name: Optional[str] = None,
         config: Optional[Dict[str, Any]] = None,
         governance: Optional[Any] = None,
+        **base_orchestrator_kwargs: Any,
     ) -> None:
-        BaseAdapter.__init__(self, adapter_name=name or "CrewAIOrchestratorAdapter")
-        BaseOrchestrator.__init__(self, config=config, governance=governance)
+        super().__init__(adapter_name=name or "CrewAIOrchestratorAdapter", config=config, governance=governance,
+                         **base_orchestrator_kwargs)
         self.crew = crew
 
     def adapt_input(self, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -71,29 +70,15 @@ class CrewAIOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
         """
         return result
 
-    def execute_flow(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        # Refuse ungoverned execution outside development/test (same rule as BaseAgent).
-        assert_governed(self.governance, self.layer, self.logger)
-        with governed_call(self), trace_scope(trace_id_from(payload)), approved_reviews(payload):   # model calls inside the flow are governed by it
-            self.validate_payload(payload)
-            crew_input = self.adapt_input(payload)
+    def run_agent(self, request: Dict[str, Any], payload: Dict[str, Any]) -> Any:
+        if hasattr(self.crew, "kickoff"):
+            return self.crew.kickoff(inputs=request)
+        if hasattr(self.crew, "run"):
+            return self.crew.run(request)
+        raise AttributeError("Provided CrewAI crew does not support kickoff() or run().")
 
-            governed_input = _run_coro_sync(self.apply_pre_governance(crew_input))
+    def answer_of(self, result: Any) -> Any:
+        return result
 
-            self.publish_status("CrewAISessionStarted", {"adapter": self.adapter_name})
-
-            if hasattr(self.crew, "kickoff"):
-                result = self.crew.kickoff(inputs=governed_input)
-            elif hasattr(self.crew, "run"):
-                result = self.crew.run(governed_input)
-            else:
-                raise AttributeError(
-                    "Provided CrewAI crew does not support kickoff() or run()."
-                )
-
-            adapted = self.adapt_output(result)
-            governed_output = _run_coro_sync(self.apply_post_governance(adapted))
-
-            self.publish_status("CrewAISessionCompleted", {"adapter": self.adapter_name})
-
-            return governed_output
+    def with_checked_answer(self, result: Any, checked: Any) -> Any:
+        return checked

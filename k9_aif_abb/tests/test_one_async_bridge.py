@@ -15,9 +15,7 @@ ABB = Path(__file__).resolve().parent.parent
 ALLOWED = {
     "k9_utils/async_bridge.py",
     # execute_flow() refuses inside a running loop and points to execute_flow_async().
-    "k9_adapters/openai_agents/openai_agents_orchestrator_adapter.py",
-    "k9_adapters/claude_agent_sdk/claude_agent_sdk_orchestrator_adapter.py",
-    "k9_adapters/perplexity_agent/perplexity_agent_orchestrator_adapter.py",
+    "k9_core/orchestration/base_agent_adapter.py",
 }
 CALL = re.compile(r"\basyncio\.run\(")
 

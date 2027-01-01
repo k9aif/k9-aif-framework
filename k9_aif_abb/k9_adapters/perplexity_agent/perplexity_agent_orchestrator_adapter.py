@@ -13,7 +13,7 @@ that wants one carries a ``function_call`` item, and the caller runs it and send
 1. Before the run: Zero Trust, then ingress governance on the request.
 2. Model choice: the K9 Model Router, once per run, among catalog models marked ``perplexity``.
    No eligible model raises ``NoEligibleModelError`` and nothing is sent.
-3. Every tool call: Zero Trust (action ``perplexity_tool:<name>``), then governance on its
+3. Every tool call: Zero Trust (action ``agent_tool:<name>``), then governance on its
    arguments, BEFORE the handler runs. A refused call never runs; the model is told so.
 4. Every tool result: ingress governance before the model reads it. A refused result is replaced
    by a notice.
@@ -31,7 +31,6 @@ and the model provider behind it. Data that must stay on premises must not use t
 
 from __future__ import annotations
 
-import asyncio
 import json
 import os
 import re
@@ -39,17 +38,11 @@ import time
 from typing import Any, Dict, List, Optional
 
 from k9_aif_abb.k9_adapters.tool_capability import ToolCapability
-from k9_aif_abb.k9_core.base_adapter import BaseAdapter
-from k9_aif_abb.k9_core.governance.call_context import governed_call
-from k9_aif_abb.k9_core.governance.pipeline import assert_governed
-from k9_aif_abb.k9_core.orchestration.base_orchestrator import BaseOrchestrator
-from k9_aif_abb.k9_core.tools.base_tool_dispatcher import BaseToolDispatcher, gate_enabled
-from k9_aif_abb.k9_core.tools.tool_gate_context import GateSession, gate_session
+from k9_aif_abb.k9_core.orchestration.base_agent_adapter import BaseAgentAdapter, Coverage
 from k9_aif_abb.k9_inference.models.inference_request import InferenceRequest
-from k9_aif_abb.k9_security.tool_result_guard import screen_tool_call, screen_tool_result, withheld_value
-from k9_aif_abb.k9_security.vulnerability.review_state import approved_reviews
+from k9_aif_abb.k9_security.tool_result_guard import screen_tool_result, withheld_value
 from k9_aif_abb.k9_utils.llm_invoke import call_cost, llm_route
-from k9_aif_abb.k9_utils.trace_events import emit_trace_event, stopped, trace_id_from, trace_scope
+from k9_aif_abb.k9_utils.trace_events import emit_trace_event, stopped
 
 from .perplexity_search import open_client
 
@@ -66,8 +59,6 @@ _EXPECTED_ITEMS = frozenset({"message", "function_call", "reasoning"})
 
 _TOOL_NAME = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
 _JSON_TYPES = {str: "string", int: "integer", float: "number", bool: "boolean"}
-_IDENTITY_KEYS = ("principal_id", "roles", "tenant_id", "trust_zone", "request_id", "session_id",
-                  "data_sensitivity", "_k9_identity")
 
 
 def _json_schema(schema: Any) -> Dict[str, Any]:
@@ -78,7 +69,7 @@ def _json_schema(schema: Any) -> Dict[str, Any]:
     return {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}
 
 
-class PerplexityAgentOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
+class PerplexityAgentOrchestratorAdapter(BaseAgentAdapter):
     """
     Parameters
     ----------
@@ -102,6 +93,16 @@ class PerplexityAgentOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
         Per model call.
     """
 
+    status_prefix = "PerplexityAgentRun"
+    coverage = {
+        "tool_calls": Coverage.COVERED,
+        "tool_results": Coverage.COVERED,
+        "built_in_tools": Coverage.COVERED,        # refused
+        "model_choice": Coverage.COVERED,
+        "model_calls": Coverage.COVERED,
+        "human_review": Coverage.COVERED,
+    }
+
     def __init__(
         self,
         capabilities: List[ToolCapability],
@@ -117,8 +118,7 @@ class PerplexityAgentOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
         name: Optional[str] = None,
         **base_orchestrator_kwargs: Any,
     ) -> None:
-        BaseAdapter.__init__(self, adapter_name=name or "PerplexityAgentOrchestratorAdapter")
-        BaseOrchestrator.__init__(self, **base_orchestrator_kwargs)
+        super().__init__(adapter_name=name or "PerplexityAgentOrchestratorAdapter", **base_orchestrator_kwargs)
         if max_turns < 1:
             raise ValueError("[PerplexityAgentOrchestratorAdapter] max_turns must be at least 1")
         if on_model_mismatch not in ("audit", "block"):
@@ -164,53 +164,19 @@ class PerplexityAgentOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
         return [{"type": "function", "name": c.name, "description": c.description,
                  "parameters": _json_schema(c.input_schema)} for c in self._capabilities.values()]
 
-    # ── BaseAdapter contract (thin; the mapper normalizes once, at the facade) ──
+    # ── BaseAgentAdapter contract ─────────────────────────────────────────
 
-    def adapt_input(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        return payload or {}
+    async def run_agent(self, request: Dict[str, Any], payload: Dict[str, Any]) -> Dict[str, Any]:
+        prompt = request.get("prompt") or ""
+        if not prompt:
+            raise ValueError("[PerplexityAgentOrchestratorAdapter] the payload has no prompt")
+        return await self._run(prompt, self._route(request))
 
-    def adapt_output(self, result: Any) -> Any:
-        return result
+    def answer_of(self, result: Dict[str, Any]) -> Dict[str, Any]:
+        return {"output": result["output_text"]}
 
-    # ── BaseOrchestrator contract ─────────────────────────────────────────
-
-    def execute_flow(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        assert_governed(self.governance, self.layer, self.logger)
-        self.validate_payload(payload)
-        try:
-            asyncio.get_running_loop()
-        except RuntimeError:
-            return asyncio.run(self._execute_flow_governed(payload))
-        raise RuntimeError("[PerplexityAgentOrchestratorAdapter] execute_flow() was called inside a running event "
-                           "loop. Use 'await adapter.execute_flow_async(payload)' there.")
-
-    async def execute_flow_async(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        assert_governed(self.governance, self.layer, self.logger)
-        self.validate_payload(payload)
-        return await self._execute_flow_governed(payload)
-
-    async def _execute_flow_governed(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        with governed_call(self), trace_scope(trace_id_from(payload)), approved_reviews(payload):
-            sdk_input = self.adapt_input(payload)
-
-            zt = self.apply_zero_trust(sdk_input)
-            if not zt["allowed"]:
-                raise PermissionError(f"[PerplexityAgentOrchestratorAdapter] Zero Trust denied run: {zt.get('reason')}")
-
-            governed = await self.apply_pre_governance(sdk_input, self._ctx("ingress"))
-            prompt = (governed or sdk_input).get("prompt") or ""
-            if not prompt:
-                raise ValueError("[PerplexityAgentOrchestratorAdapter] the payload has no prompt")
-
-            route = self._route(sdk_input)
-            self.publish_status("PerplexityAgentRunStarted", {"adapter": self.adapter_name, "model": route["model"]})
-            result = await self._run_gated(prompt, route, sdk_input)
-            self.publish_status("PerplexityAgentRunCompleted", {
-                "adapter": self.adapter_name, "model": route["model"], "model_calls": result["model_calls"]})
-            return self.adapt_output(result)
-
-    def _ctx(self, checkpoint: str) -> Dict[str, Any]:
-        return {**self._governance_context(), "checkpoint": checkpoint}
+    def status_details(self, result: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        return {} if result is None else {"model": result["model"], "model_calls": result["model_calls"]}
 
     # ── the model: the K9 Model Router's choice ───────────────────────────
 
@@ -245,21 +211,7 @@ class PerplexityAgentOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
 
     # ── the loop ──────────────────────────────────────────────────────────
 
-    async def _run_gated(self, prompt: str, route: Dict[str, Any], sdk_input: Dict[str, Any]) -> Dict[str, Any]:
-        """With ``security.tool_gate.enabled``, a handler that calls an MCP tool through a
-        ``BaseConnector`` is proposed to the dispatcher, and a review raised there is not lost."""
-        if not gate_enabled(self.config):
-            return await self._run(prompt, route, sdk_input)
-        session = GateSession(BaseToolDispatcher.from_config(self.config, governance=self.governance),
-                              agent_id=self.adapter_name)
-        with gate_session(session):
-            result = await self._run(prompt, route, sdk_input)
-        if session.pending:
-            raise session.pending[0]
-        return result
-
-    async def _run(self, prompt: str, route: Dict[str, Any], sdk_input: Dict[str, Any]) -> Dict[str, Any]:
-        identity = {k: sdk_input[k] for k in _IDENTITY_KEYS if k in sdk_input}
+    async def _run(self, prompt: str, route: Dict[str, Any]) -> Dict[str, Any]:
         items: List[Dict[str, Any]] = [{"type": "message", "role": "user", "content": prompt}]
         tool_calls: List[Dict[str, Any]] = []
         served: List[str] = []
@@ -274,7 +226,6 @@ class PerplexityAgentOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
                 if not calls:
                     if not text:
                         raise RuntimeError("[PerplexityAgentOrchestratorAdapter] the model returned no answer")
-                    await self.apply_post_governance({"output": text}, self._ctx("egress"))
                     return {"output_text": text, "model": route["model"], "model_alias": route["alias"],
                             "models_served": list(dict.fromkeys(served)), "model_calls": turn,
                             "tool_calls": tool_calls}
@@ -282,11 +233,11 @@ class PerplexityAgentOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
                 if turn == self.max_turns:
                     break                       # no model call is left to read a result: don't run the tools
                 if text:
-                    await self.apply_post_governance({"output": text}, self._ctx("reply"))
+                    await self.apply_post_governance({"output": text}, self.checkpoint("reply"))
                     items.append({"type": "message", "role": "assistant", "content": text})
                 outputs = []
                 for call in calls:
-                    output, outcome = await self._run_tool(call, identity)
+                    output, outcome = await self._run_tool(call)
                     tool_calls.append({"tool": call.name, "outcome": outcome})
                     replay = {"type": "function_call", "call_id": call.call_id, "name": call.name,
                               "arguments": call.arguments}
@@ -352,7 +303,7 @@ class PerplexityAgentOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
 
     # ── one tool call ─────────────────────────────────────────────────────
 
-    async def _run_tool(self, call: Any, identity: Dict[str, Any]) -> tuple[str, str]:
+    async def _run_tool(self, call: Any) -> tuple[str, str]:
         """``(text for the model, outcome)``. A refusal is told to the model, which can answer
         without the tool. What the handler itself raises (``RequiresHIL`` included) ends the run."""
         cap = self._capabilities.get(call.name)
@@ -367,23 +318,15 @@ class PerplexityAgentOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
         if not isinstance(args, dict):
             return "Tool call not run: the arguments are not a JSON object.", "invalid"
 
-        zt = self.apply_zero_trust({**identity, "action_type": f"perplexity_tool:{cap.name}",
-                                    "tool_name": cap.name, "tool_arguments": args})
-        if not zt["allowed"]:
-            return f"Tool call refused by Zero Trust: {zt.get('reason')}", "refused"
-        try:
-            # Applications list ToolArgumentCheck under ingress or under egress: both are run.
-            await screen_tool_call(self.governance, cap.name, args, ctx=self._ctx("tool_call"))
-            await self.apply_post_governance({"tool_name": cap.name, "tool_arguments": args}, self._ctx("tool_call"))
-        except PermissionError as exc:
-            self.logger.warning("[PerplexityAgentOrchestratorAdapter] tool call REFUSED tool=%s: %s", cap.name, exc)
-            return f"Tool call refused by governance: {exc}", "refused"
+        refused = await self.approve_tool_call(cap.name, args)
+        if refused:
+            return refused, "refused"
 
         result = await cap.handler(args)
         outcome = "completed"
         if self.govern_tool_results:
             try:
-                await screen_tool_result(self.governance, cap.name, result, ctx=self._ctx("tool_result"))
+                await screen_tool_result(self.governance, cap.name, result, ctx=self.checkpoint("tool_result"))
             except PermissionError as exc:
                 result, outcome = withheld_value(result, str(exc)), "withheld"
         return (result if isinstance(result, str) else json.dumps(result, default=str, ensure_ascii=False)), outcome

@@ -16,6 +16,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
+from k9_aif_abb.k9_core.orchestration.base_agent_adapter import MappedPayload
+
 
 class ClaudeAgentSDKPayloadMapper:
     """Translate K9-AIF payloads into normalized Claude Agent SDK inputs,
@@ -41,13 +43,13 @@ class ClaudeAgentSDKPayloadMapper:
             or ""
         )
 
-        return {
+        return MappedPayload({
             "prompt": prompt,
             "intent": payload.get("intent"),
             "context": payload.get("context", {}),
             "metadata": payload.get("metadata", {}),
             "raw_payload": payload,
-        }
+        }, caller=payload)
 
     def from_sdk_output(self, messages: List[Any]) -> Dict[str, Any]:
         """

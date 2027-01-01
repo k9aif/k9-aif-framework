@@ -1773,7 +1773,7 @@ This is a different shape from Skill 11 (internal infra concerns: cache, secret 
 
 ### Step 1: Find the framework's natural unit of encapsulation
 
-Ask what the external thing's own internal delegation/session concept is — a crew of agents, a single autonomous session, a single tool call — before deciding which K9-AIF layer it should extend alongside `BaseAdapter`. Wrapping at the wrong layer (e.g., treating a single-session SDK as if it were a crew) forces an awkward contract on both sides. This is the same rule of thumb documented independently in the Pet Store Agentic reference implementation (`k9-aif-examples/Work-In-Progress/K9-AIF-and-Claude-Agent-SDK/Architecture_Guide.md`, Principle 1) — two unrelated projects converging on the same answer is a good sign the rule is real, not local preference.
+Ask what the external thing's own internal delegation/session concept is — a crew of agents, a single autonomous session, a single tool call — before choosing the layer. An agent framework with its own loop, crew or session takes the place of an Orchestrator: extend `BaseAgentAdapter`. Wrapping at the wrong layer (e.g., treating a single-session SDK as if it were a crew) forces an awkward contract on both sides. This is the same rule of thumb documented independently in the Pet Store Agentic reference implementation (`k9-aif-examples/Work-In-Progress/K9-AIF-and-Claude-Agent-SDK/Architecture_Guide.md`, Principle 1) — two unrelated projects converging on the same answer is a good sign the rule is real, not local preference.
 
 ### Step 2: Build the three-piece shape
 
@@ -1781,15 +1781,46 @@ Both precedents use the same three classes:
 
 ```
 K9<Framework>Adapter            ← facade: accept a K9-AIF payload, return a K9-AIF result
-<Framework>OrchestratorAdapter  ← extends BaseAdapter + BaseOrchestrator (or BaseAgent,
-                                   per Step 1); owns the actual wrapped session/crew/loop
+<Framework>OrchestratorAdapter  ← extends BaseAgentAdapter; runs the actual session/crew/loop
 <Framework>PayloadMapper        ← to_<framework>_input() / from_<framework>_output(),
                                    called exactly once, at the facade layer only
 ```
 
 The facade never accepts a pre-built framework-native options object — it constructs one itself from its own capability registry, every call. Accepting a caller-supplied one (the way `CrewAIOrchestratorAdapter` accepts a pre-built `crew`, deliberately, since a `Crew`'s internal task graph isn't a security boundary the way an SDK's tool grants are) means trusting whatever was already wired into it — which defeats the reason to wrap the framework at all when the wrapped thing's own delegation or tool-grant mechanism *is* the boundary you're trying to close. Match the stricter precedent (`claude_agent_sdk`), not the looser one, unless you have the same reason `crewai` had for the looser choice.
 
-Route every governed action through the adapter's inherited `apply_pre_governance()` / `apply_post_governance()` — never a bespoke check local to the new adapter. If the wrapped framework has its own fan-out/delegation concept (subagents, internal task chaining), disable it at the wrapping boundary or prove every path through it is independently routed through the same governance calls — an untracked second delegation path is not a smaller version of the problem, it's the whole problem, because K9-AIF's provenance graph will silently under-report rather than error.
+`BaseAgentAdapter` owns the governed flow; you write what is specific to the framework:
+
+```python
+from k9_aif_abb.k9_core.orchestration.base_agent_adapter import BaseAgentAdapter, Coverage
+
+class MyOrchestratorAdapter(BaseAgentAdapter):
+    status_prefix = "MyRun"
+    coverage = {                                  # required; state only what your tests prove
+        "tool_calls": Coverage.COVERED,           # or MARKED_TOOLS, NOT_COVERED
+        "tool_results": Coverage.COVERED,
+        "built_in_tools": Coverage.COVERED,
+        "model_choice": Coverage.NOT_COVERED,
+        "model_calls": Coverage.NOT_COVERED,
+        "human_review": Coverage.COVERED,
+    }
+
+    async def run_agent(self, request, payload):  # a plain def when the framework is sync
+        return await my_sdk.run(request["prompt"], before_tool=self._before_tool)
+
+    async def _before_tool(self, name, arguments):
+        return await self.approve_tool_call(name, arguments)    # None = run it; text = the reason it may not
+
+    def answer_of(self, result):
+        return {"output": result.text}
+```
+
+- Ask `approve_tool_call()` from the point the SDK runs before **every** tool call, and make that point fail closed. Check the SDK's source for calls it approves by itself (built-in tools, settings files, permission modes) and switch those off.
+- Screen what a tool returns with `screen_tool_result()` before the model reads it.
+- If the SDK turns a tool's exception into text for the model, call `hold_tool_error(exc)` and stop the run: the base raises it with its own type, so a `RequiresHIL` reaches the Orchestrator's caller.
+- A mapper that reshapes the payload returns `MappedPayload(mapped, caller=payload)`, so Zero Trust still sees who asked.
+- Prove it: subclass `AgentAdapterContract` (`k9_aif_abb/tests/agent_adapter_contract.py`) with the real SDK over a scripted model. Examples for all five shipped adapters: `tests/test_agent_adapter_contract.py`.
+
+If the wrapped framework has its own fan-out/delegation concept (subagents, internal task chaining), disable it at the wrapping boundary or prove every path through it is independently routed through the same governance calls — an untracked second delegation path is not a smaller version of the problem, it's the whole problem, because K9-AIF's provenance graph will silently under-report rather than error.
 
 ### Step 3: Vendor/security-tool adapters — a target shape, not shipped code
 

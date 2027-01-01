@@ -20,7 +20,7 @@ OpenAI's names: orchestrating via code (the squad), Decentralized (handoffs), Ma
 | Who picks the next agent | The squad's `flow:` (the architecture) | The model, from `transfer_to_<agent>` tools |
 | Same input, same path | Yes | Not guaranteed |
 | Synthesis | The squad's `synthesis:` (`K9ContextSynthesizerAgent`) | None |
-| Zero Trust | On the orchestrator that runs the squad | Also per agent turn (`openai_agent:<name>`) |
+| Zero Trust | On the orchestrator that runs the squad | Also per agent turn (`openai_agent:<name>`) and per tool call (`agent_tool:<name>`) |
 | Tools, model | Same `build_function_tool` guardrails, same `K9ModelProvider` | Same |
 
 **Manager (`agent_tools:`, 1.33.0)**, also in `OpenAIAgentsOrchestratorAdapter`: the manager's model calls
@@ -57,7 +57,7 @@ SDK makes the call through `OpenAIChatCompletionsModel`, so only OpenAI-compatib
 |---|---|---|
 | Before the run | `apply_zero_trust`, then `apply_pre_governance` | `test_injected_request_never_reaches_the_model` |
 | Each agent's turn | `RunHooks.on_agent_start` -> Zero Trust, action `openai_agent:<name>` | `test_zero_trust_is_applied_to_each_agent` |
-| Each tool call | tool input guardrail -> `screen_tool_call`; refusal = `reject_content` | `test_refused_tool_call_does_not_run_the_tool` |
+| Each tool call | tool input guardrail -> `approve_tool_call()` (Zero Trust `agent_tool:<name>`, then governance at both stages); refusal = `reject_content` | `test_refused_tool_call_does_not_run_the_tool` |
 | Each tool result | tool output guardrail -> `screen_tool_result`; refusal = withheld notice | `test_poisoned_tool_result_is_withheld_from_the_model` |
 | Each model reply | `RunHooks.on_llm_end` -> `apply_post_governance`; a block ends the run | `test_blocked_model_reply_ends_the_run` |
 | Final output | `apply_post_governance` | `test_clean_run_checks_every_step` |
@@ -140,8 +140,8 @@ What the adapter does with each SDK feature. "Refused" is deliberate: the featur
 
 ## Shield notes for solutions using this adapter
 
-- `ToolArgumentCheck` reads tool arguments, not reply text: it belongs in **ingress** for tool calls
-  (tool calls go through `pre_process`). On egress it sees nothing to check in a plain reply.
+- `ToolArgumentCheck` reads tool arguments, not reply text. Listed under ingress or egress, it sees every tool call
+  (`approve_tool_call()` runs both stages).
 - `PIIBoundaryCheck` matches US ZIP codes and flags (doesn't block) by default. Leave
   `block_on_match` off for any solution whose input is a ZIP code.
 

@@ -5,6 +5,10 @@ skinparam dpi 200
 
 abstract class BaseOrchestrator <<ABB>>
 abstract class BaseAdapter <<ABB>>
+abstract class BaseAgentAdapter <<ABB>> {
+  {abstract} run_agent(request, payload)
+  approve_tool_call(name, arguments)
+}
 
 class K9PerplexityAgentAdapter {
   +execute(payload)
@@ -15,8 +19,7 @@ class PerplexityAgentPayloadMapper {
   +from_sdk_output(result)
 }
 class PerplexityAgentOrchestratorAdapter {
-  +execute_flow(payload)
-  +execute_flow_async(payload)
+  +run_agent(request, payload)
 }
 class ToolCapability {
   name
@@ -26,8 +29,9 @@ class ToolCapability {
 }
 class "perplexity_search_capability()" as Search <<function>>
 
-BaseOrchestrator <|-- PerplexityAgentOrchestratorAdapter
-BaseAdapter <|-- PerplexityAgentOrchestratorAdapter
+BaseOrchestrator <|-- BaseAgentAdapter
+BaseAdapter <|-- BaseAgentAdapter
+BaseAgentAdapter <|-- PerplexityAgentOrchestratorAdapter
 K9PerplexityAgentAdapter *-- PerplexityAgentOrchestratorAdapter
 K9PerplexityAgentAdapter *-- PerplexityAgentPayloadMapper
 PerplexityAgentOrchestratorAdapter o-- "0..*" ToolCapability

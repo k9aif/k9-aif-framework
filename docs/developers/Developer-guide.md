@@ -3947,7 +3947,18 @@ K9-AIF alone is enough to build a complete application; never add another agent 
 | OpenAI Agents SDK | `OpenAIAgentsOrchestratorAdapter`, `K9OpenAIAgent` | Agents from agent YAML; the K9 Model Router is the SDK's model provider; every tool call, tool result and model reply is checked; Zero Trust per agent turn (1.27.0) |
 | Perplexity Agent API | `PerplexityAgentOrchestratorAdapter` | K9-AIF runs the tool loop: Zero Trust and Shield before every tool call, every result and reply checked; the K9 Model Router picks among the models Perplexity serves; hosted tools refused. Unreleased, not yet run against the live API |
 
-Every adapter calls `assert_governed()` at the top of `execute_flow()` and runs governance pre and post at its boundary.
+**One contract: `BaseAgentAdapter`.** Every adapter above extends it (`k9_core/orchestration/base_agent_adapter.py`), and so does an adapter you write. It runs the same flow for every framework: governance configured, Zero Trust, request checked, the agent runs, answer checked. The agent cannot start outside that flow. Each tool call asks `approve_tool_call()`: Zero Trust for the action `agent_tool:<name>`, so one role policy covers every framework, then governance on the name and arguments.
+
+| | Claude | OpenAI | Perplexity | LangGraph | CrewAI |
+|---|---|---|---|---|---|
+| Request, final answer, Zero Trust on the run | Covered | Covered | Covered | Covered | Covered |
+| Tool calls and results | Covered | Covered | Covered | Marked tools only | Marked tools only |
+| Built-in tools | Covered: off | Covered: can't be given | Covered: refused | Marked tools only | Marked tools only |
+| Which model is used | The application names a Claude model | K9 Model Router | K9 Model Router | The graph's own, unless a node calls `llm_invoke()` | The crew's own, unless its LLM is the K9 bridge |
+| Each model call recorded | No | Yes | Yes | No | No |
+| A review raised in a tool (`RequiresHIL`) stops the run | Yes | Yes | Yes | Yes | Not assured |
+
+"Marked" means the tool carries `@govern_tool_call` / `@govern_tool_result`. In code: `<Adapter>.covers()`. An adapter must state this (`coverage`) and prove it with `AgentAdapterContract`. To write one, see `SKILLS.md` Skill 16. Tests: `tests/test_agent_adapter_contract.py`.
 
 **Several OpenAI agents: the squad decides, not the model (1.28.0).** `K9OpenAIAgent` makes each OpenAI agent a governed squad step (one small subclass per agent), run in the squad's `flow:` order with `synthesis:`. Use the adapter's handoffs only where letting the model pick the specialist is the point; `agent_tools:` (1.33.0) gives OpenAI's Manager pattern, a manager agent calling specialists as tools, each delegation carrying the same tool guardrails. **1.35.0:** the developer's own SDK guardrails (`input_guardrails:` / `output_guardrails:` in agent YAML) run beside K9's checks; a tripwire becomes `PermissionError` (block) or `RequiresHIL` (`on_trip: hil`). Coverage of every SDK feature: `k9_adapters/openai_agents/CLAUDE.md`. Tests: `tests/test_openai_agents_adapter.py`, `tests/test_openai_agent_squad.py`.
 

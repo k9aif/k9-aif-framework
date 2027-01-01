@@ -7,7 +7,7 @@ OpenAIAgentsOrchestratorAdapter: OpenAI agents under K9-AIF governance (1.27.0).
 Verified against openai-agents 0.24.0. Re-verify ``RunHooks``, tool guardrails, ``FunctionTool``
 and ``set_function_tool_failure_error_function`` after a version bump.
 
-WHERE IT SITS. The adapter is an orchestrator (``BaseOrchestrator`` + ``BaseAdapter``): the
+WHERE IT SITS. The adapter is an orchestrator (``BaseAgentAdapter``): the
 Router sends it an ``event_type`` like any other orchestrator, and the SDK's Runner and its
 agents take the place of Squad -> Agent on that path.
 
@@ -42,7 +42,8 @@ WHAT IS CHECKED, AND WHERE
    (``apply_pre_governance``) on the request.
 2. Every agent that takes a turn (``on_agent_start``): Zero Trust for the action
    ``openai_agent:<name>``, so a role policy can restrict which agents a principal may reach.
-3. Every tool call: Shield screens the tool name and arguments (``screen_tool_call``) before the
+3. Every tool call: ``approve_tool_call()`` (Zero Trust for the action ``agent_tool:<name>``, then
+   governance on the tool name and arguments) before the
    handler runs. A refusal becomes ``reject_content``: the model is told, the tool doesn't run.
 4. Every tool result: Shield screens it (``screen_tool_result``) before the model reads it. A
    refusal replaces the result with a notice.
@@ -72,7 +73,6 @@ review raised inside the run is raised again after it, even if the SDK swallowed
 
 from __future__ import annotations
 
-import asyncio
 import contextvars
 import json
 import re
@@ -94,15 +94,9 @@ from agents import (
 from agents.tool import set_function_tool_failure_error_function
 
 from k9_aif_abb.k9_adapters.tool_capability import ToolCapability
-from k9_aif_abb.k9_core.base_adapter import BaseAdapter
-from k9_aif_abb.k9_core.governance.call_context import governed_call
-from k9_aif_abb.k9_core.governance.pipeline import assert_governed
-from k9_aif_abb.k9_core.orchestration.base_orchestrator import BaseOrchestrator
-from k9_aif_abb.k9_core.tools.base_tool_dispatcher import BaseToolDispatcher, gate_enabled
-from k9_aif_abb.k9_core.tools.tool_gate_context import GateSession, gate_session
-from k9_aif_abb.k9_security.tool_result_guard import screen_tool_call, screen_tool_result
-from k9_aif_abb.k9_security.vulnerability.review_state import approved_reviews
-from k9_aif_abb.k9_utils.trace_events import emit_trace_event, trace_id_from, trace_scope
+from k9_aif_abb.k9_core.orchestration.base_agent_adapter import BaseAgentAdapter, Coverage
+from k9_aif_abb.k9_security.tool_result_guard import check_tool_call, screen_tool_result
+from k9_aif_abb.k9_utils.trace_events import emit_trace_event
 
 from .k9_model_provider import K9ModelProvider, run_closing_provider
 from .openai_guardrails import cleared_on_resume, is_tripwire, load_guardrails, map_tripwire, without
@@ -116,9 +110,6 @@ _TOOL_ERRORS: contextvars.ContextVar = contextvars.ContextVar("k9_openai_tool_er
 # K9 hooks are built per run (they carry the caller's identity); the specialist's nested run gets
 # _CurrentRunHooks, which forwards to these.
 _RUN_HOOKS: contextvars.ContextVar = contextvars.ContextVar("k9_openai_run_hooks", default=None)
-
-_IDENTITY_KEYS = ("principal_id", "roles", "tenant_id", "trust_zone", "request_id", "session_id",
-                  "data_sensitivity", "_k9_identity")
 
 
 def load_agent_specs(agents_dir: str | Path) -> Dict[str, Dict[str, Any]]:
@@ -169,9 +160,14 @@ def _json_schema(schema: Any) -> Dict[str, Any]:
     return {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}
 
 
+# An adapter's approve_tool_call(): the reason a call is refused, or None.
+Approve = Callable[[str, Dict[str, Any]], Awaitable[Optional[str]]]
+
+
 def build_function_tool(cap: ToolCapability, governance: Callable[[], Any],
                         governance_context: Callable[[], Dict[str, Any]],
-                        govern_results: Callable[[], bool], needs_approval: bool = False) -> FunctionTool:
+                        govern_results: Callable[[], bool], needs_approval: bool = False,
+                        approve: Optional[Approve] = None) -> FunctionTool:
     """A ``FunctionTool`` for one registered capability, with K9 guardrails on its call and its
     result. Shared by the orchestrator adapter and ``K9OpenAIAgent`` (1.28.0); the callables are
     read when the tool runs, so a governance object swapped after construction is the one used."""
@@ -185,7 +181,7 @@ def build_function_tool(cap: ToolCapability, governance: Callable[[], Any],
             raise
         return result if isinstance(result, str) else json.dumps(result, default=str)
 
-    call_check, result_check = _k9_tool_guardrails(cap.name, governance, governance_context, govern_results)
+    call_check, result_check = _k9_tool_guardrails(cap.name, governance, governance_context, govern_results, approve)
     tool = FunctionTool(
         name=cap.name,
         description=cap.description,
@@ -213,7 +209,8 @@ def _record_tool_error(exc: BaseException) -> None:
 
 
 def _k9_tool_guardrails(tool_name: str, governance: Callable[[], Any],
-                        governance_context: Callable[[], Dict[str, Any]], govern_results: Callable[[], bool]):
+                        governance_context: Callable[[], Dict[str, Any]], govern_results: Callable[[], bool],
+                        approve: Optional[Approve] = None):
     """The K9 input and output guardrails for one tool: Shield on the call's arguments before it
     runs, and on its result before the model reads it. Shared by function tools and agents used
     as tools."""
@@ -221,11 +218,17 @@ def _k9_tool_guardrails(tool_name: str, governance: Callable[[], Any],
     @tool_input_guardrail
     async def k9_tool_call_check(data):
         args = json.loads(data.context.tool_arguments or "{}")
-        try:
-            await screen_tool_call(governance(), tool_name, args, ctx={**governance_context(), "checkpoint": "tool_call"})
-        except PermissionError as exc:
-            return ToolGuardrailFunctionOutput.reject_content(
-                f"Tool call refused by governance: {exc}", output_info={"refused": True})
+        if approve is not None:
+            refused = await approve(tool_name, args)
+        else:
+            refused = None
+            try:
+                await check_tool_call(governance(), tool_name, args,
+                                      ctx={**governance_context(), "checkpoint": "tool_call"})
+            except PermissionError as exc:
+                refused = f"Tool call refused by governance: {exc}"
+        if refused:
+            return ToolGuardrailFunctionOutput.reject_content(refused, output_info={"refused": True})
         return ToolGuardrailFunctionOutput.allow()
 
     @tool_output_guardrail
@@ -325,7 +328,7 @@ class _CurrentRunHooks(RunHooks):
         await self._current().on_llm_end(context, agent, response)
 
 
-class OpenAIAgentsOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
+class OpenAIAgentsOrchestratorAdapter(BaseAgentAdapter):
     """
     Parameters
     ----------
@@ -352,6 +355,16 @@ class OpenAIAgentsOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
         K9 Model Router is the provider.
     """
 
+    status_prefix = "OpenAIAgentsRun"
+    coverage = {
+        "tool_calls": Coverage.COVERED,
+        "tool_results": Coverage.COVERED,
+        "built_in_tools": Coverage.COVERED,        # hosted tools can't be given
+        "model_choice": Coverage.COVERED,          # model_routing="k9", the default
+        "model_calls": Coverage.COVERED,
+        "human_review": Coverage.COVERED,
+    }
+
     def __init__(
         self,
         capabilities: List[ToolCapability],
@@ -368,8 +381,7 @@ class OpenAIAgentsOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
         name: Optional[str] = None,
         **base_orchestrator_kwargs: Any,
     ) -> None:
-        BaseAdapter.__init__(self, adapter_name=name or "OpenAIAgentsOrchestratorAdapter")
-        BaseOrchestrator.__init__(self, **base_orchestrator_kwargs)
+        super().__init__(adapter_name=name or "OpenAIAgentsOrchestratorAdapter", **base_orchestrator_kwargs)
         if model_routing not in ("k9", "direct"):
             raise ValueError(f"[OpenAIAgentsOrchestratorAdapter] model_routing must be 'k9' or 'direct', "
                              f"got {model_routing!r}")
@@ -522,7 +534,8 @@ class OpenAIAgentsOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
             failure_error_function=None,                     # errors raise, never become model text
         )
         call_check, result_check = _k9_tool_guardrails(
-            tool.name, lambda: self.governance, self._governance_context, lambda: self.govern_tool_results)
+            tool.name, lambda: self.governance, self._governance_context, lambda: self.govern_tool_results,
+            self.approve_tool_call)
         tool.tool_input_guardrails = [call_check]
         tool.tool_output_guardrails = [result_check]
         run_specialist = tool.on_invoke_tool
@@ -542,69 +555,35 @@ class OpenAIAgentsOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
 
     def _function_tool(self, cap: ToolCapability) -> FunctionTool:
         return build_function_tool(cap, lambda: self.governance, self._governance_context,
-                                   lambda: self.govern_tool_results)
+                                   lambda: self.govern_tool_results, approve=self.approve_tool_call)
 
-    # ── BaseAdapter contract (thin; the mapper normalizes once, at the facade) ──
+    # ── BaseAgentAdapter contract ─────────────────────────────────────────
 
-    def adapt_input(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        return payload or {}
-
-    def adapt_output(self, result: Any) -> Any:
-        return result
-
-    # ── BaseOrchestrator contract ─────────────────────────────────────────
-
-    def execute_flow(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        assert_governed(self.governance, self.layer, self.logger)
-        self.validate_payload(payload)
+    async def run_agent(self, request: Dict[str, Any], payload: Dict[str, Any]) -> Dict[str, Any]:
+        hooks = _K9RunHooks(self, self.caller_identity)
+        entry = self._agents[self._entry_name]
+        cleared = cleared_on_resume(payload, self.adapter_name)   # a person cleared a guardrail review
+        if cleared:
+            entry = without(entry, cleared)
+        token = _RUN_HOOKS.set(hooks)
         try:
-            asyncio.get_running_loop()
-        except RuntimeError:
-            return asyncio.run(self._execute_flow_governed(payload))
-        raise RuntimeError("[OpenAIAgentsOrchestratorAdapter] execute_flow() was called inside a running event "
-                           "loop. Use 'await adapter.execute_flow_async(payload)' there.")
+            run_result = await self._run(request.get("prompt") or "", hooks, entry)
+        finally:
+            _RUN_HOOKS.reset(token)
+        return {"run_result": run_result, "trace": hooks.trace}
 
-    async def execute_flow_async(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        assert_governed(self.governance, self.layer, self.logger)
-        self.validate_payload(payload)
-        return await self._execute_flow_governed(payload)
+    def answer_of(self, result: Dict[str, Any]) -> Dict[str, Any]:
+        final = result["run_result"].final_output
+        return {"output": final if isinstance(final, str) else repr(final)}
 
-    async def _execute_flow_governed(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        with governed_call(self), trace_scope(trace_id_from(payload)), approved_reviews(payload):
-            sdk_input = self.adapt_input(payload)
+    def status_details(self, result: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        if result is None:
+            return {"entry_agent": self._entry_name}
+        run = result["run_result"]
+        return {"last_agent": getattr(run.last_agent, "name", None), "model_calls": len(run.raw_responses)}
 
-            zt = self.apply_zero_trust(sdk_input)
-            if not zt["allowed"]:
-                raise PermissionError(f"[OpenAIAgentsOrchestratorAdapter] Zero Trust denied run: {zt.get('reason')}")
-
-            governed = await self.apply_pre_governance(sdk_input, {**self._governance_context(), "checkpoint": "ingress"})
-            emit_trace_event({"type": "OpenAIRunCheck", "agent": self.adapter_name, "gate": "ingress",
-                              "allowed": True})
-            prompt = (governed or sdk_input).get("prompt") or ""
-            identity = {k: sdk_input[k] for k in _IDENTITY_KEYS if k in sdk_input}
-            hooks = _K9RunHooks(self, identity)
-
-            self.publish_status("OpenAIAgentsRunStarted", {"adapter": self.adapter_name,
-                                                           "entry_agent": self._entry_name})
-            entry = self._agents[self._entry_name]
-            cleared = cleared_on_resume(payload, self.adapter_name)   # a person cleared a guardrail review
-            if cleared:
-                entry = without(entry, cleared)
-            hooks_token = _RUN_HOOKS.set(hooks)
-            try:
-                run_result = await self._run(prompt, hooks, entry)
-            finally:
-                _RUN_HOOKS.reset(hooks_token)
-
-            final = run_result.final_output
-            await self.apply_post_governance({"output": final if isinstance(final, str) else repr(final)},
-                                             {**self._governance_context(), "checkpoint": "egress"})
-            emit_trace_event({"type": "OpenAIRunCheck", "agent": self.adapter_name, "gate": "egress",
-                              "allowed": True})
-            self.publish_status("OpenAIAgentsRunCompleted", {
-                "adapter": self.adapter_name, "last_agent": getattr(run_result.last_agent, "name", None),
-                "model_calls": len(run_result.raw_responses)})
-            return self.adapt_output({"run_result": run_result, "trace": hooks.trace})
+    def on_checked(self, gate: str) -> None:
+        emit_trace_event({"type": "OpenAIRunCheck", "agent": self.adapter_name, "gate": gate, "allowed": True})
 
     def _run_config(self) -> RunConfig:
         export = bool(((self.config or {}).get("openai_agents") or {}).get("export_traces"))
@@ -627,25 +606,15 @@ class OpenAIAgentsOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
 
     async def _run(self, prompt: str, hooks: _K9RunHooks, entry: Optional[Agent] = None):
         try:
-            return await run_capturing_tool_errors(lambda: self._run_gated(prompt, hooks, entry))
+            return await run_capturing_tool_errors(lambda: self._run_sdk(prompt, hooks, entry))
         except Exception as exc:
             if is_tripwire(exc):       # 1.35.0: an SDK guardrail tripped: PermissionError or RequiresHIL
                 raise map_tripwire(exc, self._guardrail_policies, self.adapter_name,
                                    self._specs[self._entry_name].get("hil_queue")) from exc
             raise
 
-    async def _run_gated(self, prompt: str, hooks: _K9RunHooks, entry: Optional[Agent] = None):
+    async def _run_sdk(self, prompt: str, hooks: _K9RunHooks, entry: Optional[Agent] = None):
         entry = entry or self._agents[self._entry_name]
-        if not gate_enabled(self.config):
-            run_config = self._run_config()
-            return await run_closing_provider(run_config, lambda: Runner.run(
-                entry, prompt, run_config=run_config, hooks=hooks, max_turns=self.max_turns))
-        session = GateSession(BaseToolDispatcher.from_config(self.config, governance=self.governance),
-                              agent_id=self.adapter_name)
-        with gate_session(session):
-            run_config = self._run_config()
-            result = await run_closing_provider(run_config, lambda: Runner.run(
-                entry, prompt, run_config=run_config, hooks=hooks, max_turns=self.max_turns))
-        if session.pending:            # a review the SDK swallowed is raised again
-            raise session.pending[0]
-        return result
+        run_config = self._run_config()
+        return await run_closing_provider(run_config, lambda: Runner.run(
+            entry, prompt, run_config=run_config, hooks=hooks, max_turns=self.max_turns))
