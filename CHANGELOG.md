@@ -15,6 +15,12 @@ All notable changes to K9-AIF are documented here.
   Tested with the real SDK over a scripted server (`tests/test_perplexity_agent_adapter.py`); **not yet run against the
   live API** (`tests/test_perplexity_agent_adapter_live.py`, needs `PERPLEXITY_API_KEY` and `K9_PERPLEXITY_LIVE=1`).
 
+### Changed
+- **`ToolArgumentCheck` reads the arguments of every Claude Agent SDK tool call.** With the check listed under
+  `security.shield.egress.checks`, a call carrying command or SQL injection, path traversal or an internal address is
+  denied before the tool runs. Applications on this adapter should upgrade: through 1.53.0 the check did not see these
+  arguments, so a call it would stop was allowed. Test: `tests/test_claude_agent_sdk_tool_arguments.py`.
+
 ---
 
 ## [1.53.0] — 2026-12-30

@@ -295,7 +295,8 @@ class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
         PermissionError from governance becomes a structural deny, not an
         exception the SDK has to interpret.
         """
-        payload = {"tool_name": tool_name, "tool_input": tool_input}
+        # ToolArgumentCheck reads "tool_arguments"; under any other key it has nothing to check.
+        payload = {"tool_name": tool_name, "tool_arguments": tool_input}
         try:
             await self.apply_post_governance(payload)
         except PermissionError as exc:
