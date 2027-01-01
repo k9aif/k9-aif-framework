@@ -13,12 +13,12 @@ Same three-part shape as the other agent adapters: facade (`K9PerplexityAgentAda
 mapper. The difference: the Agent API runs the model but not the application's functions, so **K9-AIF runs the tool
 loop**. Both actions and model choice are governed.
 
-| | Claude Agent SDK adapter | This adapter |
-|---|---|---|
-| Who runs the loop | The SDK | K9-AIF |
-| Tool calls and results | Governed | Governed |
-| Model choice | A fixed Claude model | K9 Model Router, among the models Perplexity serves |
-| Where the model runs | Anthropic, or a host it supports | Perplexity, and the model provider behind it |
+| | Claude Agent SDK adapter | OpenAI Agents SDK adapter | This adapter |
+|---|---|---|---|
+| Who runs the loop | The SDK | The SDK | K9-AIF |
+| Tool calls and results | Governed | Governed | Governed |
+| Model choice | A fixed Claude model | K9 Model Router, among `openai` and `ollama` models | K9 Model Router, among the models Perplexity serves |
+| Where the model runs | Anthropic, or a host it supports | OpenAI, or your own Ollama server | Perplexity, and the model provider behind it |
 
 ## What K9-AIF sees in a run
 
