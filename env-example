@@ -10,3 +10,6 @@ K9_IDENTITY_SECRET=
 K9_OBO_CLIENT_SECRET=
 # Identity provider base URL (Keycloak: http://<keycloak-host>:<port>, no trailing slash).
 KEYCLOAK_URL=
+
+# Perplexity Agent API (k9_adapters/perplexity_agent): key from the Perplexity API Console
+PERPLEXITY_API_KEY=

@@ -13,7 +13,7 @@ All notable changes to K9-AIF are documented here.
   K9 Model Router picks the model among catalog entries marked `perplexity`; with none eligible, nothing is sent.
   Tools Perplexity runs itself are refused; `perplexity_search_capability()` gives web search as a governed tool.
   Tested with the real SDK over a scripted server (`tests/test_perplexity_agent_adapter.py`); **not yet run against the
-  live API** (`tests/test_perplexity_agent_adapter_live.py`, needs `PERPLEXITY_API_KEY`).
+  live API** (`tests/test_perplexity_agent_adapter_live.py`, needs `PERPLEXITY_API_KEY` and `K9_PERPLEXITY_LIVE=1`).
 
 ---
 

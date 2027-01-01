@@ -4,8 +4,8 @@ Framework conventions live in the root `CLAUDE.md`; this file holds only what is
 Diagrams: `docs/block_diagram.puml`, `docs/class_diagram.puml`.
 
 **Status: not yet run against the live API.** Checked with the real SDK (perplexityai 0.52.0) over a scripted HTTP
-server. Before a release, run `tests/test_perplexity_agent_adapter_live.py` with `PERPLEXITY_API_KEY` set, and
-correct anything below that it disproves.
+server. Before a release, run `python k9_aif_abb/tests/test_perplexity_agent_adapter_live.py` with
+`PERPLEXITY_API_KEY` set (`.env` works; under pytest also `K9_PERPLEXITY_LIVE=1`), and correct anything below that it disproves.
 
 ## What it is
 

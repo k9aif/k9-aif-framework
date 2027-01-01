@@ -3,9 +3,13 @@
 # K9-AIF Framework
 """
 Live check of the Perplexity Agent API adapter: real calls, billed to the key's account
-(a few thousand tokens of a low-cost model). Skipped unless PERPLEXITY_API_KEY is set.
+(a few thousand tokens of a low-cost model). The key is read from the environment or the repo's .env.
+Run it directly, like the Claude adapter's live test:
 
-    PERPLEXITY_API_KEY=... pytest k9_aif_abb/tests/test_perplexity_agent_adapter_live.py -s
+    python k9_aif_abb/tests/test_perplexity_agent_adapter_live.py
+
+Under pytest it is skipped unless K9_PERPLEXITY_LIVE=1, so a key left in .env does not bill every
+run of the suite.
 
 K9_PERPLEXITY_MODEL picks the model (default openai/gpt-6-luna). It checks what the scripted
 tests can't: the API accepts the request and the replayed tool call, the model asks for the tool,
@@ -14,6 +18,8 @@ the reply holds no hosted tool output, and the model named in the reply is the o
 
 import copy
 import os
+import sys
+import traceback
 
 import pytest
 
@@ -25,10 +31,13 @@ from k9_aif_abb.k9_adapters.perplexity_agent import (  # noqa: E402
     perplexity_search_capability,
 )
 from k9_aif_abb.k9_security.vulnerability.shield_governance import ShieldGovernance  # noqa: E402
-from k9_aif_abb.k9_utils import trace_events  # noqa: E402
+from k9_aif_abb.k9_utils import config_loader, trace_events  # noqa: E402,F401  (config_loader loads .env)
 from k9_aif_abb.tests.test_perplexity_agent_adapter import CONFIG  # noqa: E402
 
-pytestmark = pytest.mark.skipif(not os.environ.get("PERPLEXITY_API_KEY"), reason="PERPLEXITY_API_KEY is not set")
+pytestmark = [
+    pytest.mark.skipif(os.environ.get("K9_PERPLEXITY_LIVE") != "1", reason="live, billed: set K9_PERPLEXITY_LIVE=1"),
+    pytest.mark.skipif(not os.environ.get("PERPLEXITY_API_KEY"), reason="PERPLEXITY_API_KEY is not set"),
+]
 
 
 def _run(capability, question):
@@ -66,3 +75,34 @@ def test_live_governed_search():
     result, _ = _run(perplexity_search_capability(max_results=2), "What is the capital of Australia? Search for it.")
     assert "Canberra" in result["output_text"]
     assert any(c["tool"] == "perplexity_search" for c in result["result"]["tool_calls"])
+
+
+_STEPS = """
+Real calls to the Perplexity Agent API, governed by Shield:
+
+  1. Tool round trip: the request is checked, the K9 Model Router picks the model, the model asks
+     for order_status, the call is checked, the tool runs, its result is checked, the model answers.
+  2. Governed search: the same, with Perplexity's Search API as the tool.
+"""
+
+
+def main() -> int:
+    print(_STEPS)
+    if not os.environ.get("PERPLEXITY_API_KEY"):
+        print("PERPLEXITY_API_KEY is not set (environment or .env): nothing was run")
+        return 2
+    failed = 0
+    for check in (test_live_tool_round_trip, test_live_governed_search):
+        print(f"\n=== {check.__name__} ===")
+        try:
+            check()
+            print("PASS")
+        except Exception:          # report every check, then exit non-zero
+            failed += 1
+            traceback.print_exc()
+            print("FAIL")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
