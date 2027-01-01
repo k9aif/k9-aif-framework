@@ -1765,10 +1765,11 @@ class ClaudeLLM(BaseLLM):
 
 This is a different shape from Skill 11 (internal infra concerns: cache, secret management) and Skill 13 (LLM providers, which plug into the inference chain specifically). This skill is for wrapping something K9-AIF doesn't own at all — a whole external agent framework, or a third-party enterprise tool (identity provider, SIEM, ITSM) — so it operates inside K9-AIF's governance boundary instead of beside it.
 
-**Two shipped precedents exist. Read the code, not just this skill, before building a third.**
+**Precedents exist. Read the code, not just this skill, before building another.**
 
 - `k9_aif_abb/k9_adapters/crewai/` — wraps an unmodified CrewAI `Crew` at the **Orchestrator** layer, because a `Crew` is itself a multi-agent orchestrating construct with its own `kickoff()`.
 - `k9_aif_abb/k9_adapters/claude_agent_sdk/` — wraps the Claude Agent SDK's own autonomous tool-use loop at the **Agent** layer, because its natural unit of encapsulation is one session, not a crew. Also documents the harder, more honest case: this substrate can be action-governed (every tool call routed through `apply_post_governance()`) but not inference-governed (no model-injection seam exists in the SDK — verified from its source, not assumed). See that package's own `CLAUDE.md` for the full conformance-tier reasoning.
+- `k9_aif_abb/k9_adapters/perplexity_agent/` — the case where the vendor offers an API and leaves the tool loop to the caller. K9-AIF runs the loop, so every call and result is checked in plain sight and the K9 Model Router picks the model. Tools the vendor runs on its own servers are refused, because no K9 check sees them.
 
 ### Step 1: Find the framework's natural unit of encapsulation
 

@@ -21,7 +21,8 @@ Sentinel and HIL depend on nothing else). Never add CrewAI, LangGraph or
 similar to a new project by default. If an application already has a
 CrewAI crew or LangGraph graph, keep it unchanged and wrap it with the
 orchestrator adapter (`k9_adapters/crewai/`, `k9_adapters/langgraph/`,
-`k9_adapters/claude_agent_sdk/`, `k9_adapters/openai_agents/`), which adds K9-AIF governance at its
+`k9_adapters/claude_agent_sdk/`, `k9_adapters/openai_agents/`,
+`k9_adapters/perplexity_agent/`), which adds K9-AIF governance at its
 boundary.
 
 ## Capability index: read before designing anything
@@ -261,7 +262,7 @@ One config setting therefore governs every agent of an application.
 Nothing configured → `NoopGovernance` (fine in development/test, refused in
 production).
 
-**Adapters.** The CrewAI, LangGraph, Claude SDK and OpenAI Agents SDK orchestrator adapters
+**Adapters.** The CrewAI, LangGraph, Claude SDK, OpenAI Agents SDK and Perplexity Agent API orchestrator adapters
 run pre/post at their boundary and call `assert_governed()` at the top of
 `execute_flow()`. The OpenAI adapter (1.27.0) also checks every tool call, tool result and
 model reply, applies Zero Trust to each agent that takes a turn, and lets the K9 Model Router
@@ -269,6 +270,9 @@ pick every model (`llm_route()`, the one router access outside `llm_invoke()`); 
 `k9_adapters/openai_agents/CLAUDE.md`. 1.35.0: the developer's own SDK agent guardrails
 (`input_guardrails:` / `output_guardrails:` in agent YAML) run beside K9's checks; a tripwire becomes
 `PermissionError` (block) or `RequiresHIL` (`on_trip: hil`); that file has a coverage table of every SDK feature.
+The Perplexity adapter (unreleased, not yet run against the live API) runs the tool loop itself: the same
+checks at every step, Zero Trust per tool call, the model picked by `llm_route()` among catalog entries marked
+`perplexity`, no hosted tools; see `k9_adapters/perplexity_agent/CLAUDE.md`.
 **Several OpenAI agents (1.28.0): the squad decides, not the model.** `K9OpenAIAgent` makes each
 OpenAI agent an individual agent (one small subclass per agent) that `BaseSquad` runs in its `flow:` order,
 with `synthesis:`; no handoff is offered to the model. Use the orchestrator adapter's handoffs only where

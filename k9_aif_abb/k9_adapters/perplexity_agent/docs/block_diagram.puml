@@ -1,0 +1,27 @@
+@startuml block_diagram
+title Perplexity Agent API adapter: K9-AIF runs the loop
+top to bottom direction
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam dpi 200
+
+rectangle "Router / Orchestrator" as Caller
+
+rectangle "K9-AIF" as K9 {
+  rectangle "PerplexityAgentOrchestratorAdapter\n(tool loop, at most max_turns model calls)" as Adapter
+  rectangle "Zero Trust\n(the run, each tool call)" as ZT
+  rectangle "Governance\n(request, tool arguments,\ntool results, replies)" as Gov
+  rectangle "K9 Model Router\n(catalog models marked perplexity)" as MR
+  rectangle "Tool handlers\n(registered capabilities)" as Tools
+}
+
+rectangle "Perplexity\nAgent API" as API
+
+Caller --> Adapter : payload
+Adapter ..> ZT : allowed?
+Adapter ..> Gov : allowed?
+Adapter ..> MR : which model?
+Adapter --> API : model, input, functions
+API --> Adapter : function_call, or the answer
+Adapter --> Tools : allowed call only
+@enduml

@@ -3945,6 +3945,7 @@ K9-AIF alone is enough to build a complete application; never add another agent 
 | LangGraph | `LangGraphOrchestratorAdapter` | The compiled graph runs unchanged, wrapped as an orchestrator |
 | Claude Agent SDK | `ClaudeAgentSDKOrchestratorAdapter` | Wraps the SDK session; it can call only the listed `capabilities`, and every tool result is screened before Claude reads it |
 | OpenAI Agents SDK | `OpenAIAgentsOrchestratorAdapter`, `K9OpenAIAgent` | Agents from agent YAML; the K9 Model Router is the SDK's model provider; every tool call, tool result and model reply is checked; Zero Trust per agent turn (1.27.0) |
+| Perplexity Agent API | `PerplexityAgentOrchestratorAdapter` | K9-AIF runs the tool loop: Zero Trust and Shield before every tool call, every result and reply checked; the K9 Model Router picks among the models Perplexity serves; hosted tools refused. Unreleased, not yet run against the live API |
 
 Every adapter calls `assert_governed()` at the top of `execute_flow()` and runs governance pre and post at its boundary.
 

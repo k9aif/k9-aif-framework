@@ -1,0 +1,35 @@
+@startuml class_diagram
+title Perplexity Agent API adapter: classes
+skinparam shadowing false
+skinparam dpi 200
+
+abstract class BaseOrchestrator <<ABB>>
+abstract class BaseAdapter <<ABB>>
+
+class K9PerplexityAgentAdapter {
+  +execute(payload)
+  +execute_async(payload)
+}
+class PerplexityAgentPayloadMapper {
+  +to_sdk_input(payload)
+  +from_sdk_output(result)
+}
+class PerplexityAgentOrchestratorAdapter {
+  +execute_flow(payload)
+  +execute_flow_async(payload)
+}
+class ToolCapability {
+  name
+  description
+  input_schema
+  handler
+}
+class "perplexity_search_capability()" as Search <<function>>
+
+BaseOrchestrator <|-- PerplexityAgentOrchestratorAdapter
+BaseAdapter <|-- PerplexityAgentOrchestratorAdapter
+K9PerplexityAgentAdapter *-- PerplexityAgentOrchestratorAdapter
+K9PerplexityAgentAdapter *-- PerplexityAgentPayloadMapper
+PerplexityAgentOrchestratorAdapter o-- "0..*" ToolCapability
+Search ..> ToolCapability : creates
+@enduml

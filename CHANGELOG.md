@@ -4,6 +4,19 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
+## [Unreleased]
+
+### Added
+- **Perplexity Agent API adapter** (`k9_adapters/perplexity_agent/`, extra `k9-aif[perplexity]`, perplexityai 0.52).
+  `K9PerplexityAgentAdapter` (facade), `PerplexityAgentOrchestratorAdapter`, `PerplexityAgentPayloadMapper`. K9-AIF
+  runs the tool loop: Zero Trust and governance before every tool call, governance on every tool result and reply. The
+  K9 Model Router picks the model among catalog entries marked `perplexity`; with none eligible, nothing is sent.
+  Tools Perplexity runs itself are refused; `perplexity_search_capability()` gives web search as a governed tool.
+  Tested with the real SDK over a scripted server (`tests/test_perplexity_agent_adapter.py`); **not yet run against the
+  live API** (`tests/test_perplexity_agent_adapter_live.py`, needs `PERPLEXITY_API_KEY`).
+
+---
+
 ## [1.53.0] — 2026-12-30
 
 ### A person's review holds, whatever the agent does
