@@ -18,31 +18,28 @@ It gives every request one path (Router → Orchestrator → Squad → Agent) an
   the caller are opt-in.
 - **One way to call a model.** Agents call `llm_invoke()`; the K9 Model Router picks the model (Ollama, OpenAI,
   Azure OpenAI, watsonx, any OpenAI-compatible endpoint) from config.
-- **Bring existing agents.** CrewAI crews, LangGraph graphs, Claude Agent SDK and OpenAI Agents SDK agents run under
-  K9-AIF governance through orchestrator adapters.
+- **Bring existing agents.** CrewAI crews, LangGraph graphs, and agents on the Claude Agent SDK, OpenAI Agents SDK and
+  Perplexity Agent API run under K9-AIF governance through adapters.
 
-## What's new in 1.53
+## What's new in 1.54
 
-**People stay in charge of what agents do.** An agent can ask a person for a review at any time, and that review now
-holds all the way through the flow. The squad, the governed execution and the Orchestrator keep it, outside the agent's code:
+**Use the agent framework you like best; K9-AIF gives them all one governed path.** The new `BaseAgentAdapter` is the
+contract the Claude Agent SDK, OpenAI Agents SDK, Perplexity Agent API, LangGraph and CrewAI adapters build on, and so
+can yours:
 
-- **Every review counts.** `requires_hil` in an agent's result pauses the flow for a person, and `review_answer: required`
-  makes sure a person sees any request an agent gives no clear answer on.
-- **Money moves exactly as approved.** `approved_by: <rules step>` runs a payment step on the rules' approval, and
-  `require_approved()` lets that one transaction through, once.
-- **Each decision belongs to its case.** A flow resumes on the decision recorded for it, once.
-- **Signed decisions.** [K9X HIL](https://github.com/k9aif/k9x-hil) can sign every reply, and the Router checks it
-  (opt-in, `K9_HIL_REPLY_SECRET`).
+- **The same path every time.** Zero Trust (opt-in), the request check, the agent, the answer check.
+- **One place to approve tool calls.** The Claude, OpenAI and Perplexity adapters ask K9-AIF before every tool call; in
+  LangGraph and CrewAI, one line on a tool brings it in.
+- **Claude agents use only the tools you register**, and a tool can stop the run for a person (`RequiresHIL`).
+- **New: the Perplexity Agent API adapter** (`k9-aif[perplexity]`). K9-AIF runs the tool loop and the K9 Model Router
+  picks the model. Tested with Perplexity's SDK against a scripted server; not yet run against the live service.
+- **Write your own adapter** and prove it with the contract tests the built-in ones pass.
 
-**Choose your own model router.** Name it in config with `class:` and `module:`. With `BaseExternalModelRouter` a routing
-service picks among the models K9's rules allow, and K9 makes the call. Existing router configs work unchanged.
+**Recommended for everyone using the Claude Agent SDK adapter:** in 1.53.0 and earlier, Claude's built-in tools could
+run without K9-AIF's check. The CHANGELOG has the short upgrade guide.
 
-**Upgrading an application with human review:** share one state store between the Router and its Orchestrators, and
-choose how long an approval stays valid (`routing.hil.decision_valid_hours`, 72 by default). The CHANGELOG has the full
-upgrade guide.
-
-**1.52: Shield's checks are written in YAML**, and an application adds its own with one line (`name`, `class`, `module`).
-Each place that runs checks can have its own named chain (`security.shield.chains`).
+**1.53: people stay in charge of what agents do.** A review an agent asks for holds through the whole flow, a payment
+runs exactly as approved, and an application can choose its own model router.
 
 ## Install
 

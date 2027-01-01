@@ -278,7 +278,7 @@ pick every model (`llm_route()`, the one router access outside `llm_invoke()`); 
 `k9_adapters/openai_agents/CLAUDE.md`. 1.35.0: the developer's own SDK agent guardrails
 (`input_guardrails:` / `output_guardrails:` in agent YAML) run beside K9's checks; a tripwire becomes
 `PermissionError` (block) or `RequiresHIL` (`on_trip: hil`); that file has a coverage table of every SDK feature.
-The Perplexity adapter (unreleased, not yet run against the live API) runs the tool loop itself: the same
+The Perplexity adapter (1.54.0, not yet run against the live API) runs the tool loop itself: the same
 checks at every step, Zero Trust per tool call, the model picked by `llm_route()` among catalog entries marked
 `perplexity`, no hosted tools; see `k9_adapters/perplexity_agent/CLAUDE.md`.
 **Several OpenAI agents (1.28.0): the squad decides, not the model.** `K9OpenAIAgent` makes each

@@ -4,7 +4,10 @@ All notable changes to K9-AIF are documented here.
 
 ---
 
-## [Unreleased]
+## [1.54.0] — 2027-01-01
+
+**One governed path for every agent framework.** Claude, OpenAI, Perplexity, LangGraph and CrewAI agents run under the
+same contract, and Claude agents use only the tools you approve.
 
 ### Added
 - **Perplexity Agent API adapter** (`k9_adapters/perplexity_agent/`, extra `k9-aif[perplexity]`, perplexityai 0.52).
