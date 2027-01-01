@@ -1,27 +1,36 @@
 @startuml block_diagram
-title Perplexity Agent API adapter: K9-AIF runs the loop
-top to bottom direction
+skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultTextAlignment center
+skinparam roundcorner 8
+skinparam ArrowColor #555555
+skinparam FontSize 13
 skinparam dpi 200
+skinparam nodesep 70
+skinparam ranksep 60
 
-rectangle "Router / Orchestrator" as Caller
-
-rectangle "K9-AIF" as K9 {
-  rectangle "PerplexityAgentOrchestratorAdapter\n(tool loop, at most max_turns model calls)" as Adapter
-  rectangle "Zero Trust\n(the run, each tool call)" as ZT
-  rectangle "Governance\n(request, tool arguments,\ntool results, replies)" as Gov
-  rectangle "K9 Model Router\n(catalog models marked perplexity)" as MR
-  rectangle "Tool handlers\n(registered capabilities)" as Tools
+skinparam rectangle {
+  BorderColor #999999
 }
 
-rectangle "Perplexity\nAgent API" as API
+title Perplexity Agent API adapter: K9-AIF runs the loop
 
-Caller --> Adapter : payload
-Adapter ..> ZT : allowed?
-Adapter ..> Gov : allowed?
-Adapter ..> MR : which model?
-Adapter --> API : model, input, functions
-API --> Adapter : function_call, or the answer
-Adapter --> Tools : allowed call only
+rectangle "Caller\n(Router / Orchestrator)" as Caller #FFFFFF
+
+rectangle "K9-AIF                                                                      " as K9 #E8F0FE {
+  rectangle "Adapter\nPerplexityAgentOrchestratorAdapter\n(the tool loop, at most max_turns model calls)" as Adapter #FFF3E0
+  rectangle "Zero Trust and Governance\n(request, tool arguments,\ntool results, replies)" as Gov #FFFFFF
+  rectangle "K9 Model Router\n(models marked perplexity)" as MR #FFFFFF
+  rectangle "Your tools\n(registered capabilities)" as Tools #FFFFFF
+}
+
+rectangle "PERPLEXITY AGENT API\n(runs the model)" as API #E8FDEA
+
+Caller -down-> Adapter : 1. request
+Adapter -up-> Caller : 7. checked answer
+Adapter -down-> Gov : 2. check the request,\nthen every step
+Adapter -down-> MR : 3. which model?
+Adapter -right-> API : 4. model, input, tools
+API -left-> Adapter : 5. a tool call,\nor the answer
+Adapter -down-> Tools : 6. allowed calls only;\nthen back to step 4
 @enduml
