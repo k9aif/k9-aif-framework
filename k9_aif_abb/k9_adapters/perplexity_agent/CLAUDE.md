@@ -20,6 +20,21 @@ loop**. Both actions and model choice are governed.
 | Model choice | A fixed Claude model | K9 Model Router, among the models Perplexity serves |
 | Where the model runs | Anthropic, or a host it supports | Perplexity, and the model provider behind it |
 
+## What K9-AIF sees in a run
+
+| Inside a run | Seen by K9-AIF? |
+|---|---|
+| The request going in | Yes, checked first |
+| Which model is used | Yes, the K9 Model Router picks it, once per run, among the catalog models marked `perplexity` |
+| Each model call | Yes: the model that replied, tokens, time and cost (`LLMCall`), never the content |
+| Each tool call the model asks for | Yes, checked before it runs |
+| What the tool returns | Yes, checked before the model reads it |
+| Text the model sends along the way, and the final answer | Yes, checked before it is used or returned |
+| The model's reasoning inside one call | No |
+| What Perplexity and the model provider do with the data | No, see below |
+
+"Checked" means the governance the application configured; Zero Trust applies when it is enabled.
+
 ## Where data goes
 
 The request, the tool results and the answer are processed by Perplexity and the model provider behind it. **Data that
