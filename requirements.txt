@@ -27,7 +27,7 @@ chromadb==1.1.1
 # resolve a wheel that doesn't exist for that platform. A no-op import
 # guard in chromadb_adapter.py handles it being absent everywhere else.
 pysqlite3-binary==0.5.4.post2; sys_platform == "linux"
-claude-agent-sdk==0.2.128
+claude-agent-sdk==0.2.193
 click==8.1.8
 cohere==5.20.7
 crewai==1.10.1

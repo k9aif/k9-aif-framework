@@ -27,7 +27,7 @@ package "ClaudeAgentSDKOrchestratorAdapter\n(sole capability broker)" as OrchAda
   rectangle "Zero Trust\napply_zero_trust()" as ZT
   rectangle "Ingress governance\napply_pre_governance()" as Ingress
   rectangle "Tool / MCP server registry\n(_capabilities, adapter-owned)" as ToolRegistry
-  rectangle "can_use_tool\n(egress gate, every tool call,\ntop-level AND subagent)" as CanUseTool
+  rectangle "PreToolUse hook\n(egress gate, every tool call,\ntop-level AND subagent)" as CanUseTool
   rectangle "Subagent definitions\n(tools subset of _capabilities,\nvalidated at construction)" as Subagents
   rectangle "Final-output egress\napply_post_governance()" as FinalEgress
   rectangle "Audit trail\npublish_status()" as Audit
@@ -87,10 +87,10 @@ end note
 
 note bottom of OrchAdapter
   CONFORMANCE TIER: action-governed, not fully-governed.
-  Verified from the SDK's own source: every can_use_tool
-  control request, top-level agent or any subagent,
-  carries ToolPermissionContext.agent_id and hits this
-  one callback. No separate, bypassing path exists.
+  No tool runs without K9-AIF's approval: the SDK runs
+  the PreToolUse hook for every tool call, the main
+  agent's and a subagent's. Claude's built-in tools
+  are switched off.
 end note
 
 @enduml

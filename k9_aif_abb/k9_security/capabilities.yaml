@@ -289,7 +289,7 @@ capabilities:
     enabled_by_default: false
     covers: {LLM06: partial, ASI02: partial, ASI05: partial}
     summary: A model-proposed tool action (shell command, SQL, internal URL) is refused before it executes, even when the agent's input and final output are benign.
-    limits: Opt-in per tool function (decorator); the Claude Agent SDK adapter governs calls through can_use_tool instead. With no governance configured it refuses in production (1.22; before, it let every call through).
+    limits: Opt-in per tool function (decorator); the Claude Agent SDK adapter approves every tool call itself, through a PreToolUse hook. With no governance configured it refuses in production (1.22; before, it let every call through).
 
   - id: tool_gate
     kind: component

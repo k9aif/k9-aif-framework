@@ -5,7 +5,7 @@
 Tool-result guard: govern what a tool *returns* before a model reads it.
 
 Tool calls are governed on the way out (Shield egress / the Claude Agent SDK
-adapter's ``can_use_tool``). What comes back — a fetched web page, a document,
+adapter's ``PreToolUse`` hook). What comes back — a fetched web page, a document,
 a record, another agent's reply — is untrusted input to the model, and is
 exactly where indirect prompt injection lives: instructions planted in
 content the agent retrieves. Zscaler ThreatLabz's 2026 report predicts

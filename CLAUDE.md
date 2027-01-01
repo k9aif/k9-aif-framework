@@ -433,8 +433,8 @@ What a tool returns is untrusted model input (indirect prompt injection).
 text under `"query"` (so Guardian reads it). The Claude Agent SDK adapter
 does this for every tool automatically (`govern_tool_results=True`;
 refused → error notice to Claude); CrewAI tools / LangGraph nodes use
-`@govern_tool_result(gov)` / `on_block="raise"`. `can_use_tool` still
-governs the outgoing call — the two gates are complementary.
+`@govern_tool_result(gov)` / `on_block="raise"`. The adapter's `PreToolUse`
+hook governs the outgoing call (no tool runs without it, and Claude's built-in tools are off) — the two gates are complementary.
 
 **Security capability catalog** (`k9_security/capabilities.yaml`): every
 security control above, mapped to OWASP LLM01-10 / ASI01-10, plus known gaps.

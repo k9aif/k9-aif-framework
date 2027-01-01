@@ -16,6 +16,14 @@ All notable changes to K9-AIF are documented here.
   live API** (`tests/test_perplexity_agent_adapter_live.py`, needs `PERPLEXITY_API_KEY` and `K9_PERPLEXITY_LIVE=1`).
 
 ### Changed
+- **With the Claude Agent SDK adapter, no tool runs without K9-AIF's approval.** A `PreToolUse` hook asks K9-AIF before
+  every tool call, the main agent's and a subagent's: an unregistered tool is denied, a registered one runs only when
+  governance approves it, and a check that fails is a denial. **Applications on this adapter should upgrade:** through
+  1.53.0 Claude's built-in tools were available, and a file read or a read-only shell command could run unchecked.
+  Behavior changes: Claude's built-in tools are off (register a capability instead); settings files, CLAUDE.md files and
+  MCP servers on the machine are not loaded; `permission_mode` `acceptEdits`, `auto` and `bypassPermissions` raise
+  `ValueError`; a subagent must name its tools, and one that does now starts (before, the SDK did not recognize the names).
+  Needs claude-agent-sdk 0.2.193 or later. Test: `tests/test_claude_agent_sdk_tool_approval.py`.
 - **`ToolArgumentCheck` reads the arguments of every Claude Agent SDK tool call.** With the check listed under
   `security.shield.egress.checks`, a call carrying command or SQL injection, path traversal or an internal address is
   denied before the tool runs. Applications on this adapter should upgrade: through 1.53.0 the check did not see these

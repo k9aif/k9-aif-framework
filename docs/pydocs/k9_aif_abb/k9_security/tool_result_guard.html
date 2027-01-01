@@ -73,7 +73,7 @@
                         <div class="docstring"><p>Tool-result guard: govern what a tool <em>returns</em> before a model reads it.</p>
 
 <p>Tool calls are governed on the way out (Shield egress / the Claude Agent SDK
-adapter's <code>can_use_tool</code>). What comes back — a fetched web page, a document,
+adapter's <code>PreToolUse</code> hook). What comes back — a fetched web page, a document,
 a record, another agent's reply — is untrusted input to the model, and is
 exactly where indirect prompt injection lives: instructions planted in
 content the agent retrieves. Zscaler ThreatLabz's 2026 report predicts
@@ -120,7 +120,7 @@ PromptInjectionCheck + Granite Guardian.</p>
 </span><span id="L-5"><a href="#L-5"><span class="linenos">  5</span></a><span class="sd">Tool-result guard: govern what a tool *returns* before a model reads it.</span>
 </span><span id="L-6"><a href="#L-6"><span class="linenos">  6</span></a>
 </span><span id="L-7"><a href="#L-7"><span class="linenos">  7</span></a><span class="sd">Tool calls are governed on the way out (Shield egress / the Claude Agent SDK</span>
-</span><span id="L-8"><a href="#L-8"><span class="linenos">  8</span></a><span class="sd">adapter's ``can_use_tool``). What comes back — a fetched web page, a document,</span>
+</span><span id="L-8"><a href="#L-8"><span class="linenos">  8</span></a><span class="sd">adapter's ``PreToolUse`` hook). What comes back — a fetched web page, a document,</span>
 </span><span id="L-9"><a href="#L-9"><span class="linenos">  9</span></a><span class="sd">a record, another agent's reply — is untrusted input to the model, and is</span>
 </span><span id="L-10"><a href="#L-10"><span class="linenos"> 10</span></a><span class="sd">exactly where indirect prompt injection lives: instructions planted in</span>
 </span><span id="L-11"><a href="#L-11"><span class="linenos"> 11</span></a><span class="sd">content the agent retrieves. Zscaler ThreatLabz's 2026 report predicts</span>

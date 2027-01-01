@@ -61,6 +61,8 @@ package "Claude Agent SDK Adapter" <<Rectangle>> {
     -_build_agent_definitions(subagents): dict
     -_build_mcp_server(): McpSdkServerConfig
     -_build_options(): ClaudeAgentOptions
+    -_approve(name, input): reason or None
+    -_pre_tool_use(input, id, ctx): decision
     -_can_use_tool(name, input, ctx): PermissionResult
     -_run_query(prompt): list
     -{static} _extract_final_text(messages): str
@@ -68,7 +70,7 @@ package "Claude Agent SDK Adapter" <<Rectangle>> {
   note right of ClaudeAgentSDKOrchestratorAdapter
     Sole capability broker:
     - tools only enter via _capabilities
-    - can_use_tool routes every call
+    - the PreToolUse hook asks K9-AIF on every call
       (top-level AND subagent) through
       apply_post_governance()
     - subagent tools validated against
@@ -114,6 +116,7 @@ package "Claude Agent SDK (external package)" <<Rectangle>> {
   class ClaudeAgentOptions {
     +mcp_servers: dict
     +allowed_tools: list[str]
+    +hooks: PreToolUse
     +can_use_tool: Callable
     +agents: dict[str, AgentDefinition]
   }

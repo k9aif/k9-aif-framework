@@ -5,7 +5,7 @@
 ClaudeAgentSDKOrchestratorAdapter — wraps a Claude Agent SDK session and
 exposes it through K9-AIF orchestration contracts.
 
-Verified against claude-agent-sdk 0.2.128. If a future SDK version changes
+Verified against claude-agent-sdk 0.2.193. If a future SDK version changes
 any of ``ClaudeAgentOptions``, ``AgentDefinition``, ``can_use_tool``, or the
 ``create_sdk_mcp_server``/``@tool`` signatures, re-verify against the
 installed package before trusting this file's assumptions.
@@ -25,32 +25,29 @@ registry:
    about this adapter lets a caller register a tool that bypasses that
    server.
 
-2. can_use_tool — every tool call the SDK attempts is routed through
-   ``self.apply_post_governance()`` (inherited from BaseOrchestrator,
-   which resolves to whatever governance pipeline was configured — e.g.
-   k9x_Shield's ShieldGovernance egress chain: SemanticDriftCheck,
-   ToolArgumentCheck, ExecutionGuardCheck, ...). A PermissionError from
-   governance becomes PermissionResultDeny. This is a real, structural
-   gate — not a prompt instruction the model could talk its way past.
-   Verified (not assumed) that subagent-originated tool calls hit this
-   same callback: the SDK's internal control protocol (_internal/query.py)
-   routes every ``can_use_tool`` control request -- top-level agent or any
-   subagent -- through one handler, and ``ToolPermissionContext.agent_id``
-   identifies which one issued it. That is the routing guarantee, and it
-   is verified. A *separate* bypass exists for the top-level agent: a
-   whole-tool entry in ``allowed_tools`` skips can_use_tool entirely
-   (CanUseToolShadowedWarning) -- this is why ``_build_options()`` below
-   deliberately never populates ``allowed_tools``. Whether
-   ``AgentDefinition.tools`` has the same shadowing behavior for a
-   subagent's own grants is NOT yet verified either way -- see CLAUDE.md
-   "Verified facts" before trusting subagent containment at the same
-   level as the now-confirmed top-level path.
+2. No tool runs without K9-AIF's approval — ``_approve()`` decides every
+   call: a tool this adapter did not register is denied, and a registered
+   one goes through ``self.apply_post_governance()`` (k9x_Shield's egress
+   chain, when configured). The SDK asks it from two places:
+
+   - a ``PreToolUse`` hook, which the SDK runs for every tool call, the main
+     agent's and a subagent's, before its own permission rules. It fails
+     closed (``on_failure="block"``).
+   - ``can_use_tool``, for any call the SDK still wants to ask about. On its
+     own this is not enough: the SDK skips it for calls it considers safe,
+     such as reading a file in the working directory.
+
+   Around that, Claude's built-in tools are switched off (``tools=[]``, or
+   only ``Agent`` when subagents are defined), settings files and MCP servers
+   found on the machine are not loaded, and permission modes that approve
+   calls by themselves are refused at construction.
 
 3. Subagent spawning — if ``subagents`` is supplied, each subagent's tool
    list is validated against this adapter's own registered tool names at
    construction time. A subagent cannot reference a tool this adapter did
-   not register; attempting to do so raises ValueError immediately rather
-   than silently narrowing or silently ignoring the mistake. Subagents
+   not register, and must name at least one (with no list the SDK would
+   hand it every tool); either mistake raises ValueError immediately rather
+   than silently narrowing or silently ignoring it. Subagents
    inherit confined authority — never fresh authority, enforced both
    declaratively (construction-time validation) and at runtime (point 2).
 
@@ -138,6 +135,7 @@ from typing import Any, Awaitable, Callable, Dict, List, Optional
 from claude_agent_sdk import (
     AgentDefinition,
     ClaudeAgentOptions,
+    HookMatcher,
     PermissionResultAllow,
     PermissionResultDeny,
     ToolPermissionContext,
@@ -156,6 +154,15 @@ from k9_aif_abb.k9_core.orchestration.base_orchestrator import BaseOrchestrator
 from k9_aif_abb.k9_security.tool_result_guard import screen_tool_result, withheld_value
 
 _MCP_SERVER_NAME = "k9x_adapter_tools"
+_AGENT_TOOL = "Agent"   # the SDK's tool for starting a subagent
+
+# These modes let the SDK approve tool calls by itself.
+_SELF_APPROVING_MODES = frozenset({"acceptEdits", "auto", "bypassPermissions"})
+
+
+def _sdk_tool_name(capability_name: str) -> str:
+    """The name the SDK gives a tool served by this adapter's MCP server."""
+    return f"mcp__{_MCP_SERVER_NAME}__{capability_name}"
 
 
 class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
@@ -175,10 +182,14 @@ class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
         fields (description, prompt, tools, model, ...). Every entry in
         each subagent's ``tools`` list must already appear in
         ``capabilities`` — validated eagerly, at construction, not at
-        call time.
-    system_prompt, model, max_turns, permission_mode:
+        call time. The list is required.
+    system_prompt, model, max_turns:
         Passed straight through to ClaudeAgentOptions. None of these
         affect the encapsulation guarantees above.
+    permission_mode:
+        Passed to ClaudeAgentOptions. ``acceptEdits``, ``auto`` and
+        ``bypassPermissions`` raise ValueError: they approve calls
+        without K9-AIF.
     name:
         Adapter name for BaseAdapter bookkeeping.
     """
@@ -199,6 +210,11 @@ class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
         BaseAdapter.__init__(self, adapter_name=name or "ClaudeAgentSDKOrchestratorAdapter")
         BaseOrchestrator.__init__(self, **base_orchestrator_kwargs)
 
+        if permission_mode in _SELF_APPROVING_MODES:
+            raise ValueError(
+                f"[ClaudeAgentSDKOrchestratorAdapter] permission_mode={permission_mode!r} lets the SDK "
+                "approve tool calls by itself. Every tool call needs K9-AIF's approval; leave it unset.")
+
         # Tool *results* are untrusted input to the model (indirect prompt
         # injection). When on, every handler's return value passes ingress
         # governance -- this adapter's own, or a narrower pipeline given as
@@ -208,6 +224,7 @@ class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
 
         self._capabilities: Dict[str, ToolCapability] = {c.name: c for c in capabilities}
         self._registered_tool_names = frozenset(self._capabilities)
+        self._sdk_tool_names = frozenset(_sdk_tool_name(n) for n in self._capabilities)
         self._agent_definitions = self._build_agent_definitions(subagents or {})
 
         self._system_prompt = system_prompt
@@ -234,10 +251,16 @@ class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
                     "A subagent may only be granted a subset of the adapter's own "
                     "capabilities -- never additional authority."
                 )
+            if not requested_tools:
+                raise ValueError(
+                    f"[ClaudeAgentSDKOrchestratorAdapter] Subagent '{sub_name}' names no tools. "
+                    "With no list the SDK gives a subagent every tool it has; name the "
+                    f"capabilities it may use. Registered capabilities: {sorted(self._capabilities)}."
+                )
             definitions[sub_name] = AgentDefinition(
                 description=spec.get("description", ""),
                 prompt=spec.get("prompt", ""),
-                tools=requested_tools or None,
+                tools=[_sdk_tool_name(t) for t in requested_tools],
                 model=spec.get("model"),
                 maxTurns=spec.get("maxTurns"),
             )
@@ -259,7 +282,7 @@ class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
 
     def _guarded_handler(self, cap: "ToolCapability"):
         """The capability's handler, with its result screened before Claude
-        reads it. can_use_tool governs the call going out; this governs what
+        reads it. _approve() governs the call going out; this governs what
         comes back. A refused result reaches Claude as an error notice, never
         as the content."""
         if not self._govern_tool_results:
@@ -280,48 +303,73 @@ class ClaudeAgentSDKOrchestratorAdapter(BaseOrchestrator, BaseAdapter):
 
     # ── the egress gate ───────────────────────────────────────────────────
 
+    async def _approve(self, tool_name: str, tool_input: Dict[str, Any]) -> Optional[str]:
+        """
+        K9-AIF's decision on one tool call: None when it may run, otherwise
+        the reason it may not.
+
+        Only a registered capability, or starting a defined subagent, can be
+        approved at all. Those then pass BaseOrchestrator.apply_post_governance(),
+        the same egress gate every other K9-AIF component uses. Any other
+        outcome of the check (it failed, it asks for a person) is a refusal:
+        a call nobody approved does not run.
+        """
+        tool_input = tool_input or {}
+        if tool_name == _AGENT_TOOL and self._agent_definitions:
+            if tool_input.get("subagent_type") not in self._agent_definitions:
+                return self._deny(tool_name, "K9-AIF: this subagent is not defined in the adapter.")
+        elif tool_name not in self._sdk_tool_names:
+            return self._deny(tool_name, f"K9-AIF: the tool '{tool_name}' is not registered with the adapter.")
+
+        # ToolArgumentCheck reads "tool_arguments"; under any other key it has nothing to check.
+        payload = {"tool_name": tool_name, "tool_arguments": tool_input}
+        try:
+            await self.apply_post_governance(payload)
+        except PermissionError as exc:
+            return self._deny(tool_name, str(exc))
+        except Exception as exc:
+            self.logger.exception("[ClaudeAgentSDKOrchestratorAdapter] the check of tool=%s did not approve it",
+                                  tool_name)
+            return self._deny(tool_name, f"K9-AIF did not approve this call ({type(exc).__name__}).")
+        return None
+
+    def _deny(self, tool_name: str, reason: str) -> str:
+        self.logger.warning("[ClaudeAgentSDKOrchestratorAdapter] egress DENIED tool=%s: %s", tool_name, reason)
+        return reason
+
+    async def _pre_tool_use(self, hook_input: Any, tool_use_id: Optional[str], context: Any) -> Dict[str, Any]:
+        """The SDK runs this before every tool call. An approval here is final
+        (the SDK then skips can_use_tool), so a call is checked once."""
+        reason = await self._approve(hook_input["tool_name"], hook_input.get("tool_input") or {})
+        decision: Dict[str, Any] = {"hookEventName": "PreToolUse",
+                                    "permissionDecision": "allow" if reason is None else "deny"}
+        if reason is not None:
+            decision["permissionDecisionReason"] = reason
+        return {"hookSpecificOutput": decision}
+
     async def _can_use_tool(
         self,
         tool_name: str,
         tool_input: Dict[str, Any],
         context: ToolPermissionContext,
     ) -> "PermissionResultAllow | PermissionResultDeny":
-        """
-        Every tool call the SDK attempts arrives here before it executes.
-        Routed through BaseOrchestrator.apply_post_governance() -- the
-        same egress-gate contract every other K9-AIF component uses
-        (k9x_Shield's ShieldGovernance, when configured, runs
-        ToolArgumentCheck / ExecutionGuardCheck / ... here). A
-        PermissionError from governance becomes a structural deny, not an
-        exception the SDK has to interpret.
-        """
-        # ToolArgumentCheck reads "tool_arguments"; under any other key it has nothing to check.
-        payload = {"tool_name": tool_name, "tool_arguments": tool_input}
-        try:
-            await self.apply_post_governance(payload)
-        except PermissionError as exc:
-            self.logger.warning(
-                "[ClaudeAgentSDKOrchestratorAdapter] egress DENIED tool=%s: %s",
-                tool_name, exc,
-            )
-            return PermissionResultDeny(behavior="deny", message=str(exc), interrupt=False)
-
+        """The same decision, for any call the SDK still asks about."""
+        reason = await self._approve(tool_name, tool_input)
+        if reason is not None:
+            return PermissionResultDeny(behavior="deny", message=reason, interrupt=False)
         return PermissionResultAllow(behavior="allow", updated_input=None, updated_permissions=None)
 
     # ── options construction (never accepts a pre-built options object) ─
 
     def _build_options(self) -> ClaudeAgentOptions:
-        # NOTE: allowed_tools deliberately does NOT list these tool names.
-        # A bare "mcp__server__tool" entry (no "(...)" specifier) is a
-        # *whole-tool* allow rule -- the SDK auto-approves it before
-        # can_use_tool is ever consulted (CanUseToolShadowedWarning, verified
-        # live: the callback silently never fired). mcp_servers alone is what
-        # makes the tool exist/callable; leaving allowed_tools empty is what
-        # makes every call actually fall through to can_use_tool instead of
-        # being pre-approved. Do not "fix" the missing-looking allowed_tools
-        # entry without re-reading this note.
+        # allowed_tools stays empty: an entry there is approved by the SDK itself
+        # and can_use_tool is never asked about it.
         return ClaudeAgentOptions(
             mcp_servers={_MCP_SERVER_NAME: self._mcp_server},
+            strict_mcp_config=True,      # no MCP servers from the machine
+            setting_sources=[],          # no settings files: they can pre-approve tools
+            tools=[_AGENT_TOOL] if self._agent_definitions else [],   # Claude's built-in tools are off
+            hooks={"PreToolUse": [HookMatcher(hooks=[self._pre_tool_use], on_failure="block")]},
             can_use_tool=self._can_use_tool,
             agents=self._agent_definitions or None,
             system_prompt=self._system_prompt,

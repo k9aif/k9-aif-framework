@@ -37,7 +37,7 @@ def _decide(arguments):
     adapter = ClaudeAgentSDKOrchestratorAdapter(capabilities=[tool], config=CONFIG,
                                                 governance=ShieldGovernance(CONFIG))
     options = adapter._build_options()
-    return asyncio.run(options.can_use_tool("mcp__k9__lookup", arguments, ToolPermissionContext()))
+    return asyncio.run(options.can_use_tool("mcp__k9x_adapter_tools__lookup", arguments, ToolPermissionContext()))
 
 
 @pytest.mark.parametrize("arguments", [
